@@ -80,7 +80,7 @@ static void drawPicker(HDC dc, float open) {
     for (int k = 2; k >= 0; --k) { int pw = promptWidth(dc, lab[k], key[k]); x -= pw; gPickFoot[k] = {x - P(6), ym - P(15), x + pw + P(6), ym + P(15)};
         if (gHoverBtn == 300 + k) fillAlpha(dc, gPickFoot[k], C_RED, 190); drawPrompt(dc, x, ym, lab[k], key[k], C_WHITE); x -= P(26); }
 }
-static void firstRun(); static void initLog(); static void openConta(bool first); static void contaLang(); static std::wstring contaMark();
+static void firstRun(); static void initLog(); static void openConta(bool first); static void contaLang();
 static void pickLang(int l) {
     gLang = (Lang)l; saveLang(); bool first = gPickFirst; gPick = gPickFirst = false; gHoverBtn = -1;
     gLog.clear(); gLastRc = -1; if (first) initLog();
@@ -113,6 +113,7 @@ static bool pickInput(UINT msg, WPARAM wp, LPARAM lp) {
 }
 static void buildSettingsItems() {
     gItems.push_back(Item{T(L"GERAL"), T(L"Idioma"), L"", K_LANG, nullptr, {{T(L"TROCAR IDIOMA"), "#idioma"}}, false, nullptr});
-    bool in = !contaMark().empty();
-    gItems.push_back(Item{nullptr, T(L"Conta"), in ? T(L"Apelido, foto e senha da sua conta.") : T(L"Opcional. Os mods e a sessão privada funcionam sem conta, e sem ela o app não usa a internet."), K_CONTA, nullptr, {{in ? T(L"ABRIR PERFIL") : T(L"ENTRAR OU CRIAR CONTA"), "#conta"}}, false, nullptr});
+    bool first = true;   // as mesmas opcoes de pasta da aba MODS
+    for (auto& c : CURATED) { if (c.kind != K_FOLDER || (!gHasLauncher && !strcmp(c.acts[0].op, "!mods"))) continue;
+        Item x = c; x.section = first ? T(L"PASTAS") : nullptr; x.name = T(c.name); x.desc = T(c.desc); for (auto& a : x.acts) a.label = T(a.label); gItems.push_back(x); first = false; }
 }

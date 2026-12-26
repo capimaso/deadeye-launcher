@@ -14,7 +14,7 @@ Install story mode mods, put them away before going Online, and set up private R
 
 <img src="docs/img/mods.jpg" alt="The Mods tab, with a list of downloaded mods and the details of the selected one" width="860">
 
-<sub>The mods in these screenshots are made up. DeadEye Launcher does not include any mods.</sub>
+<sub>The mods and people in these screenshots are made up. DeadEye Launcher does not include any mods.</sub>
 
 </div>
 
@@ -53,7 +53,14 @@ This uses the `startup.meta` file, a method found by players. It is not a Rockst
 
 ### Create an account, if you want one
 
-An account is optional and gives you a nickname and a photo. It is the base for what comes next: friends, seeing who is online, and inviting people to your session without sharing the code. **Those parts are not ready yet.**
+<img src="docs/img/friends.jpg" alt="The Friends tab, with one friend playing, one in the app and one offline" width="860">
+
+An account is optional. It gives you a nickname, a photo and a friends list.
+
+- Find people by the start of their nickname and send a friend request. Answer the ones you get in **Requests**.
+- See which friends are online, and whether they have the game open.
+
+You still share the session code yourself. Inviting a friend with one click is **not ready yet**.
 
 Mods and private sessions work without an account.
 
@@ -80,11 +87,13 @@ Without an account, the app makes no connections at all. With one, it talks only
 | --- | --- | --- |
 | Email | On the server | You and the project's owner |
 | Password | On the server, stored only as a hash. Never saved on your PC | Nobody |
-| Nickname | On the server | Your friends, people in the same session, people you exchange invites or requests with, and the project's owner |
-| Photo | On the server, cropped to 256 x 256 and without its hidden data, such as location | Anyone who has its address |
+| Nickname | On the server | Anyone with an account who searches for its first letters, and the project's owner |
+| Photo | On the server, cropped to 256 x 256 and without its hidden data, such as location | People who find you in the search, and anyone who has its address |
+| Friends and requests | On the server | You, the other person and the project's owner |
+| Whether you are online, have the game open, or have a private session set up | On the server. Sent once a minute while the app is open and you are signed in | Your friends and the project's owner. The session code is never sent |
 | Sign-in token | On your PC, encrypted by Windows for your user | You |
 
-**Delete account**, in your profile, removes the email, the nickname and the photo from the server.
+**Delete account**, in your profile, removes the email, the nickname, the photo and the friends list from the server.
 
 The key inside the app is public by design. What protects the data are the database rules, which you can read in [`docs/supabase.sql`](docs/supabase.sql).
 

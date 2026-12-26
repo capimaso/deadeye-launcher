@@ -15,7 +15,7 @@
 1. Idioma (feito).
 2. Conta: explica o que ganha criando conta (perfil com foto e apelido, lista de amigos, convidar amigos
    para a sessão com um clique sem passar código, ver quem está online e em qual sessão).
-   Botões: criar conta / continuar como convidado (sem nome). Dá para criar a conta depois em AJUSTES.
+   Botões: criar conta / continuar como convidado (sem nome). Dá para criar a conta depois pela foto acima das abas.
 3. Pasta do jogo (a descoberta e a confirmação já existem em `manager.inc`).
 
 ## 4. Administrador só quando precisa
@@ -30,7 +30,7 @@
 ## 5. Perfis (Supabase)
 - Login por e-mail e senha (permite recuperar a senha); apelido único para mostrar. Confirmar com o Tiago.
 - Banco (feito em 26/12/2026): `docs/supabase.sql` já rodou no projeto `https://tvnnfqrrpdpudnjdtned.supabase.co`
-  (São Paulo). Permissões conferidas com `tests/supabase_test.sql` (62 verificações). Senha mínima de 8 caracteres e
+  (São Paulo). Permissões conferidas com `tests/supabase_test.sql` (84 verificações). Senha mínima de 8 caracteres e
   confirmação de e-mail ligada.
 - Chave pública (vai no exe, no cabeçalho `apikey`): `sb_publishable_G_kUYhaAkwnDZV44dpyBbw_3CwA6e9V`. As chaves antigas
   (anon e service_role) saem de uso no começo de 2027; a secreta nunca vai para o app nem para o repositório.
@@ -43,12 +43,13 @@
   Amigos: `my_friends()`. Presença: `heartbeat()` a cada 60 s; sem sinal por 150 s, aparece offline.
 - Contas e perfil no app (feito em 26/12/2026): criar, código, entrar, esqueci a senha, apelido, foto, trocar senha, sair e apagar.
   O README já explica o que vai para o servidor.
-- Falta: 1) amigos e quem está online; 2) convite para a sessão com um clique. Quando ficarem prontos, tirar o "chegam nas
-  próximas versões" do texto de "Criar conta" (`src/conta.inc`) e do README.
+- Amigos no app (feito em 26/12/2026, versão 0.3.0): abas AMIGOS e PEDIDOS, busca pelo começo do apelido, quem está online.
+- Falta: convite para a sessão com um clique. Quando ficar pronto, tirar o "not ready yet" do README.
+- Falta testar amigos com duas pessoas de verdade.
 - Mudança 1 do banco (`docs/supabase-mudanca-1.sql`) aplicada em 26/12/2026: desfazer a amizade tira da sessão e troca o código.
   Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
-- Antes de lançar a lista de amigos (mudança 2 do banco): quem saiu da sessão por conta própria e depois deixou de ser amigo ainda
-  conhece o código. Trocar o código também quando um membro sai, e testar no `supabase_test.sql`.
+- Mudança 2 do banco (`docs/supabase-mudanca-2.sql`) aplicada em 26/12/2026: busca de pessoas (3 letras no mínimo, 10 respostas,
+  30 buscas por minuto) e código novo sempre que alguém sai da sessão. Testes no `supabase_test.sql`.
 - O Tiago criou uma conta de verdade pelo app em 26/12/2026. Falta conferir a entrega dos e-mails em outros provedores além do Gmail.
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).

@@ -23,13 +23,16 @@
 #include <cstdio>
 #include <cstdint>
 #include <ctime>
+#include <memory>
+#include <set>
+#include <sstream>
 #include "resource.h"
 #include "version.h"
 
 #include "lang.inc"   // T(), F() e TR(): textos no idioma escolhido
 
 // ============================================================ dados
-enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG, K_CONTA };
+enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG, K_FIND, K_PERSON, K_NOTE };
 struct Act { const wchar_t* label; const char* op; };
 struct Item {
     const wchar_t* section;   // nao-nulo = comeca uma secao
@@ -91,7 +94,7 @@ static std::vector<Item> gItems;
 enum St { ST_UNKNOWN, ST_ON, ST_OFF, ST_ABSENT };
 static St gSt[256];
 static HWND gWnd;
-static bool gSavedMode(); static bool gPirateNow(); static bool gSessionBlockedNow(); static St dynState(int n); static const wchar_t* dynStatusAt(int n); static const wchar_t* dynMarkAt(int n); static bool dynBad(int n);
+static bool gSavedMode(); static int modsState(); static const wchar_t* modsStateText(int s); static bool gPirateNow(); static bool gSessionBlockedNow(); static St dynState(int n); static const wchar_t* dynStatusAt(int n); static const wchar_t* dynMarkAt(int n); static bool dynBad(int n);
 static std::wstring gDir, gGame, gBat;
 static bool gLoaderOn = false, gPrivate = false;
 static std::wstring gPrivatePwd;
@@ -123,7 +126,7 @@ static int gLastRc = -1;
 static std::wstring gToastTitle, gToastSub; static bool gToastBad = false; static double gToastStart = -10;
 
 // modal
-enum ModalKind { M_NONE, M_CLOTH, M_INFO, M_PASSWORD, M_REMOVEALL, M_FOREVER, M_FOLDER, M_ADMIN, M_RESTORE_CHANGED, M_UNINST, M_VARIANT, M_PLAN, M_TEXTNAME };
+enum ModalKind { M_NONE, M_CLOTH, M_INFO, M_PASSWORD, M_REMOVEALL, M_FOREVER, M_FOLDER, M_ADMIN, M_RESTORE_CHANGED, M_UNINST, M_VARIANT, M_PLAN, M_TEXTNAME, M_UNFRIEND };
 static std::wstring gPwdInput;
 static ModalKind gModal = M_NONE; static int gModalItem = -1, gModalAct = 0; static std::wstring gModalText;
 static int gModalHover = -1;
@@ -228,9 +231,8 @@ static COLORREF mix(COLORREF a, COLORREF b, float t) {
     return RGB(GetRValue(a) + (GetRValue(b) - GetRValue(a)) * t, GetGValue(a) + (GetGValue(b) - GetGValue(a)) * t, GetBValue(a) + (GetBValue(b) - GetBValue(a)) * t);
 }
 static const COLORREF C_WHITE = RGB(236, 230, 218), C_DIM = RGB(150, 142, 128), C_FAINT = RGB(96, 90, 80), C_RED = RGB(178, 24, 22),
-                      C_REDHI = RGB(220, 52, 44), C_GOLD = RGB(206, 176, 108), C_BG = RGB(14, 12, 11);
+                      C_REDHI = RGB(220, 52, 44), C_GOLD = RGB(206, 176, 108), C_GREEN = RGB(128, 176, 92), C_BG = RGB(14, 12, 11);
 
-static std::wstring contaMark();
 static const wchar_t* langMark() { static std::wstring s; s = LANG_NAME[gLang]; CharUpperBuffW(&s[0], (DWORD)s.size()); return s.c_str(); }
 // autoteste (--check-header): anota textos que nao cabem no lugar, em qualquer idioma
 static std::vector<std::wstring> gNoFit;
@@ -239,6 +241,8 @@ static void checkFit(const std::wstring& what, int w, int maxW) {
     if (gNoFit.size() < 50 && std::find(gNoFit.begin(), gNoFit.end(), l) == gNoFit.end()) gNoFit.push_back(l);
 }
 
+static const wchar_t* personStatus(int i); static const wchar_t* personMark(int i); static bool personGold(int i); static bool personOnline(int i); static bool findActive();
+static void drawFindField(HDC dc, const RECT& r, int ty, bool sel, int nameW); static int drawPersonHead(HDC m, int i, int y, int w);
 // ============================================================ status dos mods
 // Procura um texto dentro de um arquivo; so rele quando o tamanho ou a data mudam.
 struct MarkCache { std::wstring path; ULONGLONG size = 0; FILETIME ft{}; int result = -1; };
@@ -291,8 +295,9 @@ static void refreshStatus() {
             case K_WHY: s = exists(lml + L"WhyEm's DLC") ? ST_ON : exists(guarda + L"WhyEm's DLC") ? ST_OFF : ST_ABSENT; break;
             case K_CLOTHOFF: s = (exists(lml + L"Red Dead Online Improvements") || exists(lml + L"WhyEm's DLC")) ? ST_ON : ST_OFF; break;
             case K_REMOVEALL: s = gSavedMode() ? ST_ON : ST_OFF; break;
-            case K_RESTORE: case K_LANG: case K_CONTA: s = ST_ON; break;
+            case K_RESTORE: case K_LANG: s = ST_ON; break;
             case K_DYN: s = dynState(it.dyn); break;
+            case K_PERSON: s = personOnline(it.dyn) ? ST_ON : ST_UNKNOWN; break;
             case K_PRIVATE: s = gPrivate ? ST_ON : ST_OFF; break;
             case K_MARK: { int r = fileHasMarker(i, g + it.probe, it.marker); s = r == 1 ? ST_ON : r == 0 ? ST_OFF : ST_ABSENT; break; }
             default: s = ST_UNKNOWN;
@@ -306,7 +311,8 @@ static const wchar_t* statusText(int i) {
     if (it.kind == K_CLOTHOFF) return gSt[i] == ST_ON ? T(L"HÁ UM MOD DE ROUPA LIGADO") : T(L"NENHUM MOD DE ROUPA LIGADO");
     if (it.kind == K_RDO && (it.acts[0].op[0] == 'O' || it.acts[0].op[0] == 'V')) return gSt[i] == ST_ON ? T(L"RDO LIGADO (VERSÃO NÃO IDENTIFICADA)") : T(L"RDO NÃO ESTÁ LIGADO");
     if (it.kind == K_DYN) return dynStatusAt(it.dyn);
-    if (it.kind == K_LANG || it.kind == K_CONTA) return nullptr;   // o idioma atual ja aparece na lista
+    if (it.kind == K_PERSON) return personStatus(it.dyn);
+    if (it.kind == K_LANG || it.kind == K_FIND || it.kind == K_NOTE) return nullptr;   // o idioma atual ja aparece na lista
     if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gPirateNow()) return T(L"CÓPIA PIRATA: O ONLINE NÃO FUNCIONA");
     if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gSessionBlockedNow()) return T(L"MODS INSTALADOS: DESINSTALE ANTES DO ONLINE");
     if (it.kind == K_SESSION || it.kind == K_GUEST) return nullptr;
@@ -328,7 +334,7 @@ static int visibleActs(int i, int out[3]) {
         if (op[0] == '+' && gSt[i] == ST_ON) continue;
         if (op[0] == '+' && gSt[i] == ST_ABSENT) continue;
         if (op[0] == '-' && it.kind != K_NONE && gSt[i] != ST_ON) continue;
-        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
+        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strncmp(op, "#gente:", 7) && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
         if (!strcmp(op, "!publica") && !gPrivate) continue;
         out[n++] = k;
     }
@@ -463,19 +469,28 @@ static void drawPrompt(HDC dc, int x, int yMid, const std::wstring& label, const
     drawKeyCap(dc, x + labelW(dc, label) + P(10), yMid, key);
 }
 
+#include "olho.inc"
+static HBITMAP eyeBmp(int w, int h) {   // desenha 8 vezes maior e reduz, para a borda ficar lisa em qualquer escala
+    static std::map<std::pair<int, int>, HBITMAP> cache; HBITMAP& out = cache[{w, h}]; if (out) return out;
+    const int K = 8; void *big, *bits; HDC d; HBITMAP b = makeDib(w * K, h * K, &big, &d); memset(big, 0, (size_t)w * K * h * K * 4); SelectObject(d, GetStockObject(NULL_PEN));
+    auto fill = [&](const POINT* p, int n, COLORREF c) { std::vector<POINT> v(p, p + n); for (auto& q : v) q = {MulDiv(q.x, w * K, OLHO_W), MulDiv(q.y, h * K, OLHO_H)};
+        HBRUSH k = CreateSolidBrush(c); HGDIOBJ o = SelectObject(d, k); Polygon(d, v.data(), n); SelectObject(d, o); DeleteObject(k); };
+    fill(OLHO, (int)std::size(OLHO), RGB(255, 0, 0)); fill(OLHO_VAZADO, (int)std::size(OLHO_VAZADO), RGB(0, 0, 0));
+    fill(OLHO_X1, (int)std::size(OLHO_X1), RGB(0, 255, 0)); fill(OLHO_X2, (int)std::size(OLHO_X2), RGB(0, 255, 0)); GdiFlush();
+    const COLORREF ink = C_WHITE, mark = RGB(172, 22, 20);   // cor do titulo e vermelho da pincelada
+    out = makeDib(w, h, &bits); uint32_t* px = (uint32_t*)bits; const uint32_t* src = (const uint32_t*)big;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+        int e = 0, m = 0; for (int j = 0; j < K; ++j) for (int i = 0; i < K; ++i) { uint32_t p = src[(y * K + j) * w * K + x * K + i]; e += (p >> 16 & 255) != 0; m += (p >> 8 & 255) != 0; }
+        const int t = K * K; auto ch = [&](int a, int r) { return (uint32_t)((a * e + r * m) / t); };
+        px[y * w + x] = (uint32_t)(255 * (e + m) / t) << 24 | ch(GetRValue(ink), GetRValue(mark)) << 16 | ch(GetGValue(ink), GetGValue(mark)) << 8 | ch(GetBValue(ink), GetBValue(mark)); }
+    GdiFlush(); DeleteDC(d); DeleteObject(b); return out;
+}
 static void drawWinButtons(HDC dc);
 static void drawHeader(HDC dc, float open) {
     int dy = (int)((1 - open) * P(10));
-    text(dc, fTitle, P(46), P(20) + dy, L"DEADEYE LAUNCHER", C_WHITE, P(2)); ++gHeaderTitleTexts;
-    // estado do carregador
-    bool savedHdr = gSavedMode();
-    std::wstring st = savedHdr ? T(L"MODS GUARDADOS") : gLoaderOn ? T(L"MODS LIGADOS") : T(L"MODS DESLIGADOS");
-    SIZE z = textSize(dc, fSection, st);
-    int x = rMin.left - P(14) - (z.cx + P(2) * (int)st.size());
-    HBRUSH b = CreateSolidBrush(gLoaderOn || savedHdr ? C_GOLD : C_RED); HGDIOBJ ob = SelectObject(dc, b); HGDIOBJ op = SelectObject(dc, GetStockObject(NULL_PEN));
-    Ellipse(dc, x - P(16), P(31), x - P(6), P(41)); SelectObject(dc, ob); SelectObject(dc, op); DeleteObject(b);
-    text(dc, fSection, x, P(24), st, gLoaderOn || savedHdr ? C_GOLD : C_REDHI, P(2));
-    checkFit(L"estado no cabecalho", P(46) + textW(dc, fTitle, L"DEADEYE LAUNCHER", P(2)) + P(40), x);
+    Ink cap = inkOf(dc, fTitle, L"D"); int eh = cap.b - cap.t, ew = MulDiv(eh, OLHO_W, OLHO_H), tx = P(48) + ew + P(14);   // o olho tem a altura das letras
+    blendBmp(dc, P(48), P(20) + dy + cap.t, ew, eh, eyeBmp(ew, eh), ew, eh, 255);
+    text(dc, fTitle, tx, P(20) + dy, L"DEADEYE LAUNCHER", C_WHITE, P(2)); ++gHeaderTitleTexts;
     drawWinButtons(dc);
     blendBmp(dc, P(48), P(HEADER_RULE_Y), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
 }
@@ -510,6 +525,10 @@ static void drawList(HDC dc, float open) {
         if (r.bottom < rList.top - gSecH || r.top > rList.bottom + gSecH) continue;
         if (it.section) {
             textCapsV(dc, fSection, r.left, r.top - gSecH + P(8), gSecH - P(12), it.section, C_DIM, P(3));
+            if (int ms = i == 0 ? modsState() : 0) {   // estado dos mods, na linha do primeiro grupo
+                const wchar_t* t = modsStateText(ms); COLORREF mc = ms == 1 ? C_REDHI : ms == 2 ? C_GOLD : C_GREEN; int x = r.right - P(18) - textW(dc, fSection, t, P(2)) + P(2), top = r.top - gSecH + P(8), h = gSecH - P(12), d = P(9);
+                textCapsV(dc, fSection, x, top, h, t, mc, P(2)); drawRound(dc, x - P(9) - d, top + (h - d) / 2, d, d, d / 2.f, mc);
+                checkFit(L"estado dos mods", textW(dc, fSection, it.section, P(3)) + P(30) + (r.right - x), r.right - r.left); }
         }
         bool sel = i == gSel;
         int ty = r.top + (gRowH - P(21)) / 2;
@@ -517,20 +536,20 @@ static void drawList(HDC dc, float open) {
         int nameRight = r.right - P(18);   // nome corta com "..." antes do marcador da direita
         { const wchar_t* mk = it.kind == K_DYN ? dynMarkAt(it.dyn) : (gSt[i] == ST_ON || gSt[i] == ST_OFF) ? T(L"DESLIGADO") : nullptr;
           if (it.kind == K_PRIVATE && gPrivate) mk = T(L"PRIVADA");
-          std::wstring who; if (it.kind == K_LANG) mk = langMark(); if (it.kind == K_CONTA) { who = contaMark(); mk = who.empty() ? nullptr : who.c_str(); }
+          if (it.kind == K_LANG) mk = langMark(); if (it.kind == K_PERSON) mk = personMark(it.dyn);
           if (mk) nameRight -= textW(dc, fSection, mk, P(2)) + P(14); }
         { RECT nr = {r.left + P(14), ty - P(2), nameRight, ty + P(26)}; HGDIOBJ of = SelectObject(dc, sel ? fItemB : fItem); SetTextColor(dc, c); SetBkMode(dc, TRANSPARENT);
           DrawTextW(dc, it.name, -1, &nr, DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | DT_TOP); SelectObject(dc, of); }
+        if (it.kind == K_FIND) { int nw = textSize(dc, fItemB, it.name).cx; drawFindField(dc, r, ty, sel, nw); checkFit(L"campo de procurar", nw + P(230), r.right - r.left); continue; }
         // marcador de estado a direita
-        const wchar_t* mark = nullptr; COLORREF mc = C_FAINT; std::wstring who;
+        const wchar_t* mark = nullptr; COLORREF mc = C_FAINT;
         if (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_RDO || it.kind == K_WHY || it.kind == K_MARK) {
             if (gSt[i] == ST_ON) { mark = T(L"LIGADO"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
             else if (gSt[i] == ST_OFF) { mark = T(L"DESLIGADO"); mc = sel ? RGB(240, 220, 214) : C_DIM; }
         }
         if (it.kind == K_PRIVATE && gPrivate) { mark = T(L"PRIVADA"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
-        if (it.kind == K_CONTA && !(who = contaMark()).empty()) { mark = who.c_str(); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
         if (it.kind == K_LANG) { mark = langMark(); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
-        if (it.kind == K_REMOVEALL && gSavedMode()) { mark = T(L"GUARDADOS"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
+        if (it.kind == K_PERSON && (mark = personMark(it.dyn))) mc = personGold(it.dyn) ? (sel ? RGB(255, 236, 200) : C_GOLD) : sel ? RGB(240, 220, 214) : C_DIM;
         if (it.kind == K_DYN) { mark = dynMarkAt(it.dyn); int s2 = gSt[i]; mc = s2 == ST_ON ? (sel ? RGB(255, 236, 200) : C_GOLD) : s2 == ST_OFF ? (sel ? RGB(240, 220, 214) : C_DIM) : dynBad(it.dyn) ? (sel ? RGB(255, 210, 200) : C_REDHI) : (sel ? RGB(255, 236, 200) : C_GOLD); }
         if (gSavedMode() && mark && (!wcscmp(mark, T(L"LIGADO")) || !wcscmp(mark, T(L"DESLIGADO"))) && it.kind != K_DYN) mark = nullptr;
         if (mark) { int mw = textW(dc, fSection, mark, P(2)) - P(2); textCapsV(dc, fSection, r.right - mw - P(18), r.top, gRowH, mark, mc, P(2)); }
@@ -564,14 +583,15 @@ static void drawDetail(HDC dc, int i, float alpha, int slide) {
     void* bits; HDC m; HBITMAP bmp = makeDib(w, h, &bits, &m);
     BitBlt(m, 0, 0, w, h, dc, rDetail.left, rDetail.top, SRCCOPY);
     const Item& it = ITEMS[i];
-    int y = P(2) + slide;
-    std::wstring name = it.name; if (!name.empty()) CharUpperBuffW(&name[0], (DWORD)name.size());
+    int y = P(2) + slide, x = 0; std::wstring name = it.name;
+    if (it.kind == K_PERSON) y = drawPersonHead(m, it.dyn, y, w);
+    else {
+    if (!name.empty()) CharUpperBuffW(&name[0], (DWORD)name.size());
     // titulo pode quebrar em 2 linhas
     int th = wrappedHeight(m, fH2, w, name);
     drawWrapped(m, fH2, RECT{0, y, w, y + th}, name, C_WHITE);
     y += th + P(4);
     const wchar_t* st = statusText(i);
-    int x = 0;
     if (it.tag) {
         int tw = textW(m, fSection, it.tag, P(2)) - P(2);
         RECT tr = {x, y, x + tw + P(18), y + P(24)};
@@ -584,6 +604,7 @@ static void drawDetail(HDC dc, int i, float alpha, int slide) {
         textCapsV(m, fSection, x, y, P(24), st, c, P(2)); checkFit(L"estado: " + std::wstring(st), x + textW(m, fSection, st, P(2)) - P(2), w);
     }
     y += st || it.tag ? P(36) : P(10);   // sem estado: a linha vem logo abaixo do titulo
+    }
     blendBmp(m, 0, y, w, 2, gRule, gRuleW, 2, 200);
     y += P(18);
     bool hasDesc = it.desc && *it.desc; int dh = hasDesc ? wrappedHeight(m, fBody, w - P(10), it.desc) : 0;
@@ -649,7 +670,7 @@ static void drawFooter(HDC dc, float open) {
     int ym = (rFooter.top + rFooter.bottom) / 2 + P(2);
     std::wstring hint = gRunning ? T(L"Instalando... não feche o jogo nem esta janela.") : T(L"Feche o jogo antes de instalar ou desligar.");
     if (!onSettingsTab() || gRunning) text(dc, fSmall, rFooter.left, ym - P(8), hint, C_FAINT); else hint.clear();
-    struct { const wchar_t* l; const wchar_t* k; } pr[] = {{T(L"SELECIONAR"), L"ENTER"}, {T(L"DESLIGAR"), L"DEL"}, {T(L"NAVEGAR"), L"UPDN"}, {T(L"ABAS"), L"Q / E"}, {T(L"SAIR"), L"ESC"}};
+    struct { const wchar_t* l; const wchar_t* k; } pr[] = {{findActive() ? T(L"PROCURAR") : T(L"SELECIONAR"), L"ENTER"}, {T(L"DESLIGAR"), L"DEL"}, {T(L"NAVEGAR"), L"UPDN"}, {T(L"ABAS"), findActive() ? L"TAB" : L"Q / E"}, {T(L"SAIR"), L"ESC"}};
     int x = rFooter.right;
     int dk = delAct(gSel); bool hasDel = dk >= 0;
     if (hasDel && !strcmp(ITEMS[gSel].acts[dk].op, "!publica")) pr[1].l = T(L"VOLTAR AO PÚBLICO");
@@ -820,8 +841,10 @@ static void startOp(int item, int act);
 #include "idioma.inc"
 #include "nuvem.inc"
 #include "conta.inc"
+#include "amigos.inc"
+static bool inFriendsTab();
 static bool pickerOpen() { return gPick; }
-static bool onSettingsTab() { return gTab == TAB_AJUSTES; }
+static bool onSettingsTab() { return gTab == TAB_AJUSTES || inFriendsTab(); }   // abas que nao mexem no jogo
 static bool gPirateNow() { return gPirate.pirate; }
 static bool gSessionBlockedNow() { return sessionBlocked(); }
 static bool gSavedMode() { return gS.mode == "guardado"; }
@@ -830,6 +853,9 @@ static const wchar_t* dynStatusAt(int n) { return n >= 0 && n < (int)gDyn.size()
 static const wchar_t* dynMarkAt(int n) { return n >= 0 && n < (int)gDyn.size() ? dynMark(gDyn[n]) : nullptr; }
 static bool dynBad(int n) { if (n < 0 || n >= (int)gDyn.size()) return false; auto s = gDyn[n].ev.st; return s == mm::St::Conflict || s == mm::St::MissingDep || s == mm::St::Review || s == mm::St::Unsupported; }
 static void writePrivateSession();
+static void askCode() {
+    openModal(M_PASSWORD, T(L"SESSÃO PRIVADA"), T(L"Digite o código de sessão (de 4 a 32 letras ou números; maiúsculas viram minúsculas). Para entrar na sessão de um amigo, use o código dele. Para criar a sua, um código difícil deixa estranhos de fora."), {{T(L"CRIAR OU ENTRAR"), L"ENTER", B_CREATE_PWD}, {T(L"GERAR CÓDIGO"), L"F2", B_GENPWD}, {T(L"CANCELAR"), L"ESC", B_CANCEL}});
+}
 static void startOp(int item, int act) {
     const Item& it = ITEMS[item]; const char* op = it.acts[act].op;
     if (managerOp(item, op)) return;
@@ -849,8 +875,7 @@ static void startOp(int item, int act) {
             gLastRc = ok ? 0 : 1; toast(ok ? T(L"SESSÃO PÚBLICA") : T(L"ALGO DEU ERRADO"), ok ? T(L"O arquivo da sessão privada foi apagado") : T(L"Veja a linha em vermelho"), !ok);
             return;
         }
-        gPwdInput = gPrivatePwd; gModalItem = item; gModalAct = act;
-        openModal(M_PASSWORD, T(L"SESSÃO PRIVADA"), T(L"Digite o código de sessão (de 4 a 32 letras ou números; maiúsculas viram minúsculas). Para entrar na sessão de um amigo, use o código dele. Para criar a sua, um código difícil deixa estranhos de fora."), {{T(L"CRIAR OU ENTRAR"), L"ENTER", B_CREATE_PWD}, {T(L"GERAR CÓDIGO"), L"F2", B_GENPWD}, {T(L"CANCELAR"), L"ESC", B_CANCEL}});
+        gPwdInput = gPrivatePwd; gModalItem = item; gModalAct = act; askCode();
         return;
     }
     if (gRunning) return;
@@ -925,7 +950,8 @@ static void writePrivateSession() {
 }
 
 // ============================================================ selecao e entrada
-static void select(int i, bool animate = true) {
+static void select(int i) { select(i, true); }
+static void select(int i, bool animate) {
     if (i < 0) i = 0; if (i >= NITEMS) i = NITEMS - 1;
     if (i == gSel) return;
     gPrevSel = gSel; gSel = i;
@@ -949,6 +975,33 @@ static void setHoverBtn(int k) {
     gHoverBtn = k; kick();
 }
 
+// ------------------------------------------------------------ copiar e colar nas caixas de texto
+static std::wstring codeChars(const std::wstring& t) {   // so o que o codigo de sessao aceita; minusculas, porque a fonte do titulo mostra tudo em maiusculas
+    std::wstring o; for (wchar_t c : t) { if (c >= L'A' && c <= L'Z') c = (wchar_t)(c - L'A' + L'a'); if ((c >= L'a' && c <= L'z') || (c >= L'0' && c <= L'9')) o += c; }
+    return o.substr(0, 32);
+}
+static std::wstring codeFrom(const std::wstring& t) {   // colou o convite inteiro: vale a linha "Código: xxxx", em qualquer idioma
+    std::wistringstream f(t); std::wstring l;
+    while (std::getline(f, l)) { size_t p = l.rfind(L':'); if (p == std::wstring::npos) continue; std::wstring v = l.substr(p + 1); while (!v.empty() && iswspace(v.back())) v.pop_back(); while (!v.empty() && iswspace(v[0])) v.erase(0, 1);
+        if (v.size() >= 4 && codeChars(v).size() == v.size()) return codeChars(v); }
+    return codeChars(t);
+}
+static void modalType(const std::wstring& t) {
+    if (gModal == M_PASSWORD) gPwdInput = (gPwdInput + codeChars(t)).substr(0, 32);
+    else for (wchar_t c : t) { if (c == L'\r' || c == L'\n') break; if (c >= 32 && c != 127 && gPwdInput.size() < 30) gPwdInput.push_back(c); }
+    kick();
+}
+static bool modalClip(WPARAM key) {   // Ctrl+C, Ctrl+X e Ctrl+V; true = tratado
+    bool ctrl = GetKeyState(VK_CONTROL) < 0 && GetKeyState(VK_MENU) >= 0, shift = GetKeyState(VK_SHIFT) < 0;
+    if ((ctrl && key == 'V') || (shift && key == VK_INSERT)) {
+        std::wstring s = pasteText().substr(0, 2000);
+        if (gModal == M_PASSWORD) { std::wstring c = codeFrom(s); if (!c.empty()) gPwdInput = c; kick(); }   // o codigo colado substitui o que estava la
+        else modalType(s);
+        return true; }
+    if (ctrl && (key == 'C' || key == 'X' || key == VK_INSERT)) { if (!gPwdInput.empty()) copyText(gPwdInput); if (key == 'X') gPwdInput.clear(); kick(); return true; }
+    return false;
+}
+
 // ============================================================ janela
 static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (gPick && pickInput(msg, wp, lp)) return 0;
@@ -968,6 +1021,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ERASEBKGND: return 1;
     case WM_MOUSELEAVE: gHoverRow = -1; gTabHover = -1; gTip.clear(); setHoverBtn(-1); kick(); return 0;
     case WM_TIMER: {
+        if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
         if (!anyAnim()) { KillTimer(h, 1); gTimer = false; }
         if (aOpen.val() >= 1.f && (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED)) SetWindowLongW(h, GWL_EXSTYLE, GetWindowLongW(h, GWL_EXSTYLE) & ~WS_EX_LAYERED);
         else if (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED) SetLayeredWindowAttributes(h, 0, (BYTE)(255 * aOpen.val()), LWA_ALPHA);
@@ -980,7 +1034,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         int r = rowAt(x, y); if (r != gHoverRow) { gHoverRow = r; kick(); }
         int b = PtInRect(&rMin, p) ? 100 : PtInRect(&rClose, p) ? 101 : btnAt(x, y);
         for (int k = 0; k < 5 && b < 0; ++k) if (PtInRect(&gFootBtn[k], p)) b = 200 + k;
-        int th = -1; for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) th = k;
+        int th = -1; for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) th = k; if (PtInRect(&gProfRect, p)) th = PROF_HOVER;
         if (th != gTabHover) { gTabHover = th; kick(); }
         std::wstring tip = gSessionBlockedNow() && (th == TAB_SESSAO || (gTab == TAB_SESSAO && PtInRect(&rDetail, p))) ? blockText() : L"";
         if (tip != gTip || (!tip.empty() && (abs(p.x - gTipAt.x) > 2 || abs(p.y - gTipAt.y) > 2))) { gTip = tip; gTipAt = p; kick(); }
@@ -999,6 +1053,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         int b = btnAt(x, y); if (b >= 0) { requestAct(gSel, gBtnAct[b]); return 0; }
         static const WPARAM footKeys[5] = {VK_RETURN, VK_DELETE, VK_DOWN, 'E', VK_ESCAPE};
         for (int k = 0; k < 5; ++k) if (PtInRect(&gFootBtn[k], p)) { SendMessageW(h, WM_KEYDOWN, footKeys[k], 0); return 0; }
+        if (PtInRect(&gProfRect, p)) { openConta(false); return 0; }
         for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) { switchTab(k); return 0; }
         int r = rowAt(x, y); if (r >= 0) select(r);
         return 0;
@@ -1016,18 +1071,24 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_KEYDOWN: {
         if (gModal) {
-            if (gModal == M_PASSWORD && wp == VK_BACK) { if (!gPwdInput.empty()) gPwdInput.pop_back(); kick(); return 0; }
+            if (gModal == M_PASSWORD || gModal == M_TEXTNAME) {
+                if (modalClip(wp)) return 0;
+                if (wp == VK_BACK) { if (!gPwdInput.empty()) gPwdInput.pop_back(); kick(); return 0; } }
             if (!gMList.empty() && (wp == VK_UP || wp == VK_DOWN || wp == VK_PRIOR || wp == VK_NEXT)) {
                 int d = wp == VK_UP ? -1 : wp == VK_DOWN ? 1 : wp == VK_PRIOR ? -8 : 8;
                 gMSel = std::max(0, std::min((int)gMList.size() - 1, gMSel + d)); kick(); return 0; }
-            if (gModal == M_TEXTNAME && wp == VK_BACK) { if (!gPwdInput.empty()) gPwdInput.pop_back(); kick(); return 0; }
             std::wstring key = wp == VK_RETURN ? L"ENTER" : wp == VK_ESCAPE ? L"ESC" : wp == VK_F2 ? L"F2" : L"";
             if (key.empty() && wp >= 'A' && wp <= 'Z' && gModal != M_PASSWORD && gModal != M_TEXTNAME) key = std::wstring(1, (wchar_t)wp);
             for (auto& b : gMB) if (b.key == key) { modalButton(b.id); return 0; }
             if (wp == VK_ESCAPE) modalButton(B_CANCEL);   // Esc sempre fecha sem mudar nada
             return 0;
         }
+        if (findActive() && findKey(wp)) return 0;
+        if (wp == 'C' && GetKeyState(VK_CONTROL) < 0) {   // com "Sessão privada" escolhida, Ctrl+C copia o codigo dela
+            if (gSel >= 0 && gSel < NITEMS && ITEMS[gSel].kind == K_PRIVATE && !gPrivatePwd.empty() && copyText(gPrivatePwd)) toast(T(L"CÓDIGO COPIADO"), F(L"Código: {}", {gPrivatePwd}), false);
+            return 0; }
         switch (wp) {
+            case 'P': openConta(false); break;
             case VK_UP: select(gSel - 1); break;
             case VK_DOWN: select(gSel + 1); break;
             case VK_PRIOR: select(gSel - 8); break;
@@ -1046,13 +1107,8 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_CHAR: {
-        if (gModal == M_TEXTNAME) { wchar_t c = (wchar_t)wp; if (c >= 32 && c != 127 && gPwdInput.size() < 30) { gPwdInput.push_back(c); kick(); } return 0; }
-        if (gModal == M_PASSWORD) {
-            wchar_t c = (wchar_t)wp;
-            if (c >= L'A' && c <= L'Z') c = (wchar_t)(c - L'A' + L'a');   // so minusculas: a senha aparece em maiusculas na fonte do titulo
-            bool okc = (c >= L'a' && c <= L'z') || (c >= L'0' && c <= L'9');
-            if (okc && gPwdInput.size() < 32) { gPwdInput.push_back(c); kick(); }
-        }
+        if (findActive()) { findType(std::wstring(1, (wchar_t)wp)); return 0; }
+        if ((gModal == M_TEXTNAME || gModal == M_PASSWORD) && wp >= 32) modalType(std::wstring(1, (wchar_t)wp));
         return 0;
     }
     case WM_APP_LINE: {
@@ -1148,7 +1204,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--check-header")) checkHeader = true;
         else if (!wcscmp(argv[i], L"--senha") && i + 1 < argc) senhaArg = argv[++i];
         else if (!wcscmp(argv[i], L"--toast")) shotToast = true;
-        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : TAB_MODS; }
+        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : a == L"amigos" ? TAB_AMIGOS : a == L"pedidos" ? TAB_PEDIDOS : TAB_MODS; }
         else if (!wcscmp(argv[i], L"--lang") && i + 1 < argc) langArg = argv[++i];
         else if (!wcscmp(argv[i], L"--tela-idioma")) shotPick = true;
         else if (!wcscmp(argv[i], L"--conta") && i + 1 < argc) contaSteps.push_back(argv[++i]);
@@ -1193,7 +1249,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
 
     WNDCLASSEXW wc{sizeof wc}; wc.style = CS_DBLCLKS | CS_DROPSHADOW; wc.lpfnWndProc = wndProc; wc.hInstance = hi;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW); wc.lpszClassName = WND_CLASS;
-    wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(IDI_APP)); wc.hIconSm = wc.hIcon;
+    wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(IDI_APP)); wc.hIconSm = (HICON)LoadImageW(hi, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
     RegisterClassExW(&wc);
     RECT wa; SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0);
     int x = wa.left + ((wa.right - wa.left) - W) / 2, y = wa.top + ((wa.bottom - wa.top) - H) / 2;

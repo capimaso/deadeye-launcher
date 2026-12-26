@@ -10,11 +10,11 @@
 #include <memory>
 #include "../core/mmcore.hpp"
 namespace fs = std::filesystem;
-enum Tab { TAB_SESSAO, TAB_MODS, TAB_AJUSTES, TAB_N };
+enum Tab { TAB_SESSAO, TAB_MODS, TAB_AMIGOS, TAB_PEDIDOS, TAB_AJUSTES, TAB_N };
 static Tab gTab = TAB_MODS;
 static bool gHasLauncher = false;          // INSTALAR.bat + arquivos ao lado do programa (catalogo do launcher)
 static mm::PirateInfo gPirate;
-static void buildSessionItems(); static void buildSettingsItems(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
+static void buildSessionItems(); static void buildSettingsItems(); static void buildFriendItems(); static void buildAskItems(); static void unfriendNow(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
 static std::vector<std::wstring> gGuests;
 
 static mm::Layout gL; static mm::State gS; static mm::Curated gCur;
@@ -148,15 +148,15 @@ static void buildModsItems() {
 static void buildItems() {
     std::wstring keep = gSel >= 0 && gSel < (int)gItems.size() ? std::wstring(gItems[gSel].name) : L"";
     gItems.clear(); gWPool.clear(); gAPool.clear();
-    if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else buildModsItems();
-    if (!keep.empty()) for (int i = 0; i < (int)gItems.size(); ++i) if (keep == gItems[i].name) { gSel = i; break; }
+    if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else if (gTab == TAB_AMIGOS) buildFriendItems(); else if (gTab == TAB_PEDIDOS) buildAskItems(); else buildModsItems();
+    if (!keep.empty()) { int best = -1; for (int i = 0; i < (int)gItems.size(); ++i) if (keep == gItems[i].name && (best < 0 || abs(i - gSel) < abs(best - gSel))) best = i; if (best >= 0) gSel = best; }   // nome repetido (amigo que tambem esta na busca): fica no mais perto
     if (gTab == TAB_MODS && gS.mode == "guardado" && keep.empty()) gSel = 0;
     if (gSel >= (int)gItems.size()) gSel = (int)gItems.size() - 1;
     if (gSel < 0) gSel = 0;
 }
 
 // ------------------------------------------------------------ janelas de confirmacao (modal generico)
-enum { B_ADDGUEST = 100, B_GENPWD, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
+enum { B_ADDGUEST = 100, B_GENPWD, B_UNFRIEND, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
 static std::vector<mm::Found> gFound;
 static void openModal(ModalKind k, const std::wstring& title, const std::wstring& text, std::vector<MB> btns, std::vector<std::wstring> list = {}, int sel = 0) {
     gModal = k; gMTitle = title; gModalText = text; gMB = std::move(btns); gMList = std::move(list); gMSel = sel; gMScroll = 0; gModalHover = -1;
@@ -457,6 +457,7 @@ static void modalButton(int bid) {
     switch (bid) {
         case B_CONTINUE: if (k == M_CLOTH) startOp(item, gModalAct); break;
         case B_CREATE_PWD: writePrivateSession(); break;
+        case B_UNFRIEND: unfriendNow(); break;
         case B_SAVE_REMOVE: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveAndRemove(L, s, gCur); }); break;
         case B_SAVE_REST: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveLeftovers(L, s, gCur); }); break;
         case B_FOREVER: askForever(); break;

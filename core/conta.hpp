@@ -2,12 +2,13 @@
 // Portatil e sem rede propria: quem envia os pedidos e a funcao "http" (WinHTTP no app, respostas prontas nos testes).
 // As funcoes devolvem "" quando deu certo ou um codigo curto de erro, que a janela traduz:
 //   offline, server, wait, bad_email, email_taken, bad_login, not_confirmed, weak_password, same_password, bad_code,
-//   bad_nick, nick_taken, signed_out, blocked, photo_too_big
+//   bad_nick, nick_taken, signed_out, blocked, photo_too_big, no_such_nick, too_many (pedidos sem resposta), gone (o pedido nao existe mais)
 #pragma once
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <string>
+#include <vector>
 
 namespace mm {
 struct HttpReq { std::string method, path; std::map<std::string, std::string> headers; std::string body; };
@@ -24,7 +25,9 @@ struct Account { std::string id, email, nick, avatar, refresh; };   // o que fic
 std::string packAccount(const Account& a);
 bool unpackAccount(const std::string& s, Account& a);
 
-const size_t PASS_MIN = 8, CODE_LEN = 8, PHOTO_MAX = 512 * 1024;
+struct Person { std::string id, nick, avatar, relation, mode; bool online = false, inPrivate = false; };   // relation: none, sent, received, friend
+
+const size_t FIND_MIN = 3, PASS_MIN = 8, CODE_LEN = 8, PHOTO_MAX = 512 * 1024;
 
 class Cloud {
 public:
@@ -48,6 +51,14 @@ public:
     std::string savePhoto(const std::string& jpeg);
     std::string fetchPhoto(std::string& jpeg);
     std::string setLang(const std::string& lang);  // idioma dos e-mails
+    // amigos: a lista traz os amigos e os pedidos em aberto. Com erro, "out" fica como estava
+    std::string friends(std::vector<Person>& out);
+    std::string search(const std::string& prefix, std::vector<Person>& out);   // apelidos que comecam com o texto
+    std::string askFriend(const std::string& nick, bool& accepted);            // accepted = a pessoa ja tinha pedido: viraram amigos
+    std::string acceptFriend(const std::string& id);
+    std::string dropFriend(const std::string& id);                             // recusa, cancela ou desfaz
+    std::string beat(bool playing, bool inPrivate);                            // "estou aqui": os amigos veem por 150 s
+    std::string fetchFace(const Person& p, std::string& jpeg);
     void signOut();
     std::string deleteAccount(const std::string& pass);
 
@@ -59,6 +70,7 @@ private:
     std::string adopt(const HttpRes& r);           // resposta com sessao -> me
     std::string refreshNow();
     std::string loadProfile();
+    std::string people(const HttpRes& r, std::vector<Person>& out);
     std::string verify(const std::string& type, const std::string& email, const std::string& code);
     void forget();
     void changed() { if (save && !hold) save(me); }

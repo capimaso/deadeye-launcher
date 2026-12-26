@@ -32,10 +32,11 @@ std::string apiError(const HttpRes& r) {
     if (r.status == 0) return "offline";
     if (r.status >= 200 && r.status < 300) return "";
     Json j = parseJson(r.body); std::string c = j["error_code"].str(); if (c.empty()) c = j["code"].str();
+    if (c == "P0001") c = j["message"].str();   // erro de uma funcao do banco: o texto e o codigo
     static const std::map<std::string, std::string> M = {
         {"invalid_credentials", "bad_login"}, {"email_not_confirmed", "not_confirmed"}, {"user_already_exists", "email_taken"}, {"email_exists", "email_taken"},
         {"weak_password", "weak_password"}, {"same_password", "same_password"}, {"otp_expired", "bad_code"}, {"over_email_send_rate_limit", "wait"}, {"over_request_rate_limit", "wait"},
-        {"email_address_invalid", "bad_email"}, {"user_banned", "blocked"}, {"23505", "nick_taken"}, {"23514", "bad_nick"},
+        {"email_address_invalid", "bad_email"}, {"user_banned", "blocked"}, {"23505", "nick_taken"}, {"23514", "bad_nick"}, {"NICK_NOT_FOUND", "no_such_nick"}, {"TOO_MANY_REQUESTS", "too_many"}, {"TOO_MANY_SEARCHES", "wait"},
         {"refresh_token_not_found", "signed_out"}, {"refresh_token_already_used", "signed_out"}, {"session_not_found", "signed_out"}, {"session_expired", "signed_out"}, {"user_not_found", "signed_out"},
         {"bad_jwt", "signed_out"}, {"no_authorization", "signed_out"}, {"PGRST301", "signed_out"}, {"PGRST302", "signed_out"}, {"PGRST303", "signed_out"}};
     auto it = M.find(c); if (it != M.end()) return it->second;
@@ -159,6 +160,45 @@ std::string Cloud::fetchPhoto(std::string& jpeg) {
     std::string e = apiError(r); if (e.empty()) jpeg = r.body; return e;
 }
 std::string Cloud::setLang(const std::string& lang) { return apiError(authed("PUT", "/auth/v1/user", "{\"data\":{\"lang\":" + jsonStr(lang) + "}}")); }
+
+// ------------------------------------------------------------------ amigos
+static bool validId(const std::string& s) { if (s.size() != 36) return false; for (char c : s) if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || c == '-')) return false; return true; }
+std::string Cloud::people(const HttpRes& r, std::vector<Person>& out) {
+    std::string e = apiError(r); if (!e.empty()) return e;
+    bool ok = false; Json j = parseJson(r.body, &ok); if (!ok || j.t != Json::Arr) return "server";
+    std::vector<Person> v;
+    for (auto& x : j.a) {
+        Person p; p.id = x["user_id"].str(); p.nick = x["nickname"].str(); if (!validId(p.id) || !validNick(p.nick)) continue;
+        std::string a = x["avatar_path"].str(); if (a == p.id + "/avatar.jpg" || a == p.id + "/avatar.png") p.avatar = a;
+        p.relation = x["relation"].str(); if (p.relation.empty()) p.relation = x["status"].str() == "accepted" ? "friend" : x["incoming"].b ? "received" : "sent";
+        p.online = x["online"].b; p.mode = x["mode"].str(); p.inPrivate = x["in_private"].b; v.push_back(p);
+    }
+    out = std::move(v); return "";
+}
+std::string Cloud::friends(std::vector<Person>& out) { return people(authed("POST", "/rest/v1/rpc/my_friends", "{}"), out); }
+std::string Cloud::search(const std::string& prefix, std::vector<Person>& out) {
+    if (!signedIn()) return "signed_out";
+    if (prefix.size() < FIND_MIN) { out.clear(); return ""; }
+    return people(authed("POST", "/rest/v1/rpc/search_people", "{\"prefix\":" + jsonStr(prefix) + "}"), out);
+}
+std::string Cloud::askFriend(const std::string& nick, bool& accepted) {
+    HttpRes r = authed("POST", "/rest/v1/rpc/request_friend", "{\"nick\":" + jsonStr(nick) + "}"); std::string e = apiError(r); accepted = e.empty() && r.body.find("accepted") != std::string::npos; return e;
+}
+std::string Cloud::acceptFriend(const std::string& id) {
+    if (!validId(id)) return "server";
+    HttpRes r = authed("PATCH", "/rest/v1/friendships?requester=eq." + id + "&addressee=eq." + me.id + "&select=status", "{\"status\":\"accepted\"}", {{"Prefer", "return=representation"}});
+    std::string e = apiError(r); if (!e.empty()) return e; Json j = parseJson(r.body); return j.t == Json::Arr && !j.a.empty() ? "" : "gone";
+}
+std::string Cloud::dropFriend(const std::string& id) {
+    if (!validId(id)) return "server";
+    return apiError(authed("DELETE", "/rest/v1/friendships?or=(and(requester.eq." + id + ",addressee.eq." + me.id + "),and(requester.eq." + me.id + ",addressee.eq." + id + "))", ""));
+}
+std::string Cloud::beat(bool playing, bool inPrivate) { return apiError(authed("POST", "/rest/v1/rpc/heartbeat", std::string("{\"new_mode\":\"") + (playing ? "jogando" : "app") + "\",\"is_private\":" + (inPrivate ? "true" : "false") + "}")); }
+std::string Cloud::fetchFace(const Person& p, std::string& jpeg) {
+    if (p.avatar.empty()) return "";
+    HttpRes r = send("GET", "/storage/v1/object/public/avatars/" + p.avatar + "?v=" + std::to_string(clock()), "", false);
+    std::string e = apiError(r); if (e.empty() && r.body.size() <= PHOTO_MAX) jpeg = r.body; return e;
+}
 
 // ------------------------------------------------------------------ sair
 void Cloud::signOut() { if (signedIn()) authed("POST", "/auth/v1/logout?scope=local", ""); forget(); }

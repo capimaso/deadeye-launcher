@@ -1,12 +1,14 @@
-// ============================================================ abas: Sessao, Mods, Ajustes (barra lateral)
+// ============================================================ abas (barra lateral), aba Sessao
 // Incluido depois do manager.inc.
 #include <ctime>
 
-static const wchar_t* tabName(int t) { return t == TAB_SESSAO ? T(L"SESSÃO") : t == TAB_MODS ? T(L"MODS") : T(L"AJUSTES"); }
-static int gTabSel[TAB_N] = {0, -1, 0};
+static const wchar_t* tabName(int t) { return t == TAB_SESSAO ? T(L"SESSÃO") : t == TAB_MODS ? T(L"MODS") : t == TAB_AMIGOS ? T(L"AMIGOS") : t == TAB_PEDIDOS ? T(L"PEDIDOS") : T(L"AJUSTES"); }
+static int gTabSel[TAB_N] = {0, -1, 0, 0, 0};
+static bool friendOp(const char* op); static void friendsTabOpened(); static int friendAsks();
 static void openPicker(bool first); static void openConta(bool first);
 
-static RECT gTabRect[TAB_N]; static int gTabHover = -1;
+static RECT gTabRect[TAB_N], gProfRect; static int gTabHover = -1; static const int PROF_HOVER = 50, PROF_SIDE = 72;
+static void drawProfile(HDC dc, int x, int y, int w, float open);
 static std::wstring gTip; static POINT gTipAt{};
 
 // ------------------------------------------------------------ sessao: convidados (quem recebeu a senha)
@@ -17,6 +19,13 @@ static bool gModsInGame = false;   // ha mods na pasta do jogo (carregador, .asi
 static void updateSessionBlock() {
     gModsInGame = gHaveGame && !mm::onlineBlockers(fs::path(gGame)).empty();
 }
+// 0 = outra aba ou sem pasta do jogo, 1 = nenhum mod, 2 = guardados, 3 = instalados (ligados ou nao, pelo app ou a mao).
+static int modsState() {
+    if (gTab != TAB_MODS || !gHaveGame) return 0; if (gSavedMode()) return 2; if (gModsInGame) return 3;
+    for (int i = 0; i < NITEMS; ++i) { Kind k = ITEMS[i].kind; if ((k == K_ASI || k == K_LML || k == K_BASE || k == K_RDO || k == K_WHY || k == K_DYN) && (gSt[i] == ST_ON || gSt[i] == ST_OFF)) return 3; }
+    return 1;
+}
+static const wchar_t* modsStateText(int s) { return s == 1 ? T(L"MODS NÃO INSTALADOS") : s == 2 ? T(L"MODS GUARDADOS") : s == 3 ? T(L"MODS INSTALADOS") : L""; }
 static bool sessionBlocked() { return gPirate.pirate || gModsInGame; }
 static std::wstring pirateText();
 static std::wstring blockText() {
@@ -30,11 +39,18 @@ static std::wstring pirateText() {
 static std::wstring inviteText() {
     return F(L"Sessão privada no Red Dead Online\r\nCódigo: {}\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online.\r\nQuem entrar primeiro abre a sessão; os outros caem nela.", {gPrivatePwd});
 }
+static std::wstring gTestClip;   // as fotos de teste nao mexem na area de transferencia de quem esta usando o PC
 static bool copyText(const std::wstring& t) {
+    if (gShotMode) { gTestClip = t; return true; }
     if (!OpenClipboard(gWnd)) return false; EmptyClipboard();
     HGLOBAL h = GlobalAlloc(GMEM_MOVEABLE, (t.size() + 1) * sizeof(wchar_t)); if (!h) { CloseClipboard(); return false; }
     memcpy(GlobalLock(h), t.c_str(), (t.size() + 1) * sizeof(wchar_t)); GlobalUnlock(h);
     bool ok = SetClipboardData(CF_UNICODETEXT, h) != nullptr; CloseClipboard(); return ok;
+}
+static std::wstring pasteText() {
+    if (gShotMode) return gTestClip; std::wstring s; if (!OpenClipboard(gWnd)) return s;
+    HANDLE h = GetClipboardData(CF_UNICODETEXT); if (h) { const wchar_t* p = (const wchar_t*)GlobalLock(h); if (p) { s.assign(p, wcsnlen(p, GlobalSize(h) / sizeof(wchar_t))); GlobalUnlock(h); } }
+    CloseClipboard(); return s;
 }
 extern const char* STARTUP_META;
 static void saveFriendFile() {   // pasta na Area de Trabalho com o startup.meta pronto e um leia-me
@@ -60,17 +76,18 @@ static void buildSessionItems() {
     gItems.push_back(c);
     bool first = true;
     for (size_t k = 0; k < gGuests.size() && k < 60; ++k) {
-        Item g{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, WP(gGuests[k]), WP(F(L"Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. Ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.\n\nTrocou o código? Quem está aqui precisa receber o novo.", {gGuests[k]})),
+        Item g{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, WP(gGuests[k]), WP(F(L"Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.\n\nTrocou o código? Quem está aqui precisa receber o novo.", {gGuests[k]})),
             K_GUEST, nullptr, {{T(L"TIRAR DA LISTA"), AP("#rmconv:" + std::to_string(k))}}, false, nullptr};
         first = false; gItems.push_back(g);
     }
-    Item a{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, T(L"Anotar convidado"), WP(T(L"Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão; ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.")),
+    Item a{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, T(L"Anotar convidado"), WP(T(L"Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.")),
         K_SESSION, nullptr, {{T(L"ANOTAR"), "#addconv"}}, false, nullptr};
     gItems.push_back(a);
     (void)pir;
 }
 
 static bool tabOp(const char* op) {
+    if (friendOp(op)) return true;
     if (!strncmp(op, "#url:", 5)) { ShellExecuteW(gWnd, L"open", W8(op + 5).c_str(), nullptr, nullptr, SW_SHOWNORMAL); return true; }
     if (!strcmp(op, "#convite")) {
         if (sessionBlocked()) { info(gPirate.pirate ? T(L"CÓPIA PIRATA") : T(L"MODS INSTALADOS"), blockText()); return true; }
@@ -93,11 +110,12 @@ static void genPassword() {   // senha forte: 12 letras/numeros sorteados pelo W
 }
 
 // ------------------------------------------------------------ desenho da barra lateral e da dica
-static int tabTop(int t) { return P(HEADER_RULE_Y + 22) + t * (P(58) + P(6)); }
+static int tabTop(int t) { return P(HEADER_RULE_Y + 20 + PROF_SIDE + 46) + t * (P(58) + P(6)); }   // abaixo da foto e do nome
 static void drawSidebar(HDC dc, float open) {
     int x0 = P(40), w = P(196) - x0, h = P(58);
     int ox = (int)((1 - open) * -P(18));
     if (!aTab.on && aTab.to == 0 && aTab.from == 0) aTab.go((float)tabTop(gTab), (float)tabTop(gTab), 0.001);
+    drawProfile(dc, x0 + P(8) + ox, P(HEADER_RULE_Y + 20), w - P(8), open); gProfRect = {x0 + P(2), P(HEADER_RULE_Y + 14), x0 + w, P(HEADER_RULE_Y + 20 + PROF_SIDE + 34)};
     int bh = P(52), by = (int)aTab.val() + (h - bh) / 2;   // pincelada mais alta que as letras
     blendBmp(dc, x0 - P(16) + ox, by, w + P(24), bh, gBrushRed, gBrushW, gBrushH, (int)(255 * open));
     for (int t = 0; t < TAB_N; ++t) {
@@ -107,6 +125,7 @@ static void drawSidebar(HDC dc, float open) {
         if (!sel && t == gTabHover) fillAlpha(dc, r, C_WHITE, 14);
         COLORREF c = sel ? (dim ? RGB(214, 190, 182) : RGB(255, 250, 242)) : dim ? C_FAINT : t == gTabHover ? C_WHITE : C_DIM;
         textCapsV(dc, fTab, r.left + P(12), r.top, h, tabName(t), c, P(2)); checkFit(L"aba " + std::wstring(tabName(t)), textW(dc, fTab, tabName(t), P(2)) - P(2), w - P(14));
+        if (int n = t == TAB_PEDIDOS ? friendAsks() : 0) { std::wstring c2 = n > 99 ? L"99+" : std::to_wstring(n); int cx = r.left + P(12) + textW(dc, fTab, tabName(t), P(2)) + P(6); textCapsV(dc, fBtn, cx, r.top, h, c2, sel ? RGB(255, 236, 200) : C_GOLD, P(1)); checkFit(L"contador de pedidos", cx + textW(dc, fBtn, c2, P(1)), r.right + P(8)); }   // pedidos esperando resposta
     }
     fillAlpha(dc, RECT{P(222), P(HEADER_RULE_Y + 18), P(223), P(636)}, C_WHITE, 26);   // linha vertical
 }
@@ -125,5 +144,5 @@ static void switchTab(int t) {
     gItems.clear(); buildItems(); layout(); refreshStatus();
     int s = gTabSel[gTab]; gSel = s >= 0 && s < NITEMS ? s : 0; gPrevSel = gSel;
     aSel.go((float)gRowRects[gSel].top, (float)gRowRects[gSel].top, 0.001); gScrollTarget = 0; ensureVisible(gSel); aScroll.go(gScrollTarget, gScrollTarget, 0.001);
-    aDetail.go(0, 1, 0.22); kick();
+    aDetail.go(0, 1, 0.22); kick(); friendsTabOpened();
 }

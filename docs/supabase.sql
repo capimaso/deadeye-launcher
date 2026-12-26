@@ -23,6 +23,7 @@ create table public.profiles (
   created_at  timestamptz not null default now()
 );
 create unique index profiles_nickname on public.profiles (lower(nickname));   -- "Arthur" e "arthur" sao o mesmo apelido
+create index profiles_nickname_prefix on public.profiles (lower(nickname) text_pattern_ops);   -- para o "comeca com"
 
 create table public.friendships (
   requester  uuid not null references public.profiles(id) on delete cascade,
@@ -68,6 +69,12 @@ create table public.presence (
   updated_at timestamptz not null default now()        -- hora do servidor
 );
 
+create table private.search_usage (                    -- freio contra quem quiser copiar a lista de apelidos
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  since   timestamptz not null default now(),
+  n       int not null default 1
+);
+
 -- ================================================================ funcoes de apoio das politicas
 create function private.are_friends(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -90,7 +97,31 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ================================================================ acoes
--- pede amizade pelo apelido exato (nao existe lista de usuarios). Se a pessoa ja tinha pedido, aceita.
+-- pessoas cujo apelido comeca com o texto: minimo de 3 letras, no maximo 10 respostas e 30 buscas por minuto.
+-- Mostra so apelido, foto e a relacao com quem procura (none, sent, received, friend).
+create function private.search_people(prefix text) returns table (user_id uuid, nickname text, avatar_path text, relation text)
+language plpgsql security definer set search_path = '' as $$
+declare me uuid := auth.uid(); q text := lower(trim(prefix)); used int;
+begin
+  if not exists (select 1 from public.profiles p where p.id = me) then raise exception 'NO_PROFILE'; end if;
+  if q is null or q !~ '^[a-z0-9_]{3,20}$' then return; end if;
+  insert into private.search_usage as u (user_id) values (me)
+    on conflict on constraint search_usage_pkey do update set
+      n = case when u.since < now() - interval '1 minute' then 1 else u.n + 1 end,
+      since = case when u.since < now() - interval '1 minute' then now() else u.since end
+    returning u.n into used;
+  if used > 30 then raise exception 'TOO_MANY_SEARCHES'; end if;
+  return query
+    select p.id, p.nickname, p.avatar_path,
+           case when f.status is null then 'none' when f.status = 'accepted' then 'friend' when f.requester = me then 'sent' else 'received' end
+    from public.profiles p
+    left join public.friendships f on (f.requester = me and f.addressee = p.id) or (f.requester = p.id and f.addressee = me)
+    where lower(p.nickname) like replace(q, '_', '\_') || '%' and p.id <> me   -- "_" e uma letra do apelido, nao um curinga
+    order by lower(p.nickname) limit 10;
+end;
+$$;
+
+-- pede amizade pelo apelido exato. Se a pessoa ja tinha pedido, aceita.
 create function private.request_friend(nick text) returns text
 language plpgsql security definer set search_path = '' as $$
 declare me uuid := auth.uid(); other uuid; st text;
@@ -166,7 +197,20 @@ begin delete from public.session_members where user_id = new.owner; return new; 
 $$;
 create trigger sessions_leave_other before insert on public.sessions for each row execute function private.leave_on_create();
 
+-- Vale para quem sai sozinho, abre a propria sessao, vai para a de outro, desfaz a amizade ou apaga a conta: o codigo que ele conhecia deixa de valer.
+create function private.member_left() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' and new.session_id = old.session_id then return null; end if;
+  update public.sessions set code = replace(gen_random_uuid()::text, '-', '') where id = old.session_id;
+  return null;
+end;
+$$;
+create trigger session_members_left after delete or update of session_id on public.session_members for each row execute function private.member_left();
+
 -- o que a API expoe
+create function public.search_people(prefix text) returns table (user_id uuid, nickname text, avatar_path text, relation text)
+language sql security invoker set search_path = '' as $$ select * from private.search_people(prefix); $$;
 create function public.request_friend(nick text) returns text language sql security invoker set search_path = '' as $$ select private.request_friend(nick); $$;
 create function public.answer_invite(invite uuid, accept boolean) returns text language sql security invoker set search_path = '' as $$ select private.answer_invite(invite, accept); $$;
 create function public.kick_member(member uuid, new_code text) returns void language sql security invoker set search_path = '' as $$ select private.kick_member(member, new_code); $$;
@@ -185,7 +229,7 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- ================================================================ permissoes (o que nao esta aqui e negado)
-revoke all on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence from public, anon, authenticated;
+revoke all on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence, private.search_usage from public, anon, authenticated;
 grant select on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence to authenticated;
 grant insert (nickname, avatar_path), update (nickname, avatar_path) on public.profiles to authenticated;
 grant update (status), delete on public.friendships to authenticated;
@@ -193,19 +237,15 @@ grant insert (code), update (code), delete on public.sessions to authenticated;
 grant delete on public.session_members to authenticated;
 grant insert (session_id, to_user), delete on public.invites to authenticated;
 
--- acabou a amizade: os convites entre os dois somem e quem estava na sessao do outro sai. Se alguem saiu, o codigo muda
--- (o antigo ele ja conhece); o app do dono e dos membros le o novo daqui.
+-- acabou a amizade: os convites entre os dois somem e quem estava na sessao do outro sai (e o codigo muda, pelo gatilho session_members_left)
 create function private.unfriend() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare a uuid := old.requester; b uuid := old.addressee;
 begin
   perform 1 from public.sessions where owner in (a, b) order by id for update;   -- espera um convite que esteja sendo aceito agora
   delete from public.invites where (from_user = a and to_user = b) or (from_user = b and to_user = a);
-  with gone as (
-    delete from public.session_members m using public.sessions s
-    where m.session_id = s.id and ((s.owner = a and m.user_id = b) or (s.owner = b and m.user_id = a))
-    returning s.id)
-  update public.sessions set code = replace(gen_random_uuid()::text, '-', '') where id in (select id from gone);
+  delete from public.session_members m using public.sessions s
+    where m.session_id = s.id and ((s.owner = a and m.user_id = b) or (s.owner = b and m.user_id = a));
   return null;
 end;
 $$;
@@ -213,8 +253,8 @@ create trigger friendships_unfriend after delete on public.friendships for each 
 
 revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on all functions in schema private to authenticated;
-revoke all on function public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() from public, anon;
-grant execute on function public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() to authenticated;
+revoke all on function public.search_people(text), public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() from public, anon;
+grant execute on function public.search_people(text), public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() to authenticated;
 
 -- ================================================================ politicas (RLS)
 alter table public.profiles enable row level security;
@@ -223,6 +263,7 @@ alter table public.sessions enable row level security;
 alter table public.session_members enable row level security;
 alter table public.invites enable row level security;
 alter table public.presence enable row level security;
+alter table private.search_usage enable row level security;   -- sem politica: so a funcao de busca mexe aqui
 
 create policy "ve o proprio perfil e os de quem conhece" on public.profiles for select to authenticated using (id = (select auth.uid()) or private.can_see_profile(id, (select auth.uid())));
 create policy "cria o proprio perfil" on public.profiles for insert to authenticated with check (id = (select auth.uid()));

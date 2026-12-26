@@ -27,6 +27,7 @@ begin
   perform pg_temp.t('cria perfil', 1, 'insert into public.profiles (nickname) values (''Ana_1'') returning nickname', 'Ana_1');
   perform pg_temp.t('apelido repetido com outra caixa e recusado', 2, 'insert into public.profiles (nickname) values (''ANA_1'')', 'ERR duplicate%');
   perform pg_temp.t('apelido com espaco e recusado', 2, 'insert into public.profiles (nickname) values (''a b c'')', 'ERR %check%');
+  perform pg_temp.t('sem perfil nao procura pessoas', 2, 'select count(*) from public.search_people(''ana'')', 'ERR NO_PROFILE');
   perform pg_temp.run(2, 'insert into public.profiles (nickname) values (''Beto_2'')'); perform pg_temp.run(3, 'insert into public.profiles (nickname) values (''Caio_3'')'); perform pg_temp.run(4, 'insert into public.profiles (nickname) values (''Duda_4'')');
   perform pg_temp.t('nao cria perfil com id de outro', 1, 'insert into public.profiles (id, nickname) values ($2, ''xxx'')', 'ERR permission denied%');
   perform pg_temp.t('nao lista desconhecidos', 1, 'select count(*) from public.profiles', '1');
@@ -36,14 +37,34 @@ begin
   perform pg_temp.t('visitante nao le perfis', 0, 'select count(*) from public.profiles', 'ERR permission denied%');
   perform pg_temp.t('visitante nao le sessoes', 0, 'select count(*) from public.sessions', 'ERR permission denied%');
   perform pg_temp.t('visitante nao chama funcao', 0, 'select public.request_friend(''Ana_1'')', 'ERR permission denied%');
+  -- busca de pessoas
+  perform pg_temp.t('acha pelo comeco do apelido', 1, 'select nickname || '' '' || relation from public.search_people(''BET'')', 'Beto_2 none');
+  perform pg_temp.t('menos de 3 letras nao procura', 1, 'select count(*) from public.search_people(''be'')', '0');
+  perform pg_temp.t('nao acha pelo meio do apelido', 1, 'select count(*) from public.search_people(''eto'')', '0');
+  perform pg_temp.t('nao mostra a propria pessoa', 1, 'select count(*) from public.search_people(''ana'')', '0');
+  perform pg_temp.t('o _ e uma letra, nao um curinga', 2, 'select count(*) from public.search_people(''a_a'')', '0');
+  perform pg_temp.t('% nao vira curinga', 2, 'select count(*) from public.search_people(''%%%'')', '0');
+  perform pg_temp.t('procurar nao abre o perfil', 1, 'select count(*) from public.profiles', '1');
+  perform pg_temp.t('visitante nao procura', 0, 'select count(*) from public.search_people(''ana'')', 'ERR permission denied%');
+  perform pg_temp.t('o contador de buscas e fechado', 1, 'select count(*) from private.search_usage', 'ERR permission denied%');
+  insert into auth.users (id, aud, role, email) select ('00000000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'authenticated', 'authenticated', 'zeca' || n || '@example.invalid' from generate_series(1, 12) n;
+  insert into public.profiles (id, nickname) select ('00000000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid, 'Zeca_' || n from generate_series(1, 12) n;
+  perform pg_temp.t('no maximo 10 respostas', 1, 'select count(*) from public.search_people(''zeca'')', '10');
+  delete from auth.users where email like 'zeca%';
+  for n in 1..30 loop perform pg_temp.run(4, 'select count(*) from public.search_people(''ana'')'); end loop;
+  perform pg_temp.t('30 buscas por minuto', 4, 'select count(*) from public.search_people(''ana'')', 'ERR TOO_MANY_SEARCHES');
+  update private.search_usage set since = now() - interval '2 minutes';
+  perform pg_temp.t('depois de um minuto volta a procurar', 4, 'select count(*) from public.search_people(''ana'')', '1');
   -- amizade
   perform pg_temp.t('amizade nao entra direto na tabela', 1, 'insert into public.friendships (requester, addressee, status) values ($1, $2, ''accepted'')', 'ERR permission denied%');
   perform pg_temp.t('apelido inexistente', 1, 'select public.request_friend(''ninguem'')', 'ERR NICK_NOT_FOUND');
   perform pg_temp.t('nao pede a si mesmo', 1, 'select public.request_friend(''ana_1'')', 'ERR SELF');
   perform pg_temp.t('pede amizade', 1, 'select public.request_friend(''beto_2'')', 'pending');
+  perform pg_temp.t('a busca mostra o pedido enviado', 1, 'select nickname || '' '' || relation from public.search_people(''beto'')', 'Beto_2 sent'); perform pg_temp.t('a busca mostra o pedido recebido', 2, 'select nickname || '' '' || relation from public.search_people(''ana'')', 'Ana_1 received');
   perform pg_temp.t('quem pediu nao aceita sozinho', 1, 'with x as (update public.friendships set status = ''accepted'' returning 1) select count(*) from x', '0');
   perform pg_temp.t('quem responde nao troca as pessoas', 2, 'update public.friendships set requester = $3', 'ERR permission denied%');
   perform pg_temp.t('quem recebeu aceita', 2, 'with x as (update public.friendships set status = ''accepted'' returning 1) select count(*) from x', '1');
+  perform pg_temp.t('a busca mostra o amigo', 1, 'select nickname || '' '' || relation from public.search_people(''beto'')', 'Beto_2 friend');
   perform pg_temp.run(1, 'select public.request_friend(''Caio_3'')');
   perform pg_temp.t('pedido cruzado vira amizade', 3, 'select public.request_friend(''Ana_1'')', 'accepted');
   perform pg_temp.t('estranho nao ve amizades', 4, 'select count(*) from public.friendships', '0');
@@ -85,8 +106,22 @@ begin
   perform pg_temp.t('o codigo que ele conhecia muda', 1, 'select (code <> ''codigo9'' and length(code) = 32)::text from public.sessions', 'true');
   perform pg_temp.t('quem ficou continua na sessao', 3, 'select count(*) from public.sessions where code <> ''codigo9''', '1');
   perform pg_temp.run(1, 'select public.request_friend(''Beto_2'')'); perform pg_temp.run(2, 'select public.request_friend(''Ana_1'')');
+  select code into c from public.sessions where id::text = s;
   perform pg_temp.run(3, 'insert into public.sessions (code) values (''minha1'')');
+  perform pg_temp.t('quem abre a propria sessao deixa de saber o codigo da outra', 1, 'select (code <> ''' || c || ''')::text from public.sessions', 'true');
   perform pg_temp.t('abrir a propria sessao sai da outra', 1, 'select count(*) from public.session_members', '0');
+  -- a conta 2 entra na sessao da 1, muda para a da 3 e depois sai sozinha: os dois codigos mudam
+  perform pg_temp.run(1, format('insert into public.invites (session_id, to_user) values (%L, %L)', s, '00000000-0000-4000-8000-000000000002'));
+  select id::text into inv from public.invites where to_user::text like '%2';
+  select code into c from public.sessions where id::text = s;
+  perform pg_temp.t('entrar nao muda o codigo', 2, 'select public.answer_invite(''' || inv || ''', true)', c);
+  perform pg_temp.run(2, 'select public.request_friend(''Caio_3'')'); perform pg_temp.run(3, 'select public.request_friend(''Beto_2'')');
+  perform pg_temp.run(3, 'insert into public.invites (session_id, to_user) select id, ''00000000-0000-4000-8000-000000000002'' from public.sessions');
+  select id::text into inv from public.invites where to_user::text like '%2';
+  perform pg_temp.t('muda de sessao', 2, 'select public.answer_invite(''' || inv || ''', true)', 'minha1');
+  perform pg_temp.t('quem muda de sessao deixa de saber o codigo da antiga', 1, 'select (code <> ''' || c || ''')::text from public.sessions', 'true');
+  perform pg_temp.t('sai sozinho da sessao', 2, 'with x as (delete from public.session_members returning 1) select count(*) from x', '1');
+  perform pg_temp.t('quem sai sozinho deixa de saber o codigo', 3, 'select (code <> ''minha1'')::text from public.sessions', 'true');
   perform pg_temp.run(1, format('insert into public.invites (session_id, to_user) values (%L, %L)', s, '00000000-0000-4000-8000-000000000002'));
   select id::text into inv from public.invites where to_user::text like '%2';
   select code into c from public.sessions where id::text = s;

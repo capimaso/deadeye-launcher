@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Telas da conta de ponta a ponta: abre o exe de verdade no modo --shot, digita nos campos e conversa com o servidor falso deste PC.
 # Nao usa a internet, nem o jogo, nem os dados do app instalado. Uso: python tests/test_telas_conta.py  (depois do build.sh; so no Windows)
-import os, re, struct, subprocess, sys, tempfile
+import glob, os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nuvem_falsa import Cloud, CODE
@@ -15,18 +15,21 @@ def check(c, msg):
     if c: ok += 1
     else: bad.append(msg); print("  FALHOU:", msg)
 
-def run(cloud, pc, steps, url=None):   # devolve o estado depois de cada passo
+def run(cloud, pc, steps, url=None, extra=()):   # devolve o estado depois de cada passo
     global runs; runs += 1; d = os.path.join(TMP, pc); os.makedirs(d, exist_ok=True); shot = os.path.join(TMP, f"{pc}-{runs}.bmp")
-    a = [EXE, "--shot", shot, "--appdata", d, "--lang", "pt", "--scale", "1", "--nuvem", url or cloud.url]
+    a = [EXE, "--shot", shot, "--appdata", d, "--lang", "pt", "--scale", "1", "--nuvem", url or cloud.url, *extra]
     for s in steps: a += ["--conta", s]
     subprocess.run(a, timeout=60); out = []
     for l in open(shot + ".conta.txt", encoding="utf-8").read().splitlines():
-        f = l.split("|"); v = dict(x.split("=", 1) for x in f[1:7]); out.append({**v, "tela": int(v["tela"]), "passo": f[0], "msg": f[7]})
+        f = l.split("|"); v = dict(x.split("=", 1) for x in f[1:7]); out.append({**v, "tela": int(v["tela"]), "passo": f[0], "msg": f[7], **dict(x.split("=", 1) for x in f[8:])})
     return out
 def saved(pc): p = os.path.join(TMP, pc, "conta.dat"); return open(p, "rb").read() if os.path.exists(p) else None
 def bmp(path, w, h, rgb):   # imagem simples, sem depender de biblioteca
     row = b"".join(bytes(rgb(x / w)[::-1]) for x in range(w)); row += b"\0" * (-len(row) % 4)
     open(path, "wb").write(struct.pack("<2sIHHIIiiHHIIiiII", b"BM", 54 + len(row) * h, 0, 0, 54, 40, w, h, 1, 24, 0, len(row) * h, 0, 0, 0, 0) + row * h); return path
+def pixels(path):   # (x, y) -> (r, g, b) de uma foto da janela
+    b = open(path, "rb").read(); off, w, h, bits = struct.unpack("<I", b[10:14])[0], *struct.unpack("<ii", b[18:26]), struct.unpack("<H", b[28:30])[0]; n = bits // 8; row = (w * n + 3) // 4 * 4
+    return lambda x, y: b[(p := off + (y if h < 0 else h - 1 - y) * row + x * n):p + 3][::-1]
 def jpeg_size(b): m = re.search(rb"\xff[\xc0-\xc2]..\x08(..)(..)", b, re.S); return struct.unpack(">HH", m.group(1) + m.group(2))[::-1] if m else None
 D, E = (lambda t: "digita:" + t), "tecla:ENTER"
 LOGIN = lambda mail, pw: ["abrir", "clica:1", D(mail), E, D(pw), E]
@@ -85,8 +88,47 @@ def apagar():
     s = run(c, "a1", ["abrir", "clica:4", D("errada123"), E]); check(s[-1]["tela"] == APAGAR and "ana@exemplo.com" in c.users and c.files, "senha errada não apaga")
     s = run(c, "a1", ["abrir", "clica:4", D("senha1234"), E]); check(s[-1]["tela"] == INICIO and not c.users and not c.profiles and not c.files and saved("a1") is None and not os.path.exists(os.path.join(TMP, "a1", "foto.jpg")), "apaga conta, perfil e foto, aqui e no servidor")
 
+def logo():   # o olho antes do nome, na cor da letra, com o X no vermelho da pincelada
+    run(Cloud(), "g1", ["aba:sessao"]); at = pixels(glob.glob(os.path.join(TMP, "g1-*.bmp"))[0]); box = [at(x, y) for x in range(46, 112) for y in range(36, 84)]
+    cream = sum(max(abs(a - b) for a, b in zip(p, (236, 230, 218))) < 6 for p in box); red = sum(p[0] > 150 and p[1] < 40 for p in box); check(cream > 400 and red > 120, f"olho ao lado do nome: {cream} claros, {red} vermelhos")
+
+def estado():   # estado dos mods na aba MODS: vermelho sem mods, verde com mods, amarelo guardados
+    g = os.path.join(TMP, "Jogo"); os.makedirs(os.path.join(g, "x64")); [open(os.path.join(g, n), "wb").write(b"\0" * z) for n, z in (("RDR2.exe", 2 << 20), ("a.rpf", 1), ("b.rpf", 1))]; d = os.path.join(TMP, "st"); os.makedirs(d)
+    s = run(Cloud(), "st", ["aba:mods"]); check(s[0]["estado"] == "", f"sem a pasta do jogo não diz nada: {s[0]['estado']}"); open(os.path.join(d, "config.txt"), "w", encoding="utf-8").write("jogo\t" + g + "\n")
+    def see(want, rgb, *core):
+        for f in glob.glob(os.path.join(TMP, "st-*.bmp")): os.remove(f)
+        s = run(Cloud(), "st", ["aba:mods"], extra=core); at = pixels(glob.glob(os.path.join(TMP, "st-*.bmp"))[0]); n = sum(max(abs(a - b) for a, b in zip(at(x, y), rgb)) < 8 for x in range(500, 680) for y in range(120, 152)); m = sum(at(x, y)[0] > 200 for x in range(960, 1180) for y in range(26, 48))
+        check(s[0]["estado"] == want and n > 60 and m == 0, f"{want}: {s[0]['estado']}, {n} pontos da cor, {m} no topo")
+    see("MODS NÃO INSTALADOS", (220, 52, 44)); open(os.path.join(g, "solto.asi"), "wb").write(b"x"); see("MODS INSTALADOS", (128, 176, 92)); see("MODS GUARDADOS", (206, 176, 108), "--core", "salvar"); see("MODS INSTALADOS", (128, 176, 92), "--core", "restaurar")
+
+def janela():   # copiar e colar nas caixas de texto, perfil acima das abas e pastas em AJUSTES
+    c = Cloud(); c.add("ana@exemplo.com", "senha1234", "Ana")
+    s = run(c, "j1", ["aba:sessao", "senha", "colar:  Meu-Codigo 77\r\n", "ctrl:C", "colar:Sessão privada no Red Dead Online\r\nCódigo: abc123\r\n\r\nAba SESSÃO: digite", "tecla:APAGA"])
+    check(s[2]["campo"] == "meucodigo77" and s[3]["copiado"] == "meucodigo77", f"cola só o que o código aceita, e copia: {s[2]['campo']}"); check(s[4]["campo"] == "abc123", f"colar o convite inteiro pega só o código: {s[4]['campo']}"); check(s[5]["campo"] == "abc12", "apagar continua funcionando")
+    s = run(c, "j1", ["aba:sessao", "anotar", "colar:John Marston"]); check(s[2]["campo"] == "John Marston", "cola no nome do convidado")
+    s = run(c, "j1", ["aba:ajustes", "perfil"]); check("Conta" not in s[0]["itens"] and "Alterar pasta do jogo" in s[0]["itens"] and "Pasta de mods" in s[0]["itens"], f"pastas em AJUSTES, conta fora: {s[0]['itens']}"); check(s[1]["tela"] == INICIO, "o perfil acima das abas abre a tela de entrar")
+    s = run(c, "j1", LOGIN("ana@exemplo.com", "senha1234") + ["tecla:ESC", "perfil"]); check(s[-2]["tela"] == FECHADA and s[-1]["tela"] == PERFIL, "com conta, o perfil acima das abas abre o perfil")
+
+def amigos():   # abas AMIGOS e PEDIDOS
+    c = Cloud(); ana = c.add("ana@exemplo.com", "senha1234", "Ana"); joh = c.add("j@exemplo.com", "x", "John_Marston"); c.add("k@exemplo.com", "x", "Johnny"); dut = c.add("d@exemplo.com", "x", "Dutch"); mic = c.add("m@exemplo.com", "x", "Micah")
+    foto = bmp(os.path.join(TMP, "am.bmp"), 64, 64, lambda x: (200, 40, 30)); S = lambda n: "seleciona:" + n
+    s = run(c, "m1", ["aba:amigos", "acao:0", "tecla:ESC", "aba:pedidos"]); check(s[0]["itens"] == "Entrar ou criar conta" and s[1]["tela"] == INICIO and s[3]["itens"] == "Entrar ou criar conta" and not c.log, f"sem conta as duas abas só oferecem entrar, sem internet: {s[0]['itens']}")
+    c.friends = [[ana, joh, "accepted"], [dut, ana, "pending"]]; c.online[joh] = ("jogando", True)
+    s = run(c, "m1", LOGIN("ana@exemplo.com", "senha1234") + ["tecla:ESC", "aba:amigos"]); f = s[-1]; check(f["itens"] == "Apelido;John_Marston" and f["marcas"] == ";JOGANDO" and f["pedidos"] == "1", f"amigo online e contador de pedidos: {f['itens']} {f['marcas']} {f['pedidos']}")
+    check(c.beats.get(ana) == ("app", False), f"avisa que está no app: {c.beats}")
+    s = run(c, "m1", ["aba:amigos", D("q"), D("e"), D("!"), "tecla:APAGA", "tecla:APAGA", D("joh"), "procura"]); check(s[1]["procura"] == "q" and s[2]["procura"] == "qe" and s[3]["procura"] == "qe", "Q e E são letras no campo de procurar"); f = s[-1]
+    check(f["itens"] == "Apelido;John_Marston;Johnny;John_Marston" and f["marcas"] == ";AMIGO;ADICIONAR;JOGANDO", f"acha pelo começo do apelido: {f['itens']} {f['marcas']}")
+    s = run(c, "m1", ["aba:amigos", "colar:johnny", E, S("Johnny"), "acao:0"]); check(s[2]["marcas"].startswith(";ADICIONAR") and s[4]["marcas"].startswith(";PEDIDO ENVIADO") and any(x[2] == "pending" and x[0] == ana for x in c.friends), f"cola, procura e manda o pedido: {s[4]['marcas']}")
+    s = run(c, "m1", ["aba:pedidos", S("Johnny"), "acao:0"]); check(s[0]["itens"] == "Dutch;Johnny" and s[2]["itens"] == "Dutch", f"cancela o pedido enviado: {s[0]['itens']} -> {s[2]['itens']}")
+    s = run(c, "m1", ["aba:pedidos", S("Dutch"), "acao:0", "aba:amigos"]); check([dut, ana, "accepted"] in c.friends and s[2]["pedidos"] == "0" and s[3]["itens"] == "Apelido;John_Marston;Dutch", f"aceita o pedido: {s[3]['itens']}")
+    c.friends.append([mic, ana, "pending"]); s = run(c, "m1", ["aba:pedidos", S("Micah"), "acao:1"]); check(not any(mic in x for x in c.friends) and s[2]["pedidos"] == "0", "recusa o pedido")
+    s = run(c, "m1", ["aba:amigos", S("Dutch"), E, E, "tecla:ESC"]); check(any(dut in x for x in c.friends), "ENTER duas vezes ou ESC não remove o amigo"); s = run(c, "m1", ["aba:amigos", S("Dutch"), "acao:0", "tecla:R"]); check(not any(dut in x for x in c.friends) and s[-1]["itens"] == "Apelido;John_Marston", "remove o amigo depois de confirmar")
+    s = run(c, "m1", ["aba:amigos", D("zzzz"), E]); check("Ninguém com esse apelido" in s[-1]["itens"], "avisa quando não acha ninguém"); s = run(c, "m1", ["aba:amigos", D("joh"), "tempo:900"]); check("Johnny" in s[-1]["itens"], "procura sozinho quando a pessoa para de digitar")
+    s = run(c, "m1", ["aba:amigos", D("joh"), E, "seleciona:John_Marston", "aba:amigos"]); check(s[3]["sel2"] == s[4]["sel2"] == "3", f"o amigo que também está na busca continua escolhido: {s[3]['sel2']}"); s = run(c, "m1", ["aba:amigos"], url="http://127.0.0.1:9"); check("Sem conexão" in s[0]["itens"], f"sem internet avisa: {s[0]['itens']}")
+    s = run(c, "m1", ["abrir", "clica:3", "tecla:ESC", "aba:amigos", "aba:pedidos"]); check(s[3]["itens"] == "Entrar ou criar conta" and s[3]["pedidos"] == "0", "sair da conta limpa a lista de amigos")
+
 with ThreadPoolExecutor(6) as ex:   # cada grupo tem o seu servidor e as suas pastas
-    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar)]:
+    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, logo, estado)]:
         try: f.result()
         except Exception as e: bad.append(repr(e)); print("  FALHOU:", type(e).__name__, e)
 print(f"telas da conta: {ok} ok, {len(bad)} falha(s)"); sys.exit(bool(bad))

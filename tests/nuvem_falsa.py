@@ -8,6 +8,7 @@ CODE = "24681357"
 class Cloud:
     def __init__(self):
         self.users, self.sessions, self.access, self.profiles, self.files, self.log, self.codes = {}, {}, {}, {}, {}, [], {}
+        self.friends, self.beats, self.online = [], {}, {}   # friends: [quem pediu, quem recebeu, status]; online: o que cada um mostra
         self.fail_password = 0   # quantas trocas de senha seguidas vao falhar
         cloud = self
         class H(BaseHTTPRequestHandler):
@@ -88,6 +89,31 @@ class Cloud:
             for n in j["prefixes"]:
                 if n.startswith(uid + "/"): self.files.pop(n, None)
             return 200, []
+        link = lambda a, b: next((f for f in self.friends if {f[0], f[1]} == {a, b}), None)
+        if p == "/rest/v1/rpc/my_friends":
+            out = []
+            for f in self.friends:
+                if uid not in f[:2]: continue
+                o = f[1] if f[0] == uid else f[0]; on = self.online.get(o) if f[2] == "accepted" else None
+                out.append({"user_id": o, **self.profiles[o], "status": f[2], "incoming": f[1] == uid, "online": bool(on), "mode": on and on[0], "in_private": bool(on and on[1])})
+            return 200, sorted(out, key=lambda x: x["nickname"])
+        if p == "/rest/v1/rpc/search_people":
+            q2 = j["prefix"].lower(); rel = lambda o: (lambda f: "none" if not f else "friend" if f[2] == "accepted" else "sent" if f[0] == uid else "received")(link(uid, o))
+            return 200, [{"user_id": o, **v, "relation": rel(o)} for o, v in sorted(self.profiles.items(), key=lambda x: x[1]["nickname"].lower()) if len(q2) >= 3 and o != uid and v["nickname"].lower().startswith(q2)][:10]
+        if p == "/rest/v1/rpc/request_friend":
+            o = next((k for k, v in self.profiles.items() if v["nickname"].lower() == j["nick"].lower()), None)
+            if not o: return pg(400, "P0001", "NICK_NOT_FOUND")
+            f = link(uid, o)
+            if f and f[1] == uid: f[2] = "accepted"
+            if not f: f = [uid, o, "pending"]; self.friends.append(f)
+            return 200, f[2]
+        if p == "/rest/v1/rpc/heartbeat": self.beats[uid] = (j["new_mode"], j["is_private"]); return 204, None
+        if p == "/rest/v1/friendships" and m == "PATCH":
+            f = next((f for f in self.friends if q["requester"] == ["eq." + f[0]] and q["addressee"] == ["eq." + f[1]] and f[1] == uid), None)
+            if f: f[2] = "accepted"
+            return 200, [{"status": "accepted"}] if f else []
+        if p == "/rest/v1/friendships" and m == "DELETE":
+            self.friends = [f for f in self.friends if uid not in f[:2] or f"and(requester.eq.{f[0]},addressee.eq.{f[1]})" not in q["or"][0]]; return 204, None
         if p == "/rest/v1/rpc/delete_my_account":
             if any(n.startswith(uid + "/") for n in self.files): return pg(400, "P0001", "DELETE_AVATAR_FIRST")
             self.profiles.pop(uid, None); self.sessions = {r: o for r, o in self.sessions.items() if o != uid}; del self.users[me["email"]]; return 204, None

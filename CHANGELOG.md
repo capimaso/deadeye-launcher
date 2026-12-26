@@ -2,6 +2,32 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.3.0
+
+Friends, copy and paste, and a new logo.
+
+Friends passed the automated tests, but two people have not tried it together yet. If something goes wrong, please [open an issue](https://github.com/capimaso/deadeye-launcher/issues).
+
+### Friends
+
+- **Friends** tab: search for people by the start of their nickname, send a request, and see who is online and who has the game open.
+- **Requests** tab: accept or decline the requests you get, and cancel the ones you sent. The number of waiting requests shows next to the tab.
+- Accounts can now be found by nickname. The search shows only the nickname and the photo.
+- While you are signed in and the app is open, your friends can see that you are online, whether the game is open, and whether you have a private session set up. The session code is never sent. To stop sharing this, sign out.
+- You still share the session code by hand. One-click invites are not ready yet.
+
+### Changed
+
+- New logo: the outline of an eye with a red X, in the app icon and next to the name.
+- The state of your mods moved from the top of the window to the **Mods** tab: red when none are installed, yellow when they are stored, green when they are installed. It now also counts mods you installed by hand.
+- Your photo and nickname are now above the tabs. Click them, or press **P**, to open your profile or sign in. The account is no longer in **Settings**.
+- The folder options are also in **Settings**.
+
+### Fixed
+
+- **Ctrl+C**, **Ctrl+X** and **Ctrl+V** work in the session code and guest name boxes. Paste a whole invite and only the code goes in.
+- With **Private session** selected, **Ctrl+C** copies its code.
+
 ## 0.2.1
 
 A security fix for password recovery. Update if you use an account.

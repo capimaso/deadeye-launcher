@@ -28,11 +28,16 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - `src/lang.inc` + `src/lang.txt` — idiomas. `T()` texto fixo, `F()` frase com partes variáveis (`{}`), `TR()`/`C8()` mensagem
   pronta do núcleo (seção `[nucleo]`, reconhecida pelo modelo). `"contexto|TEXTO"` separa sentidos da mesma palavra.
   Nomes de arquivo e caminhos não passam por `T()`. O catálogo pessoal continua em português, menos o que todos veem.
-- `src/idioma.inc` — tela de escolha do idioma (bandeiras desenhadas com GDI) e aba AJUSTES.
+- `src/idioma.inc` — tela de escolha do idioma (bandeiras desenhadas com GDI) e aba AJUSTES (idioma e pastas).
 - `src/conta.inc` — telas da conta. Cada tela é uma lista (`ctBuild`) com a mesma pincelada da lista de mods; campo de texto também é linha.
   `ctGo` troca de tela, `ctOp` executa o comando, `ctRun` faz o pedido em segundo plano, `ctError` traduz o código de erro.
+- `src/amigos.inc` — abas AMIGOS e PEDIDOS, na mesma lista dos mods (`K_FIND` = campo de procurar, `K_PERSON` = pessoa, `K_NOTE` = aviso), e os passos
+  de teste do `--conta`. `friendsBeat` avisa que está online e lê a lista a cada 60 s; `friendsSync` liga e desliga isso quando a conta muda.
+  O perfil abre pela foto acima das abas (`drawProfile`) ou pela tecla P.
 - `src/nuvem.inc` — parte do Windows da conta: WinHTTP, sessão cifrada (DPAPI, `conta.dat`) e foto (WIC, `foto.jpg`).
   Sem conta, o app não abre conexão nenhuma: manter assim.
+- `tools/make_logo.py` — desenha o logo do zero (olho com X) e grava `src/olho.inc` (contorno, usado no título por `eyeBmp`) e `src/app.ico`.
+  Precisa do Pillow. O desenho é próprio: não usar imagem tirada do jogo.
 - `src/version.h` — versão do app (propriedades do exe e nome da release).
 - `core/mmcore.*` — núcleo portátil (Windows/Linux): análise segura de pacotes (zip via miniz, 7z/rar via
   ferramenta, pasta, .asi solto), plano de instalação, dependências (imports do .asi lidos como dados),
@@ -40,14 +45,14 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
 - `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
-- `tests/` — `test_conta.cpp` (97 verificações, roda no `run.sh`) e `test_telas_conta.py` (45, abre o exe em `--shot` com o servidor falso
+- `tests/` — `test_conta.cpp` (121 verificações, roda no `run.sh`) e `test_telas_conta.py` (74, abre o exe em `--shot` com o servidor falso
   `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (163 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
   `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
   relatório, e desfaz tudo).
 - O que trava a sessão do Online é decidido por `mm::onlineBlockers`; "Salvar dados e desinstalar" tira exatamente isso, com ou sem dono conhecido.
   "Para sempre" nunca apaga o que foi instalado fora do app.
-- `docs/supabase.sql` — banco das contas, já criado no projeto do Supabase. Mudou o banco: rodar a mudança no SQL Editor,
+- `docs/supabase.sql` — banco das contas, já criado no projeto do Supabase. As mudanças 1 e 2 já foram aplicadas lá (26/12/2026). Mudou o banco: rodar a mudança no SQL Editor,
   atualizar este arquivo e rodar `supabase_test.sql`.
 
 ## Build e teste
@@ -56,12 +61,12 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - O exe só conhece os mods da lista do Tiago ao lado do `INSTALAR.bat` e da pasta `arquivos`. Fora dali eles contam como "instalados fora do app".
 - `bash tests/run.sh` → testes do núcleo, no Linux e no Windows (Git Bash; precisa de MinGW e Python).
 - No PC do Tiago o MinGW veio do Scoop (`scoop install mingw`); os scripts rodam no Git Bash.
-- Telas: o exe tem modo de teste `--shot arquivo.bmp` com `--appdata`, `--aba sessao|mods|ajustes`, `--lang en|pt|es|fr|de` (não grava), `--tela-idioma`, `--selnome`,
+- Telas: o exe tem modo de teste `--shot arquivo.bmp` com `--appdata`, `--aba sessao|mods|amigos|pedidos|ajustes`, `--lang en|pt|es|fr|de` (não grava), `--tela-idioma`, `--selnome`,
   `--core <op>` (salvar, restaurar, apagar, i@Nome, off@Nome...), `--check-header`, `--scale`,
   `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
-- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`) e
+- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`; fora das telas da conta: `aba:nome`, `perfil`, `seleciona:nome`, `acao:n`, `colar:texto`, `ctrl:C`, `tempo:ms`) e
   `--nuvem http://127.0.0.1:porta` (servidor falso). Sem `--nuvem`, o `--shot` não usa a internet; `--nuvem real` fala com o servidor de verdade.
 - `--check-header` também anota `NAO CABE` para texto que estoura o espaço: conferir nos cinco idiomas.
 - `python tests/check_lang.py` confere as traduções (frase faltando, sobrando, `{}` diferente); `--lista` mostra as que faltam.
@@ -94,4 +99,5 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Versão 0.2.1: em "Esqueci a senha", o código sozinho não entra mais na conta; só depois de salvar a senha nova.
 - O exe da release fica também em `D:\#Jogos\Mods RDR2\DeadEye Launcher.exe`, ao lado do `INSTALAR.bat`: é dali que ele conhece os mods da lista.
 - Cinco idiomas, com escolha na primeira vez e troca na aba AJUSTES. As traduções são de IA e ninguém nativo revisou.
-- Próximos passos em `docs/ROADMAP.md` (o próximo é a lista de amigos, no item 5).
+- Versão 0.3.0: amigos, pedidos, copiar e colar, perfil acima das abas, logo próprio e estado dos mods na aba MODS. Amigos ainda não foi testado com duas pessoas de verdade.
+- Próximos passos em `docs/ROADMAP.md` (o próximo é o convite com um clique, no item 5).

@@ -246,29 +246,17 @@ fr {}-{} sur {}
 de {}-{} von {}
 
 # ------------------------------------------------------------ estado dos mods
-= MODS LIGADOS
-en MODS ON
-es MODS ACTIVADOS
-fr MODS ACTIVÉS
-de MODS AN
-
-= MODS DESLIGADOS
-en MODS OFF
-es MODS DESACTIVADOS
-fr MODS DÉSACTIVÉS
-de MODS AUS
+= MODS NÃO INSTALADOS
+en MODS NOT INSTALLED
+es MODS NO INSTALADOS
+fr MODS NON INSTALLÉS
+de MODS NICHT INSTALLIERT
 
 = MODS GUARDADOS
 en MODS STORED
 es MODS GUARDADOS
 fr MODS SAUVEGARDÉS
 de MODS GESICHERT
-
-= GUARDADOS
-en STORED
-es GUARDADOS
-fr SAUVEGARDÉS
-de GESICHERT
 
 = MODS GUARDADOS FORA DO JOGO
 en MODS STORED OUTSIDE THE GAME
@@ -1140,6 +1128,319 @@ fr Windows n'a pas accordé les droits d'administrateur
 de Windows hat keine Administratorrechte erteilt
 
 # ------------------------------------------------------------ sessao privada
+# ------------------------------------------------------------ amigos e pedidos
+= AMIGOS
+en FRIENDS
+es AMIGOS
+fr AMIS
+de FREUNDE
+
+= PEDIDOS
+en REQUESTS
+es SOLICITUDES
+fr DEMANDES
+de ANFRAGEN
+
+= PROCURAR
+en SEARCH
+es BUSCAR
+fr CHERCHER
+de SUCHEN
+
+= PROCURAR PESSOAS
+en FIND PEOPLE
+es BUSCAR PERSONAS
+fr CHERCHER DES JOUEURS
+de LEUTE SUCHEN
+
+= Digite o começo do apelido, com pelo menos 3 letras.\n\nA busca mostra só o apelido e a foto.
+en Type the start of the nickname, at least 3 letters.\n\nSearch only shows the nickname and the photo.
+es Escribe el comienzo del apodo, con al menos 3 letras.\n\nLa búsqueda solo muestra el apodo y la foto.
+fr Tapez le début du pseudo, au moins 3 lettres.\n\nLa recherche n'affiche que le pseudo et la photo.
+de Gib den Anfang des Spitznamens ein, mindestens 3 Buchstaben.\n\nDie Suche zeigt nur den Spitznamen und das Foto.
+
+= Não deu para procurar
+en Could not search
+es No se pudo buscar
+fr Recherche impossible
+de Suche nicht möglich
+
+= Ninguém com esse apelido
+en Nobody with that nickname
+es Nadie con ese apodo
+fr Personne avec ce pseudo
+de Niemand mit diesem Spitznamen
+
+= Confira com a pessoa como o apelido dela está escrito. Ela precisa ter conta no DeadEye Launcher.
+en Check with the person how their nickname is spelled. They need a DeadEye Launcher account.
+es Confirma con la persona cómo se escribe su apodo. Necesita una cuenta de DeadEye Launcher.
+fr Vérifiez avec la personne l'orthographe de son pseudo. Elle doit avoir un compte DeadEye Launcher.
+de Frag nach, wie der Spitzname geschrieben wird. Die Person braucht ein Konto beim DeadEye Launcher.
+
+= AMIGO
+en FRIEND
+es AMIGO
+fr AMI
+de FREUND
+
+= PEDIDO ENVIADO
+en REQUEST SENT
+es SOLICITUD ENVIADA
+fr DEMANDE ENVOYÉE
+de ANFRAGE GESENDET
+
+= PEDIDO RECEBIDO
+en REQUEST RECEIVED
+es SOLICITUD RECIBIDA
+fr DEMANDE REÇUE
+de ANFRAGE ERHALTEN
+
+= ADICIONAR
+en ADD
+es AÑADIR
+fr AJOUTER
+de HINZUFÜGEN
+
+= Carregando...
+en Loading...
+es Cargando...
+fr Chargement...
+de Wird geladen...
+
+= amigo|ONLINE
+en ONLINE
+es EN LÍNEA
+fr EN LIGNE
+de ONLINE
+
+= OFFLINE
+en OFFLINE
+es DESCONECTADO
+fr HORS LIGNE
+de OFFLINE
+
+= JOGANDO
+en PLAYING
+es JUGANDO
+fr EN JEU
+de IM SPIEL
+
+= NO APP
+en IN THE APP
+es EN LA APP
+fr DANS L'APPLI
+de IN DER APP
+
+= Nenhum amigo ainda
+en No friends yet
+es Aún no hay amigos
+fr Aucun ami pour l'instant
+de Noch keine Freunde
+
+= Procure uma pessoa pelo apelido e mande um pedido. Quando ela aceitar, aparece aqui.
+en Search for a person by nickname and send a request. They show up here once they accept.
+es Busca a una persona por su apodo y envíale una solicitud. Cuando la acepte, aparecerá aquí.
+fr Cherchez une personne par son pseudo et envoyez une demande. Elle apparaîtra ici dès qu'elle aura accepté.
+de Suche jemanden nach dem Spitznamen und schick eine Anfrage. Nach der Zusage erscheint die Person hier.
+
+= RECEBIDOS
+en RECEIVED
+es RECIBIDAS
+fr REÇUES
+de ERHALTEN
+
+= ENVIADOS
+en SENT
+es ENVIADAS
+fr ENVOYÉES
+de GESENDET
+
+= Nenhum pedido recebido
+en No requests received
+es Ninguna solicitud recibida
+fr Aucune demande reçue
+de Keine Anfragen erhalten
+
+= Quando alguém mandar um pedido de amizade, ele aparece aqui.
+en When someone sends you a friend request, it shows up here.
+es Cuando alguien te envíe una solicitud de amistad, aparecerá aquí.
+fr Quand quelqu'un vous enverra une demande d'ami, elle apparaîtra ici.
+de Wenn dir jemand eine Freundschaftsanfrage schickt, erscheint sie hier.
+
+= {} não está com o DeadEye Launcher aberto agora.
+en {} does not have DeadEye Launcher open right now.
+es {} no tiene DeadEye Launcher abierto ahora.
+fr {} n'a pas DeadEye Launcher ouvert en ce moment.
+de {} hat den DeadEye Launcher gerade nicht geöffnet.
+
+= {} está com o DeadEye Launcher aberto.
+en {} has DeadEye Launcher open.
+es {} tiene DeadEye Launcher abierto.
+fr {} a DeadEye Launcher ouvert.
+de {} hat den DeadEye Launcher geöffnet.
+
+= {} está com o jogo aberto.
+en {} has the game open.
+es {} tiene el juego abierto.
+fr {} a le jeu ouvert.
+de {} hat das Spiel geöffnet.
+
+= A sessão privada está ligada. O código só chega até você se {} mandar.
+en The private session is on. You only get the code if {} sends it to you.
+es La sesión privada está activa. El código solo te llega si {} te lo envía.
+fr La session privée est active. Vous n'aurez le code que si {} vous l'envoie.
+de Die private Sitzung ist aktiv. Den Code bekommst du nur, wenn {} ihn dir schickt.
+
+= {} mandou um pedido de amizade. Se você aceitar, vocês passam a ver quando o outro está online.
+en {} sent you a friend request. If you accept, you will see when each other is online.
+es {} te envió una solicitud de amistad. Si aceptas, los dos verán cuándo el otro está en línea.
+fr {} vous a envoyé une demande d'ami. Si vous acceptez, chacun verra quand l'autre est en ligne.
+de {} hat dir eine Freundschaftsanfrage geschickt. Wenn du annimmst, seht ihr gegenseitig, wann ihr online seid.
+
+= {} ainda não respondeu ao seu pedido.
+en {} has not answered your request yet.
+es {} aún no ha respondido a tu solicitud.
+fr {} n'a pas encore répondu à votre demande.
+de {} hat noch nicht auf deine Anfrage geantwortet.
+
+= Se {} aceitar o seu pedido, vocês passam a ver quando o outro está online.
+en If {} accepts your request, you will see when each other is online.
+es Si {} acepta tu solicitud, los dos verán cuándo el otro está en línea.
+fr Si {} accepte votre demande, chacun verra quand l'autre est en ligne.
+de Wenn {} deine Anfrage annimmt, seht ihr gegenseitig, wann ihr online seid.
+
+= REMOVER AMIGO
+en REMOVE FRIEND
+es ELIMINAR AMIGO
+fr RETIRER L'AMI
+de FREUND ENTFERNEN
+
+= REMOVER
+en REMOVE
+es ELIMINAR
+fr RETIRER
+de ENTFERNEN
+
+= Remover {} dos seus amigos? Vocês deixam de ver quando o outro está online.
+en Remove {} from your friends? You will no longer see when each other is online.
+es ¿Eliminar a {} de tus amigos? Ya no verán cuándo el otro está en línea.
+fr Retirer {} de vos amis ? Vous ne verrez plus quand l'autre est en ligne.
+de {} aus deinen Freunden entfernen? Ihr seht dann nicht mehr, wann ihr online seid.
+
+= ACEITAR
+en ACCEPT
+es ACEPTAR
+fr ACCEPTER
+de ANNEHMEN
+
+= RECUSAR
+en DECLINE
+es RECHAZAR
+fr REFUSER
+de ABLEHNEN
+
+= CANCELAR PEDIDO
+en CANCEL REQUEST
+es CANCELAR SOLICITUD
+fr ANNULER LA DEMANDE
+de ANFRAGE ZURÜCKZIEHEN
+
+= ADICIONAR AMIGO
+en ADD FRIEND
+es AÑADIR AMIGO
+fr AJOUTER EN AMI
+de ALS FREUND HINZUFÜGEN
+
+= AGORA VOCÊS SÃO AMIGOS
+en YOU ARE NOW FRIENDS
+es AHORA SON AMIGOS
+fr VOUS ÊTES MAINTENANT AMIS
+de IHR SEID JETZT BEFREUNDET
+
+= NÃO DEU CERTO
+en THAT DID NOT WORK
+es NO FUNCIONÓ
+fr ÇA N'A PAS MARCHÉ
+de DAS HAT NICHT GEKLAPPT
+
+= Sem conexão
+en No connection
+es Sin conexión
+fr Pas de connexion
+de Keine Verbindung
+
+= Entrar ou criar conta
+en Sign in or create an account
+es Entrar o crear una cuenta
+fr Se connecter ou créer un compte
+de Anmelden oder Konto erstellen
+
+= Para adicionar amigos é preciso ter uma conta. Ela é opcional: sem ela, o app não usa a internet.
+en You need an account to add friends. It is optional: without one, the app does not use the internet.
+es Para añadir amigos necesitas una cuenta. Es opcional: sin ella, la app no usa internet.
+fr Il faut un compte pour ajouter des amis. Il est facultatif : sans lui, l'application n'utilise pas Internet.
+de Um Freunde hinzuzufügen, brauchst du ein Konto. Es ist optional: Ohne Konto nutzt die App kein Internet.
+
+= Criar perfil
+en Create profile
+es Crear perfil
+fr Créer le profil
+de Profil erstellen
+
+= CRIAR PERFIL
+en CREATE PROFILE
+es CREAR PERFIL
+fr CRÉER LE PROFIL
+de PROFIL ERSTELLEN
+
+= Escolha um apelido. É por ele que os seus amigos vão achar você.
+en Choose a nickname. It is how your friends will find you.
+es Elige un apodo. Con él te encontrarán tus amigos.
+fr Choisissez un pseudo. C'est grâce à lui que vos amis vous trouveront.
+de Wähle einen Spitznamen. So finden dich deine Freunde.
+
+= Ninguém usa esse apelido.
+en Nobody uses that nickname.
+es Nadie usa ese apodo.
+fr Personne n'utilise ce pseudo.
+de Niemand benutzt diesen Spitznamen.
+
+= Você tem pedidos demais sem resposta. Cancele algum na aba PEDIDOS antes de mandar outro.
+en You have too many unanswered requests. Cancel one in the REQUESTS tab before sending another.
+es Tienes demasiadas solicitudes sin respuesta. Cancela alguna en la pestaña SOLICITUDES antes de enviar otra.
+fr Vous avez trop de demandes sans réponse. Annulez-en une dans l'onglet DEMANDES avant d'en envoyer une autre.
+de Du hast zu viele unbeantwortete Anfragen. Zieh im Tab ANFRAGEN eine zurück, bevor du eine neue schickst.
+
+= Esse pedido não existe mais.
+en That request no longer exists.
+es Esa solicitud ya no existe.
+fr Cette demande n'existe plus.
+de Diese Anfrage gibt es nicht mehr.
+
+= Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.
+en Write down who you sent the code to, so you remember to tell them when it changes.\n\nThe game does not say who is in the session. The FRIENDS tab shows who is online.
+es Anota a quién le mandaste el código, para acordarte de avisar cuando lo cambies.\n\nEl juego no dice quién está en la sesión. La pestaña AMIGOS muestra quién está en línea.
+fr Notez à qui vous avez envoyé le code, pour penser à prévenir quand il change.\n\nLe jeu n'indique pas qui est dans la session. L'onglet AMIS montre qui est en ligne.
+de Notiere, wem du den Code geschickt hast, damit du Bescheid sagen kannst, wenn er sich ändert.\n\nDas Spiel zeigt nicht, wer in der Sitzung ist. Der Tab FREUNDE zeigt, wer online ist.
+
+= Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.\n\nTrocou o código? Quem está aqui precisa receber o novo.
+en You noted that you sent the code to {}.\n\nThis list is yours: the game does not say who is in the session. The FRIENDS tab shows who is online.\n\nChanged the code? The people here need the new one.
+es Anotaste que le mandaste el código a {}.\n\nEsta lista es tuya: el juego no dice quién está en la sesión. La pestaña AMIGOS muestra quién está en línea.\n\n¿Cambiaste el código? Quien está aquí necesita el nuevo.
+fr Vous avez noté avoir envoyé le code à {}.\n\nCette liste est la vôtre : le jeu n'indique pas qui est dans la session. L'onglet AMIS montre qui est en ligne.\n\nVous avez changé le code ? Les personnes listées ont besoin du nouveau.
+de Du hast notiert, dass du den Code an {} geschickt hast.\n\nDas ist deine eigene Liste: Das Spiel zeigt nicht, wer in der Sitzung ist. Der Tab FREUNDE zeigt, wer online ist.\n\nCode geändert? Dann brauchen die Leute hier den neuen.
+
+= Escolha um apelido e uma foto. Com a conta você adiciona amigos e vê quem está online.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta.
+en Choose a nickname and a photo. With an account you can add friends and see who is online.\n\nIt is optional: mods and private sessions work without an account.
+es Elige un apodo y una foto. Con la cuenta añades amigos y ves quién está en línea.\n\nEs opcional: los mods y la sesión privada funcionan sin cuenta.
+fr Choisissez un pseudo et une photo. Le compte vous permet d'ajouter des amis et de voir qui est en ligne.\n\nIl est facultatif : les mods et la session privée fonctionnent sans compte.
+de Wähle einen Spitznamen und ein Foto. Mit dem Konto fügst du Freunde hinzu und siehst, wer online ist.\n\nEs ist optional: Mods und private Sitzungen funktionieren ohne Konto.
+
+= CÓDIGO COPIADO
+en CODE COPIED
+es CÓDIGO COPIADO
+fr CODE COPIÉ
+de CODE KOPIERT
+
 = SESSÃO PRIVADA
 en PRIVATE SESSION
 es SESIÓN PRIVADA
@@ -1446,43 +1747,7 @@ es Nombre de quien recibió el código:
 fr Nom de la personne qui a reçu le code :
 de Name der Person, die den Code bekommen hat:
 
-= Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão; ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.
-en Write down who you sent the code to, so you remember to tell them when it changes.\n\nThe game does not say who is in the session; seeing who is really online will need profiles, which this app does not have yet.
-es Anota a quién le mandaste el código, para acordarte de avisar cuando lo cambies.\n\nEl juego no dice quién está en la sesión; ver quién está de verdad en línea dependerá de los perfiles, que esta app aún no tiene.
-fr Notez à qui vous avez envoyé le code, pour penser à prévenir quand il change.\n\nLe jeu n'indique pas qui est dans la session ; voir qui est vraiment en ligne dépendra des profils, qui n'existent pas encore ici.
-de Notiere, wem du den Code geschickt hast, damit du Bescheid sagen kannst, wenn er sich ändert.\n\nDas Spiel zeigt nicht, wer in der Sitzung ist; wer wirklich online ist, wird man erst mit Profilen sehen, die es in dieser App noch nicht gibt.
-
-= Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. Ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.\n\nTrocou o código? Quem está aqui precisa receber o novo.
-en You noted that you sent the code to {}.\n\nThis list is yours: the game does not say who is in the session. Seeing who is really online will need profiles, which this app does not have yet.\n\nChanged the code? The people here need the new one.
-es Anotaste que le mandaste el código a {}.\n\nEsta lista es tuya: el juego no dice quién está en la sesión. Ver quién está de verdad en línea dependerá de los perfiles, que esta app aún no tiene.\n\n¿Cambiaste el código? Quien está aquí necesita el nuevo.
-fr Vous avez noté avoir envoyé le code à {}.\n\nCette liste est la vôtre : le jeu n'indique pas qui est dans la session. Voir qui est vraiment en ligne dépendra des profils, qui n'existent pas encore ici.\n\nVous avez changé le code ? Les personnes listées ont besoin du nouveau.
-de Du hast notiert, dass du den Code an {} geschickt hast.\n\nDas ist deine eigene Liste: Das Spiel zeigt nicht, wer in der Sitzung ist. Wer wirklich online ist, wird man erst mit Profilen sehen, die es in dieser App noch nicht gibt.\n\nCode geändert? Dann brauchen die Leute hier den neuen.
-
 # ------------------------------------------------------------ conta
-= Conta
-en Account
-es Cuenta
-fr Compte
-de Konto
-
-= Apelido, foto e senha da sua conta.
-en Your account's nickname, photo and password.
-es El apodo, la foto y la contraseña de tu cuenta.
-fr Le pseudo, la photo et le mot de passe de votre compte.
-de Spitzname, Foto und Passwort deines Kontos.
-
-= Opcional. Os mods e a sessão privada funcionam sem conta, e sem ela o app não usa a internet.
-en Optional. Mods and private sessions work without an account, and without one the app does not use the internet.
-es Opcional. Los mods y la sesión privada funcionan sin cuenta, y sin ella la app no usa internet.
-fr Facultatif. Les mods et la session privée fonctionnent sans compte, et sans lui l'application n'utilise pas Internet.
-de Optional. Mods und private Sitzungen funktionieren ohne Konto, und ohne Konto nutzt die App kein Internet.
-
-= ABRIR PERFIL
-en OPEN PROFILE
-es ABRIR PERFIL
-fr OUVRIR LE PROFIL
-de PROFIL ÖFFNEN
-
 = ENTRAR OU CRIAR CONTA
 en SIGN IN OR CREATE ACCOUNT
 es ENTRAR O CREAR CUENTA
@@ -1729,12 +1994,6 @@ es Crear cuenta
 fr Créer un compte
 de Konto erstellen
 
-= Escolha um apelido e uma foto. A conta vai servir para adicionar amigos, ver quem está online e chamar para a sessão privada sem passar o código. Essas partes chegam nas próximas versões.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta.
-en Choose a nickname and a photo. The account will let you add friends, see who is online and invite people to your private session without sharing the code. Those parts are coming in the next versions.\n\nIt is optional: mods and private sessions work without an account.
-es Elige un apodo y una foto. La cuenta servirá para añadir amigos, ver quién está en línea e invitar a la sesión privada sin pasar el código. Esas partes llegarán en las próximas versiones.\n\nEs opcional: los mods y la sesión privada funcionan sin cuenta.
-fr Choisissez un pseudo et une photo. Le compte servira à ajouter des amis, à voir qui est en ligne et à inviter dans la session privée sans donner le code. Ces fonctions arriveront dans les prochaines versions.\n\nIl est facultatif : les mods et la session privée fonctionnent sans compte.
-de Wähle einen Spitznamen und ein Foto. Mit dem Konto kannst du später Freunde hinzufügen, sehen, wer online ist, und in die private Sitzung einladen, ohne den Code weiterzugeben. Das kommt in den nächsten Versionen.\n\nEs ist optional: Mods und private Sitzungen funktionieren ohne Konto.
-
 = Já tenho conta
 en I have an account
 es Ya tengo cuenta
@@ -1753,11 +2012,11 @@ es Seguir sin cuenta
 fr Continuer sans compte
 de Ohne Konto weiter
 
-= O app continua sem usar a internet. Dá para criar a conta depois, na aba AJUSTES.
-en The app keeps working without the internet. You can create an account later, in the SETTINGS tab.
-es La app sigue sin usar internet. Puedes crear la cuenta después, en la pestaña AJUSTES.
-fr L'application continue sans utiliser Internet. Vous pourrez créer un compte plus tard, dans l'onglet OPTIONS.
-de Die App nutzt weiterhin kein Internet. Du kannst das Konto später im Tab OPTIONEN erstellen.
+= O app continua sem usar a internet. Dá para criar a conta depois, clicando em ENTRAR, acima das abas.
+en The app keeps working without the internet. You can create an account later by clicking SIGN IN, above the tabs.
+es La app sigue sin usar internet. Puedes crear la cuenta después, con un clic en ENTRAR, encima de las pestañas.
+fr L'application continue sans utiliser Internet. Vous pourrez créer un compte plus tard en cliquant sur CONNEXION, au-dessus des onglets.
+de Die App nutzt weiterhin kein Internet. Du kannst das Konto später erstellen: Klicke über den Tabs auf ANMELDEN.
 
 = E-mail
 en Email

@@ -12,7 +12,7 @@ static Tela gTela = CT_FECHADA; static bool gCtFirst = false;
 static Field gF[F_N]; static int gCtSel = 0, gCtHover = -1; static bool gShowPass = false, gCodeOk = false;
 static std::vector<CRow> gCR; static std::vector<RECT> gCRR; static RECT gCtFoot[3]; static int gCtLabelW = 0;
 static std::wstring gCtMsg; static bool gCtBad = false; static const wchar_t* gCtBusy = nullptr; static double gCtResend = -1000;
-static std::string gPhotoNew; static HBITMAP gPhotoBmp = nullptr, gPhotoNewBmp = nullptr;
+static std::string gPhotoNew; static HBITMAP gPhotoBmp = nullptr, gPhotoNewBmp = nullptr, gPhotoMini = nullptr;
 static const int PHOTO_SIDE = 132;
 static const double RESEND_WAIT = 60;   // o servidor so aceita outro e-mail depois de 1 minuto
 
@@ -22,17 +22,18 @@ static std::wstring contaMark() { return gMe.refresh.empty() ? L"" : gMe.nick.em
 
 // ------------------------------------------------------------ tarefas de rede: uma por vez, fora da janela
 #define WM_APP_CONTA (WM_APP + 7)
-struct CtJob { std::function<std::string()> fn; std::function<void(const std::string&)> done; std::string err; mm::Account me; bool front; };
+struct CtJob { std::function<std::string()> fn; std::function<void(const std::string&)> done; std::string err; mm::Account me; bool front, quiet; };   // quiet = quem pediu refaz a lista, se precisar
 static DWORD WINAPI ctThread(LPVOID p) {
     CtJob* j = (CtJob*)p; EnterCriticalSection(&gCloudCs);
     try { j->err = j->fn(); } catch (...) { j->err = "server"; }
     j->me = gCloud.me; PostMessageW(gWnd, WM_APP_CONTA, 0, (LPARAM)j);   // dentro da trava: a janela recebe na ordem certa
     LeaveCriticalSection(&gCloudCs); return 0;
 }
-static void contaDone(CtJob* j) { gMe = j->me; if (j->front) gCtBusy = nullptr; j->done(j->err); delete j; rebuildAll(); kick(); }
-static void ctRun(const wchar_t* label, std::function<std::string()> fn, std::function<void(const std::string&)> done) {   // label nullptr = em segundo plano, sem travar a tela
+static void friendsSync();
+static void contaDone(CtJob* j) { bool out = gMe.refresh != "" && j->me.refresh == ""; gMe = j->me; if (j->front) gCtBusy = nullptr; j->done(j->err); friendsSync(); if (!j->quiet || out) rebuildAll(); delete j; kick(); }
+static void ctRun(const wchar_t* label, std::function<std::string()> fn, std::function<void(const std::string&)> done, bool quiet = false) {   // label nullptr = em segundo plano, sem travar a tela
     if (label && gCtBusy) return;
-    CtJob* j = new CtJob{std::move(fn), std::move(done), "", {}, label != nullptr}; if (label) { gCtBusy = label; gRunStart = now(); gCtMsg.clear(); }
+    CtJob* j = new CtJob{std::move(fn), std::move(done), "", {}, label != nullptr, quiet}; if (label) { gCtBusy = label; gRunStart = now(); gCtMsg.clear(); }
     if (gShotMode) { ctThread(j); MSG m; while (PeekMessageW(&m, gWnd, WM_APP_CONTA, WM_APP_CONTA, PM_REMOVE)) DispatchMessageW(&m); return; }
     HANDLE th = CreateThread(nullptr, 0, ctThread, j, 0, nullptr); if (th) CloseHandle(th); else { j->err = "server"; contaDone(j); } kick();
 }
@@ -51,6 +52,9 @@ static std::wstring ctError(const std::string& e) {
     if (e == "signed_out") return T(L"A sua sessão terminou. Entre de novo.");
     if (e == "password_not_set") return T(L"O e-mail foi confirmado, mas a senha não foi salva. Peça um código para escolher a senha.");
     if (e == "others_still_in") return T(L"A senha foi trocada, mas os outros computadores podem continuar na conta. Troque a senha de novo para tirar todos.");
+    if (e == "no_such_nick") return T(L"Ninguém usa esse apelido.");
+    if (e == "too_many") return T(L"Você tem pedidos demais sem resposta. Cancele algum na aba PEDIDOS antes de mandar outro.");
+    if (e == "gone") return T(L"Esse pedido não existe mais.");
     if (e == "blocked") return T(L"Esta conta está bloqueada.");
     if (e == "photo_too_big") return T(L"A foto ficou grande demais. Escolha outra.");
     return T(L"O servidor não respondeu como esperado. Tente de novo daqui a pouco.");
@@ -76,9 +80,9 @@ static void ctBuild() {
         codeText = F(L"Mandamos um código de 8 números para {}. Ele vale por 1 hora.\n\nSe não chegar em alguns minutos, olhe a caixa de spam.", {mail});
     switch (gTela) {
         case CT_INICIO:
-            act(T(L"Criar conta"), "criar", T(L"Escolha um apelido e uma foto. A conta vai servir para adicionar amigos, ver quem está online e chamar para a sessão privada sem passar o código. Essas partes chegam nas próximas versões.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta."));
+            act(T(L"Criar conta"), "criar", T(L"Escolha um apelido e uma foto. Com a conta você adiciona amigos e vê quem está online.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta."));
             act(T(L"Já tenho conta"), "entrar", T(L"Entre com o e-mail e a senha da sua conta do DeadEye Launcher."));
-            if (gCtFirst) act(T(L"Continuar sem conta"), "pular", T(L"O app continua sem usar a internet. Dá para criar a conta depois, na aba AJUSTES."));
+            if (gCtFirst) act(T(L"Continuar sem conta"), "pular", T(L"O app continua sem usar a internet. Dá para criar a conta depois, clicando em ENTRAR, acima das abas."));
             break;
         case CT_CRIAR:
             field(T(L"E-mail"), F_EMAIL, T(L"Serve para entrar e recuperar a senha. As outras pessoas não veem o seu e-mail.")); field(T(L"Senha"), F_PASS, newPass); show();
@@ -123,7 +127,7 @@ static void openConta(bool first) { gCtFirst = first; gTip.clear(); gHoverRow = 
 static fs::path skipFile() { return gL.app / "sem-conta.txt"; }
 static bool contaAsk() { return gMe.refresh.empty() && !exists(skipFile().wstring()); }
 static void ctClose() {
-    if (gCtFirst && gMe.refresh.empty()) writeBin(skipFile(), "O app nao pergunta mais sobre a conta. Ela continua na aba AJUSTES.\r\n");
+    if (gCtFirst && gMe.refresh.empty()) writeBin(skipFile(), "O app nao pergunta mais sobre a conta. Ela continua acima das abas, em ENTRAR.\r\n");
     bool first = gCtFirst; ctGo(CT_INICIO); gF[F_EMAIL] = Field(); gTela = CT_FECHADA; gCtFirst = false; KillTimer(gWnd, 2);
     rebuildAll(); kick(); if (first) { aOpen.go(0, 1, 0.3); kick(); firstRun(); }
 }
@@ -135,7 +139,7 @@ static void ctFail(const std::string& e) {
 }
 
 // ------------------------------------------------------------ comandos
-static void loadPhoto() { setBmp(gPhotoBmp, gMe.avatar.empty() ? nullptr : jpegBitmap(readBin(photoFile()), P(PHOTO_SIDE))); }
+static void loadPhoto() { std::string j = gMe.avatar.empty() ? "" : readBin(photoFile()); setBmp(gPhotoBmp, j.empty() ? nullptr : jpegBitmap(j, P(PHOTO_SIDE))); setBmp(gPhotoMini, j.empty() ? nullptr : jpegBitmap(j, P(PROF_SIDE))); }
 static std::string pullPhoto() { std::string b; std::error_code ec; if (gCloud.me.avatar.empty()) fs::remove(photoFile(), ec); else if (gCloud.fetchPhoto(b).empty()) writeBin(photoFile(), b); return ""; }   // sem a foto o resto funciona igual
 static void ctPhoto(const std::wstring& path) {
     std::string j; if (!photoToJpeg(path, j)) { ctSay(T(L"Não consegui abrir essa imagem. Escolha um arquivo JPG ou PNG."), true); return; }
@@ -210,22 +214,31 @@ static void ctInsert(const std::wstring& t) {   // digitado ou colado: so entra 
 }
 static void ctErase(bool back) { Field* f = ctField(); if (!f || gCtBusy) return; size_t a = std::min(f->cur, f->from), b = std::max(f->cur, f->from); if (a == b) { if (back) { if (!a) return; --a; } else { if (b >= f->s.size()) return; ++b; } } f->s.erase(a, b - a); f->cur = f->from = a; gCtMsg.clear(); kick(); }
 static void ctPaste() {
-    std::wstring s; if (!OpenClipboard(gWnd)) return; HANDLE h = GetClipboardData(CF_UNICODETEXT); if (h) { const wchar_t* p = (const wchar_t*)GlobalLock(h); if (p) { s = p; GlobalUnlock(h); } } CloseClipboard();
-    ctInsert(s.substr(0, 400));
+    ctInsert(pasteText().substr(0, 400));
 }
 static RECT ctValueRect(int k) { RECT r = gCRR[k]; return {r.left + P(14) + gCtLabelW + P(22), r.top, r.right - P(18), r.bottom}; }
 static int ctScroll(HDC dc, int k) { int f = gCR[k].field; RECT v = ctValueRect(k); int x = textSize(dc, fItem, ctShown(f).substr(0, gF[f].cur)).cx, w = v.right - v.left - P(3); return k == gCtSel && x > w ? x - w : 0; }
 static size_t ctCharAt(int k, int x) { HDC dc = gBack; std::wstring s = ctShown(gCR[k].field); x -= ctValueRect(k).left - ctScroll(dc, k); size_t n = 0; while (n < s.size() && (textSize(dc, fItem, s.substr(0, n)).cx + textSize(dc, fItem, s.substr(0, n + 1)).cx) / 2 < x) ++n; return n; }
 
 // ------------------------------------------------------------ desenho
-static void drawPhoto(HDC dc, int x, int y) {
-    int s = P(PHOTO_SIDE); HBITMAP b = gPhotoNewBmp ? gPhotoNewBmp : gPhotoBmp; RECT r = {x, y, x + s, y + s};
+static void drawFace(HDC dc, int x, int y, int side, HBITMAP b, const std::wstring& name, COLORREF frame = RGB(120, 112, 100)) {
+    int s = P((float)side); RECT r = {x, y, x + s, y + s};
     if (b) blendBmp(dc, x, y, s, s, b, s, s, 255);
-    else {   // sem foto: a primeira letra do apelido
-        fillAlpha(dc, r, RGB(0, 0, 0), 150); std::wstring n = gTela == CT_NOVO_PERFIL ? gF[F_NICK].s : W8(gMe.nick), l = upper(n.substr(0, 1));
-        if (!l.empty()) { Ink k = inkOf(dc, fTitle, l); text(dc, fTitle, x + (s - (k.r - k.l)) / 2 - k.l, y + (s - (k.b - k.t)) / 2 - k.t, l, C_DIM); }
+    else {   // sem foto: a primeira letra do apelido; sem conta, um vulto
+        fillAlpha(dc, r, RGB(0, 0, 0), 150); std::wstring l = upper(name.substr(0, 1)); HFONT f = side > 100 ? fTitle : fH2;
+        if (!l.empty()) { Ink k = inkOf(dc, f, l); text(dc, f, x + (s - (k.r - k.l)) / 2 - k.l, y + (s - (k.b - k.t)) / 2 - k.t, l, C_DIM); }
+        else { HRGN clip = CreateRectRgn(x, y, x + s, y + s); SelectClipRgn(dc, clip); int cx = x + s / 2, h = s * 17 / 100, w = s * 31 / 100;
+            drawRound(dc, cx - h, y + s * 20 / 100, 2 * h, 2 * h, (float)h, C_FAINT); drawRound(dc, cx - w, y + s * 62 / 100, 2 * w, 2 * w, (float)w, C_FAINT); SelectClipRgn(dc, nullptr); DeleteObject(clip); }
     }
-    HPEN pen = CreatePen(PS_SOLID, 1, RGB(120, 112, 100)); HGDIOBJ op = SelectObject(dc, pen), ob = SelectObject(dc, GetStockObject(NULL_BRUSH)); Rectangle(dc, r.left, r.top, r.right, r.bottom); SelectObject(dc, op); SelectObject(dc, ob); DeleteObject(pen);
+    HPEN pen = CreatePen(PS_SOLID, 1, frame); HGDIOBJ op = SelectObject(dc, pen), ob = SelectObject(dc, GetStockObject(NULL_BRUSH)); Rectangle(dc, r.left, r.top, r.right, r.bottom); SelectObject(dc, op); SelectObject(dc, ob); DeleteObject(pen);
+}
+static void drawPhoto(HDC dc, int x, int y) { drawFace(dc, x, y, PHOTO_SIDE, gPhotoNewBmp ? gPhotoNewBmp : gPhotoBmp, gTela == CT_NOVO_PERFIL ? gF[F_NICK].s : W8(gMe.nick)); }
+static void drawProfile(HDC dc, int x, int y, int w, float open) {   // acima das abas: foto e nome; clique (ou P) abre o perfil
+    bool in = !gMe.refresh.empty(), hot = gTabHover == PROF_HOVER && !gModal; std::wstring name = in ? contaMark() : T(L"ENTRAR");
+    drawFace(dc, x, y, PROF_SIDE, gPhotoMini, in ? W8(gMe.nick) : L"", hot ? C_WHITE : RGB(120, 112, 100)); if (hot) fillAlpha(dc, RECT{x, y, x + P(PROF_SIDE), y + P(PROF_SIDE)}, C_WHITE, 14);
+    drawKeyCap(dc, x + P(PROF_SIDE + 10), y + P(PROF_SIDE - 11), L"P");
+    HFONT f = fBtn; int sp = P(1); if (textW(dc, f, name, sp) > w) f = fSection; while (name.size() > 4 && textW(dc, f, name, sp) > w) name = name.substr(0, name.size() - (name.back() == L'\u2026' ? 2 : 1)) + L'\u2026';
+    textCapsV(dc, f, x, y + P(PROF_SIDE + 4), P(28), name, mix(RGB(14, 12, 11), hot ? C_WHITE : in ? C_GOLD : RGB(226, 219, 206), open), sp);
 }
 static void drawConta(HDC dc, float open) {
     ctBuild(); drawWinButtons(dc); int ox = (int)((1 - open) * -P(18));
@@ -315,25 +328,11 @@ static bool contaInput(UINT msg, WPARAM wp, LPARAM lp) {
             if (wp == VK_LEFT) to(!shift && a != b ? a : f->cur ? f->cur - 1 : 0); else if (wp == VK_RIGHT) to(!shift && a != b ? b : std::min(f->s.size(), f->cur + 1)); else if (wp == VK_HOME) to(0); else if (wp == VK_END) to(f->s.size());
             else if (wp == VK_BACK) ctErase(true); else if (wp == VK_DELETE) ctErase(false);
             else if ((ctrl && wp == 'V') || (shift && wp == VK_INSERT)) ctPaste(); else if (ctrl && wp == 'A') { f->from = 0; f->cur = f->s.size(); kick(); }
+            else if (ctrl && wp == 'C' && a == b && !pass) { if (!f->s.empty()) copyText(f->s); }   // sem trecho escolhido, copia o campo
             else if (ctrl && (wp == 'C' || wp == 'X') && a != b && !pass) { copyText(f->s.substr(a, b - a)); if (wp == 'X') ctErase(true); }
         }
         return true; }
     case WM_MOUSEWHEEL: return true;
     }
     return false;
-}
-
-// ------------------------------------------------------------ teste: --conta "passo" (varias vezes), sem janela na tela
-static void contaTest(const std::wstring& step, const std::wstring& shot) {
-    size_t c = step.find(L':'); std::wstring a = step.substr(0, c), b = c == std::wstring::npos ? L"" : step.substr(c + 1);
-    auto key = [](WPARAM k) { contaInput(WM_KEYDOWN, k, 0); };
-    if (a == L"abrir") openConta(b == L"primeira"); else if (a == L"inicio") { if (contaAsk()) openConta(true); } else if (a == L"digita") for (wchar_t ch : b) contaInput(WM_CHAR, ch, 0);
-    else if (a == L"tecla") key(b == L"ENTER" ? VK_RETURN : b == L"ESC" ? VK_ESCAPE : b == L"CIMA" ? VK_UP : b == L"APAGA" ? VK_BACK : b == L"ESQUERDA" ? VK_LEFT : b == L"INICIO" ? VK_HOME : VK_DOWN);
-    else if (a == L"clica") { ctBuild(); int k = _wtoi(b.c_str()); if (k < (int)gCRR.size()) contaInput(WM_LBUTTONDOWN, 0, MAKELPARAM(gCRR[k].right - P(30), (gCRR[k].top + gCRR[k].bottom) / 2)); }
-    else if (a == L"foto") ctPhoto(b); else if (a == L"ocupado") { gCtBusy = T(L"Entrando..."); gRunStart = now() - 0.6; }
-    else if (a == L"tela") { gMe = {"u1", "arthur@exemplo.com", "Arthur_Morgan", "", "x"}; gF[F_EMAIL].s = L"arthur@exemplo.com"; ctGo((Tela)_wtoi(b.c_str())); }
-    else if (a == L"espera") gCtResend = -1000; else if (a == L"mensagem") ctSay(ctError(N8(b)), true);
-    if (contaOpen()) { ctBuild(); ctAim(false); } aOpen.go(1, 1, 0.001);
-    FILE* f = _wfopen((shot + L".conta.txt").c_str(), L"ab"); if (!f) return;
-    fprintf(f, "%s|tela=%d|sel=%d|apelido=%s|entrou=%d|foto=%d|ruim=%d|%s\n", N8(step).c_str(), (int)gTela, gCtSel, gMe.nick.c_str(), !gMe.refresh.empty(), gPhotoBmp != nullptr, gCtBad && !gCtMsg.empty(), N8(gCtMsg).c_str()); fclose(f);
 }

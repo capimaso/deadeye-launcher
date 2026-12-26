@@ -26,7 +26,7 @@ def table():
 
 def ui_keys():
     keys = {}
-    for f in ("main.cpp", "manager.inc", "tabs.inc", "idioma.inc", "nuvem.inc", "conta.inc"):  # lang.inc so tem a mecanica
+    for f in ("main.cpp", "manager.inc", "tabs.inc", "idioma.inc", "nuvem.inc", "conta.inc", "amigos.inc"):  # lang.inc so tem a mecanica
         s = rd("src/" + f)
         for m in re.finditer(r'\b(?:T|F)\(L(' + STR + ')', s): keys[unc(m.group(1)[1:-1])] = f
         for m in re.finditer(r'\bTL\(l, (?:\w+ \? )?L(' + STR + r')(?: : L(' + STR + '))?', s):
