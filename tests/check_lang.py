@@ -26,7 +26,7 @@ def table():
 
 def ui_keys():
     keys = {}
-    for f in ("main.cpp", "manager.inc", "tabs.inc", "idioma.inc", "nuvem.inc", "conta.inc", "amigos.inc"):  # lang.inc so tem a mecanica
+    for f in ("main.cpp", "manager.inc", "tabs.inc", "idioma.inc", "nuvem.inc", "conta.inc", "amigos.inc", "convites.inc"):  # lang.inc so tem a mecanica
         s = rd("src/" + f)
         for m in re.finditer(r'\b(?:T|F)\(L(' + STR + ')', s): keys[unc(m.group(1)[1:-1])] = f
         for m in re.finditer(r'\bTL\(l, (?:\w+ \? )?L(' + STR + r')(?: : L(' + STR + '))?', s):
@@ -48,7 +48,7 @@ def catalog():
 # mensagens do nucleo: junta  "texto" + expressao + "texto"  em  texto{}texto
 def core_keys():
     s = re.sub(r"(?m)//[^\"\n]*$", "", rd("core/mmcore.cpp")); keys = {}
-    start = re.compile(r'(?:\b(?:err|why|error|reason|msg|\*why)\s*=(?!=)|\bno\(|runtime_error\(|(?:lines|ignored|out|failed|ign)\.push_back\(|\bline \+=|insert\(r\.lines\.begin\(\),|p\.kind =|return )')
+    start = re.compile(r'(?:\b(?:err|why|error|reason|msg|\*why)\s*=(?!=)|\bno\(|\bfail\(|runtime_error\(|(?:lines|ignored|out|failed|ign)\.push_back\(|\bline \+=|insert\(r\.lines\.begin\(\),|p\.kind =|return )')
     for m in start.finditer(s):
         i = m.end(); depth = 0; parts = [""]; expr = False; tern = [parts]; ok = True
         res = []; cur = ""; pend = False

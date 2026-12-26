@@ -27,6 +27,10 @@ bool unpackAccount(const std::string& s, Account& a);
 
 struct Person { std::string id, nick, avatar, relation, mode; bool online = false, inPrivate = false; };   // relation: none, sent, received, friend
 
+struct Invite { std::string id, from; };            // convite recebido e sem resposta; "from" e sempre um amigo
+struct GameSession { std::string id, owner, code, boss; std::vector<Person> members; std::map<std::string, std::string> invited; };   // sessao em que estou (minha ou de um amigo); id vazio = nenhuma. invited: quem -> pending ou declined
+bool validCode(const std::string& s);              // codigo de sessao: 4 a 32 letras minusculas ou numeros
+
 const size_t FIND_MIN = 3, PASS_MIN = 8, CODE_LEN = 8, PHOTO_MAX = 512 * 1024;
 
 class Cloud {
@@ -59,6 +63,16 @@ public:
     std::string dropFriend(const std::string& id);                             // recusa, cancela ou desfaz
     std::string beat(bool playing, bool inPrivate);                            // "estou aqui": os amigos veem por 150 s
     std::string fetchFace(const Person& p, std::string& jpeg);
+    // sessao privada com convite. O codigo so vai para o servidor quando o dono convida alguem
+    std::string session(GameSession& out);
+    std::string invites(std::vector<Invite>& out);
+    std::string invite(const std::string& friendId, const std::string& code);   // abre a sessao no primeiro convite
+    std::string uninvite(const std::string& friendId);
+    std::string answerInvite(const std::string& id, bool accept, std::string& code);
+    std::string setCode(const std::string& code);
+    std::string kick(const std::string& id, const std::string& newCode);
+    std::string endSession();                      // a minha
+    std::string leaveSession();                    // a de um amigo; o codigo dela muda
     void signOut();
     std::string deleteAccount(const std::string& pass);
 

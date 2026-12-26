@@ -36,7 +36,7 @@ std::string apiError(const HttpRes& r) {
     static const std::map<std::string, std::string> M = {
         {"invalid_credentials", "bad_login"}, {"email_not_confirmed", "not_confirmed"}, {"user_already_exists", "email_taken"}, {"email_exists", "email_taken"},
         {"weak_password", "weak_password"}, {"same_password", "same_password"}, {"otp_expired", "bad_code"}, {"over_email_send_rate_limit", "wait"}, {"over_request_rate_limit", "wait"},
-        {"email_address_invalid", "bad_email"}, {"user_banned", "blocked"}, {"23505", "nick_taken"}, {"23514", "bad_nick"}, {"NICK_NOT_FOUND", "no_such_nick"}, {"TOO_MANY_REQUESTS", "too_many"}, {"TOO_MANY_SEARCHES", "wait"},
+        {"email_address_invalid", "bad_email"}, {"user_banned", "blocked"}, {"23505", "nick_taken"}, {"23514", "bad_nick"}, {"NICK_NOT_FOUND", "no_such_nick"}, {"INVITE_NOT_FOUND", "invite_gone"}, {"END_YOUR_SESSION_FIRST", "own_session"}, {"NOT_A_MEMBER", "invite_gone"}, {"NO_SESSION", "invite_gone"}, {"TOO_MANY_REQUESTS", "too_many"}, {"TOO_MANY_SEARCHES", "wait"},
         {"refresh_token_not_found", "signed_out"}, {"refresh_token_already_used", "signed_out"}, {"session_not_found", "signed_out"}, {"session_expired", "signed_out"}, {"user_not_found", "signed_out"},
         {"bad_jwt", "signed_out"}, {"no_authorization", "signed_out"}, {"PGRST301", "signed_out"}, {"PGRST302", "signed_out"}, {"PGRST303", "signed_out"}};
     auto it = M.find(c); if (it != M.end()) return it->second;
@@ -199,6 +199,44 @@ std::string Cloud::fetchFace(const Person& p, std::string& jpeg) {
     HttpRes r = send("GET", "/storage/v1/object/public/avatars/" + p.avatar + "?v=" + std::to_string(clock()), "", false);
     std::string e = apiError(r); if (e.empty() && r.body.size() <= PHOTO_MAX) jpeg = r.body; return e;
 }
+
+// ------------------------------------------------------------------ sessao privada com convite
+bool validCode(const std::string& s) { if (s.size() < 4 || s.size() > 32) return false; for (char c : s) if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))) return false; return true; }
+std::string Cloud::session(GameSession& out) {   // as regras do banco so mostram a sessao de quem esta nela
+    HttpRes r = authed("GET", "/rest/v1/sessions?select=id,owner,code,boss:profiles!sessions_owner_fkey(nickname,avatar_path),session_members(user_id,profiles(nickname,avatar_path)),invites(to_user,status)", "");
+    std::string e = apiError(r); if (!e.empty()) return e; bool ok = false; Json j = parseJson(r.body, &ok); if (!ok || j.t != Json::Arr) return "server";
+    GameSession s; if (j.a.empty()) { out = s; return ""; }
+    const Json& x = j.a[0]; s.id = x["id"].str(); s.owner = x["owner"].str(); s.code = x["code"].str(); s.boss = x["boss"]["nickname"].str(); if (!validId(s.id) || !validCode(s.code)) return "server"; if (!validNick(s.boss)) s.boss.clear();
+    for (auto& m : x["session_members"].a) { Person p; p.id = m["user_id"].str(); p.nick = m["profiles"]["nickname"].str(); std::string a = m["profiles"]["avatar_path"].str(); if (a == p.id + "/avatar.jpg" || a == p.id + "/avatar.png") p.avatar = a; if (validId(p.id) && validNick(p.nick)) s.members.push_back(p); }
+    for (auto& i : x["invites"].a) if (validId(i["to_user"].str())) s.invited[i["to_user"].str()] = i["status"].str();
+    out = std::move(s); return "";
+}
+std::string Cloud::invites(std::vector<Invite>& out) {
+    HttpRes r = authed("GET", "/rest/v1/invites?select=id,from_user&to_user=eq." + me.id + "&status=eq.pending&order=created_at.desc", ""); std::string e = apiError(r); if (!e.empty()) return e;
+    bool ok = false; Json j = parseJson(r.body, &ok); if (!ok || j.t != Json::Arr) return "server";
+    std::vector<Invite> v; for (auto& x : j.a) if (validId(x["id"].str()) && validId(x["from_user"].str())) v.push_back({x["id"].str(), x["from_user"].str()}); out = std::move(v); return "";
+}
+std::string Cloud::setCode(const std::string& code) { return validCode(code) ? apiError(authed("PATCH", "/rest/v1/sessions?owner=eq." + me.id, "{\"code\":" + jsonStr(code) + "}", {{"Prefer", "return=minimal"}})) : "bad_session_code"; }
+std::string Cloud::invite(const std::string& id, const std::string& code) {
+    if (!signedIn()) return "signed_out"; if (!validId(id)) return "server"; if (!validCode(code)) return "bad_session_code";
+    GameSession s; std::string e = session(s); if (!e.empty()) return e;
+    if (s.id.empty()) {
+        HttpRes r = authed("POST", "/rest/v1/sessions?select=id", "{\"code\":" + jsonStr(code) + "}", {{"Prefer", "return=representation"}}); e = apiError(r); if (!e.empty()) return e == "nick_taken" ? "server" : e;
+        s.id = parseJson(r.body)[0]["id"].str(); if (!validId(s.id)) return "server";
+    } else if (s.owner != me.id) return "not_owner";
+    else if (s.code != code) { e = setCode(code); if (!e.empty()) return e; }
+    e = uninvite(id); if (!e.empty()) return e;   // um convite recusado antes ocuparia o lugar
+    e = apiError(authed("POST", "/rest/v1/invites", "{\"session_id\":" + jsonStr(s.id) + ",\"to_user\":" + jsonStr(id) + "}", {{"Prefer", "return=minimal"}})); return e == "nick_taken" ? "" : e;   // convidado ao mesmo tempo por outro PC meu
+}
+std::string Cloud::uninvite(const std::string& id) { return validId(id) ? apiError(authed("DELETE", "/rest/v1/invites?from_user=eq." + me.id + "&to_user=eq." + id, "")) : "server"; }
+std::string Cloud::answerInvite(const std::string& id, bool accept, std::string& code) {
+    code.clear(); if (!signedIn()) return "signed_out"; if (!validId(id)) return "server";
+    HttpRes r = authed("POST", "/rest/v1/rpc/answer_invite", "{\"invite\":" + jsonStr(id) + ",\"accept\":" + (accept ? "true" : "false") + "}"); std::string e = apiError(r); if (!e.empty() || !accept) return e;
+    std::string c = parseJson(r.body).str(); if (!validCode(c)) return "server"; code = c; return "";
+}
+std::string Cloud::kick(const std::string& id, const std::string& newCode) { return !validId(id) ? "server" : !validCode(newCode) ? "bad_session_code" : apiError(authed("POST", "/rest/v1/rpc/kick_member", "{\"member\":" + jsonStr(id) + ",\"new_code\":" + jsonStr(newCode) + "}")); }
+std::string Cloud::endSession() { return apiError(authed("DELETE", "/rest/v1/sessions?owner=eq." + me.id, "")); }
+std::string Cloud::leaveSession() { return apiError(authed("DELETE", "/rest/v1/session_members?user_id=eq." + me.id, "")); }
 
 // ------------------------------------------------------------------ sair
 void Cloud::signOut() { if (signedIn()) authed("POST", "/auth/v1/logout?scope=local", ""); forget(); }

@@ -40,12 +40,13 @@
 - Textos em `docs/emails/`, já colocados no Supabase ("Confirm sign up" e "Reset password"; até 30 e-mails por hora), com assunto `DeadEye Launcher: {{ .Token }}`. A pessoa digita
   o código de 8 números no app (não há link: o app não tem site). O app manda o idioma em `data.lang` ao criar a conta (en, pt, es, fr, de).
 - O app não usa o tempo real do Supabase (o aviso de linha apagada ignora as políticas): consulta de tempos em tempos.
-  Amigos: `my_friends()`. Presença: `heartbeat()` a cada 60 s; sem sinal por 150 s, aparece offline.
+  Amigos: `my_friends()`. Presença: `heartbeat()` a cada 30 s; sem sinal por 150 s, aparece offline.
 - Contas e perfil no app (feito em 26/12/2026): criar, código, entrar, esqueci a senha, apelido, foto, trocar senha, sair e apagar.
   O README já explica o que vai para o servidor.
 - Amigos no app (feito em 26/12/2026, versão 0.3.0): abas AMIGOS e PEDIDOS, busca pelo começo do apelido, quem está online.
-- Falta: convite para a sessão com um clique. Quando ficar pronto, tirar o "not ready yet" do README.
-- Falta testar amigos com duas pessoas de verdade.
+- Convite para a sessão com um clique (feito em 26/12/2026, versão 0.4.0): aba CONVITES dentro de SESSÃO, quem está na sessão, tirar da sessão,
+  código novo gravado sozinho e notificação do Windows. Só avisa com o app aberto ou minimizado.
+- Falta testar amigos e convites com duas pessoas de verdade.
 - Mudança 1 do banco (`docs/supabase-mudanca-1.sql`) aplicada em 26/12/2026: desfazer a amizade tira da sessão e troca o código.
   Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
 - Mudança 2 do banco (`docs/supabase-mudanca-2.sql`) aplicada em 26/12/2026: busca de pessoas (3 letras no mínimo, 10 respostas,
@@ -61,3 +62,6 @@
   Online); sem mods não dá para separar história de Online → mostrar "provavelmente no Online".
 - A chave pública (anon) do Supabase pode ficar no exe; a segurança vem das políticas RLS.
   A chave service_role nunca vai para o app nem para o repositório.
+
+## 6. Botão para abrir o jogo (só depois de o Tiago aprovar o desenho)
+- Estudar antes a diferença entre Steam, Epic Games e Rockstar Games Launcher.

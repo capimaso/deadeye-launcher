@@ -122,13 +122,52 @@ def amigos():   # abas AMIGOS e PEDIDOS
     s = run(c, "m1", ["aba:pedidos", S("Johnny"), "acao:0"]); check(s[0]["itens"] == "Dutch;Johnny" and s[2]["itens"] == "Dutch", f"cancela o pedido enviado: {s[0]['itens']} -> {s[2]['itens']}")
     s = run(c, "m1", ["aba:pedidos", S("Dutch"), "acao:0", "aba:amigos"]); check([dut, ana, "accepted"] in c.friends and s[2]["pedidos"] == "0" and s[3]["itens"] == "Apelido;John_Marston;Dutch", f"aceita o pedido: {s[3]['itens']}")
     c.friends.append([mic, ana, "pending"]); s = run(c, "m1", ["aba:pedidos", S("Micah"), "acao:1"]); check(not any(mic in x for x in c.friends) and s[2]["pedidos"] == "0", "recusa o pedido")
-    s = run(c, "m1", ["aba:amigos", S("Dutch"), E, E, "tecla:ESC"]); check(any(dut in x for x in c.friends), "ENTER duas vezes ou ESC não remove o amigo"); s = run(c, "m1", ["aba:amigos", S("Dutch"), "acao:0", "tecla:R"]); check(not any(dut in x for x in c.friends) and s[-1]["itens"] == "Apelido;John_Marston", "remove o amigo depois de confirmar")
+    s = run(c, "m1", ["aba:amigos", S("Dutch"), E, E, "tecla:ESC"]); check(any(dut in x for x in c.friends), "ENTER duas vezes ou ESC não remove o amigo"); s = run(c, "m1", ["aba:amigos", S("Dutch"), "acao:1", "tecla:R"]); check(not any(dut in x for x in c.friends) and s[-1]["itens"] == "Apelido;John_Marston", "remove o amigo depois de confirmar")
     s = run(c, "m1", ["aba:amigos", D("zzzz"), E]); check("Ninguém com esse apelido" in s[-1]["itens"], "avisa quando não acha ninguém"); s = run(c, "m1", ["aba:amigos", D("joh"), "tempo:900"]); check("Johnny" in s[-1]["itens"], "procura sozinho quando a pessoa para de digitar")
     s = run(c, "m1", ["aba:amigos", D("joh"), E, "seleciona:John_Marston", "aba:amigos"]); check(s[3]["sel2"] == s[4]["sel2"] == "3", f"o amigo que também está na busca continua escolhido: {s[3]['sel2']}"); s = run(c, "m1", ["aba:amigos"], url="http://127.0.0.1:9"); check("Sem conexão" in s[0]["itens"], f"sem internet avisa: {s[0]['itens']}")
     s = run(c, "m1", ["abrir", "clica:3", "tecla:ESC", "aba:amigos", "aba:pedidos"]); check(s[3]["itens"] == "Entrar ou criar conta" and s[3]["pedidos"] == "0", "sair da conta limpa a lista de amigos")
 
+def jogo(pc, mods=()):   # jogo falso ja escolhido neste "PC"; devolve o caminho do startup.meta
+    g = os.path.join(TMP, "Jogo-" + pc); os.makedirs(os.path.join(g, "x64")); [open(os.path.join(g, n), "wb").write(b"\0" * z) for n, z in (("RDR2.exe", 2 << 20), ("a.rpf", 1), ("b.rpf", 1), *((m, 1) for m in mods))]
+    d = os.path.join(TMP, pc); os.makedirs(d, exist_ok=True); open(os.path.join(d, "config.txt"), "w", encoding="utf-8").write("jogo\t" + g + "\n"); return os.path.join(g, "x64", "data", "startup.meta")
+
+def convites():   # convidar, aceitar, recusar, sessao que muda e avisos do Windows
+    c = Cloud(); ana = c.add("ana@exemplo.com", "senha1234", "Ana"); joh = c.add("joh@exemplo.com", "senha1234", "John_Marston"); dut = c.add("dut@exemplo.com", "senha1234", "Dutch"); S = lambda n: "seleciona:" + n
+    c.friends = [[ana, joh, "accepted"], [dut, ana, "accepted"]]; ma, mj, md = jogo("ca"), jogo("cj"), jogo("cd", ["solto.asi"])
+    s = run(c, "cz", ["aba:convites"]); check(s[0]["itens"] == "Entrar ou criar conta" and not c.log, "sem conta a aba só oferece entrar, sem internet")
+    for pc, m in (("ca", "ana"), ("cj", "joh"), ("cd", "dut")): run(c, pc, LOGIN(m + "@exemplo.com", "senha1234"))
+    s = run(c, "ca", ["aba:convites", "aba:amigos", S("John_Marston")]); check("Nenhum convite recebido" in s[0]["itens"], f"sem convites diz isso: {s[0]['itens']}"); check(s[2]["botoes"] == "CONVIDAR PARA A SESSÃO;REMOVER AMIGO", f"amigo pode ser convidado: {s[2]['botoes']}")
+    check(not c.rooms and not os.path.exists(ma), "nada vai para o servidor antes do convite")
+    s = run(c, "ca", ["aba:amigos", S("John_Marston"), "acao:0", "tecla:ESC"]); check("John_Marston" in s[2]["modal"] and not c.rooms and not os.path.exists(ma), f"sem sessão, pergunta antes de criar: {s[2]['modal']}")
+    s = run(c, "ca", ["aba:amigos", S("John_Marston"), "acao:0", E, "aba:convites"]); code = s[3]["codigo"]; check(len(code) >= 8 and c.rooms.get(ana, {}).get("code") == code and os.path.exists(ma) and code in open(ma, encoding="utf-8").read(), f"cria a sessão com código sorteado e convida: {s[3]['toast']}")
+    check(s[3]["botoes"] == "CANCELAR CONVITE;REMOVER AMIGO" and s[4]["itens"] == "Nenhum convite recebido;John_Marston", f"mostra o convite enviado: {s[3]['botoes']} {s[4]['itens']}")
+    s = run(c, "ca", ["aba:convites", S("John_Marston"), "acao:0"]); check(not c.invites and s[2]["itens"] == "Nenhum convite recebido", "cancela o convite"); run(c, "ca", ["aba:amigos", S("John_Marston"), "acao:0", S("Dutch"), "acao:0"]); check(len(c.invites) == 2, f"com a sessão pronta convida direto: {len(c.invites)}")
+    # quem recebe
+    s = run(c, "cj", ["aba:convites", S("Ana")]); check(s[1]["itens"] == "Ana" and s[1]["convites"] == "1" and s[1]["botoes"] == "ACEITAR;RECUSAR" and s[1]["aviso"] == "", f"recebe com ACEITAR e RECUSAR, e o que já estava lá não avisa: {s[1]['botoes']} {s[1]['aviso']}")
+    s = run(c, "cd", ["aba:convites", S("Ana"), "acao:0"]); check(s[1]["botoes"] == "IR PARA MODS;RECUSAR" and s[2]["aba"] == "2" and dut not in c.members and not os.path.exists(md), f"com mods não aceita, leva para MODS: {s[1]['botoes']}")
+    s = run(c, "cd", ["aba:convites", S("Ana"), "acao:1"]); check(s[2]["convites"] == "0" and any(i["para"] == dut and i["status"] == "declined" for i in c.invites), "com mods ainda dá para recusar")
+    s = run(c, "cj", ["aba:convites", S("Ana"), "acao:0"]); check(c.members.get(joh) == ana and os.path.exists(mj) and code in open(mj, encoding="utf-8").read() and s[2]["aba"] == "0" and s[2]["codigo"] == code and s[2]["convites"] == "0", f"aceitar cria o arquivo com o código: {s[2]['toast']} {s[2]['modal']}")
+    check("Ana" in s[2]["itens"], f"a aba SESSÃO mostra quem está nela: {s[2]['itens']}"); s = run(c, "cj", ["aba:amigos", S("Ana")]); check("CONVIDAR" not in s[1]["botoes"], f"não convida quem criou a sessão: {s[1]['botoes']}")
+    s = run(c, "ca", ["aba:sessao", "aba:amigos", S("Dutch")]); check("John_Marston" in s[0]["itens"] and s[2]["botoes"].startswith("CONVIDAR"), f"o dono vê quem entrou, e pode convidar de novo quem recusou: {s[0]['itens']}")
+    # o codigo muda
+    c.rooms[ana]["code"] = "outro12345"; s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "outro12345", f"o código novo chega sozinho: {s[0]['codigo']} {s[0]['toast']}")
+    s = run(c, "ca", ["aba:sessao"]); check(s[0]["codigo"] == "outro12345", "no dono também"); s = run(c, "ca", ["aba:sessao", "senha", D("trocado99"), E, "tempo:300"]); check(c.rooms[ana]["code"] == "trocado99", f"trocar o código no PC do dono muda no servidor: {c.rooms}")
+    s = run(c, "ca", ["aba:sessao", S("John_Marston"), "acao:0", "tecla:T"]); check(joh not in c.members and c.rooms[ana]["code"] != "trocado99" and s[3]["codigo"] == c.rooms[ana]["code"], f"tirar alguém troca o código: {s[3]['modal']} {s[3]['codigo']}")
+    s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "" and not os.path.exists(mj), f"quem foi tirado volta ao público: {s[0]['toast']}")
+    # codigo digitado a mao nunca e apagado nem enviado
+    run(c, "cj", ["aba:sessao", "senha", D("meuproprio"), E]); s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "meuproprio" and joh not in c.rooms, "código próprio fica como está e não vai para o servidor")
+    c.invites = [{"id": "44444444-4444-4444-4444-444444444444", "de": ana, "para": joh, "status": "pending"}]; s = run(c, "cj", ["aba:convites", S("Ana"), "acao:0", "tecla:ESC", "acao:0", E]); check("Ana" in s[2]["modal"] and s[3]["codigo"] == "meuproprio" and s[5]["codigo"] == c.rooms[ana]["code"], f"com sessão ligada pergunta antes de trocar: {s[2]['modal']} {s[5]['modal']}")
+    s = run(c, "ca", ["aba:sessao", S("Sessão privada"), "tecla:DEL", "tempo:300"]); check(ana not in c.rooms and s[2]["codigo"] == "", "voltar ao público encerra a sessão"); s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "", f"e quem estava nela volta também: {s[0]['toast']}")
+    # convite cancelado na hora
+    run(c, "ca", ["aba:amigos", S("John_Marston"), "acao:0", E]); c.on_answer = c.invites.clear; s = run(c, "cj", ["aba:convites", S("Ana"), "acao:0"]); c.on_answer = None; check("não vale mais" in s[2]["modal"] and s[2]["codigo"] == "" and not os.path.exists(mj), f"convite cancelado na hora: explica e não cria nada: {s[2]['modal']}")
+    # avisos
+    c2 = Cloud(); a2 = c2.add("ana@exemplo.com", "senha1234", "Ana"); j2 = c2.add("j@exemplo.com", "x", "John_Marston"); d2 = c2.add("d@exemplo.com", "x", "Dutch"); c2.friends = [[a2, j2, "accepted"]]; run(c2, "cv", LOGIN("ana@exemplo.com", "senha1234")); jogo("cv")
+    c2.on_beat = [None, lambda: c2.friends.append([d2, a2, "pending"]), None, lambda: (c2.rooms.update({j2: {"id": "33333333-3333-3333-3333-333333333333", "code": "abcd1234"}}), c2.invites.append({"id": "44444444-4444-4444-4444-444444444444", "de": j2, "para": a2, "status": "pending"}))]
+    s = run(c2, "cv", ["aba:ajustes", "pulso", "aviso", "aba:ajustes", "pulso", "pulso", "aviso"]); av = [x["aviso"] for x in s]
+    check(av[0] == "" and "Dutch" in av[1], f"avisa o pedido novo: {av}"); check(s[2]["aba"] == "4" and s[2]["itens"].split(";")[int(s[2]["sel2"])] == "Dutch", f"o clique abre o pedido: {s[2]['aba']}"); check(any("John_Marston" in x for x in av[4:]) and s[-1]["aba"] == "1" and s[-1]["itens"] == "John_Marston", f"avisa o convite, e o clique abre CONVITES: {av} {s[-1]['aba']}")
+
 with ThreadPoolExecutor(6) as ex:   # cada grupo tem o seu servidor e as suas pastas
-    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, logo, estado)]:
+    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, convites, logo, estado)]:
         try: f.result()
         except Exception as e: bad.append(repr(e)); print("  FALHOU:", type(e).__name__, e)
 print(f"telas da conta: {ok} ok, {len(bad)} falha(s)"); sys.exit(bool(bad))

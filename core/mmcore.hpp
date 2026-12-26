@@ -131,6 +131,8 @@ struct Eval { St st = St::Review; std::string reason; std::vector<std::string> p
 Eval evaluate(const Package& p, int variant, const Layout& L, const State& s, const Curated& c);
 
 struct Result { bool ok = false; std::string msg; std::vector<std::string> lines; };
+// "Adicionar mods": copia para a Pasta de mods o pacote escolhido, o .asi com os arquivos dele ou a pasta do install.xml. "added" = o que ficou la.
+Result addMod(const fs::path& chosen, const fs::path& inbox, std::vector<fs::path>& added);
 Result install(Layout& L, State& s, const Package& p, int variant, const Curated& c);
 Result setEnabled(Layout& L, State& s, const std::string& id, bool on);
 Result uninstall(Layout& L, State& s, const std::string& id, bool deleteSettings);

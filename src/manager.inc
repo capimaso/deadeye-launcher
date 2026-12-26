@@ -10,11 +10,11 @@
 #include <memory>
 #include "../core/mmcore.hpp"
 namespace fs = std::filesystem;
-enum Tab { TAB_SESSAO, TAB_MODS, TAB_AMIGOS, TAB_PEDIDOS, TAB_AJUSTES, TAB_N };
+enum Tab { TAB_SESSAO, TAB_CONVITES, TAB_MODS, TAB_AMIGOS, TAB_PEDIDOS, TAB_AJUSTES, TAB_N };
 static Tab gTab = TAB_MODS;
 static bool gHasLauncher = false;          // INSTALAR.bat + arquivos ao lado do programa (catalogo do launcher)
 static mm::PirateInfo gPirate;
-static void buildSessionItems(); static void buildSettingsItems(); static void buildFriendItems(); static void buildAskItems(); static void unfriendNow(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
+static void buildSessionItems(); static void buildSettingsItems(); static void buildFriendItems(); static void buildAskItems(); static void buildInviteItems(); static void newRoomInvite(); static void acceptInvite(); static void kickNow(); static void roomTouched(); static void unfriendNow(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
 static std::vector<std::wstring> gGuests;
 
 static mm::Layout gL; static mm::State gS; static mm::Curated gCur;
@@ -49,7 +49,7 @@ static std::vector<Analyzed> gPkgs;
 static std::vector<Dyn> gDyn;
 static std::map<std::string, int> gVariant;   // impressao digital -> variante escolhida
 static CRITICAL_SECTION gPkgCs; static std::vector<Analyzed> gPkgsShared; static HANDLE gScanEvt = nullptr;
-static bool gInboxBusy = false;               // algo sendo copiado para a Pasta de mods
+static std::set<std::string> gJustAdded;      // nomes que acabaram de entrar por "Adicionar mods": o primeiro que aparecer na lista fica selecionado
 
 static const mm::ModRec* modOf(const Dyn& d) { for (auto& m : gS.mods) if (m.id == d.modId) return &m; return nullptr; }
 static void buildDyn() {
@@ -59,7 +59,7 @@ static void buildDyn() {
         if (it != byFp.end()) { gDyn[it->second].dups.push_back(a.pkg.srcName); continue; }
         Dyn d; d.pkg = a.pkg; d.hasPkg = true;
         auto vc = gVariant.find(a.pkg.fingerprint); d.variant = a.pkg.variants.size() == 1 ? 0 : vc != gVariant.end() ? vc->second : -1;
-        if (gHaveGame) d.ev = mm::evaluate(d.pkg, d.variant, gL, gS, gCur); else { d.ev.st = mm::St::Review; d.ev.reason = "Escolha a pasta do jogo primeiro (PASTAS > Alterar pasta do jogo)."; }
+        if (gHaveGame) d.ev = mm::evaluate(d.pkg, d.variant, gL, gS, gCur); else { d.ev.st = mm::St::Review; d.ev.reason = "Escolha a pasta do jogo primeiro (AJUSTES > Alterar pasta do jogo)."; }
         if (d.ev.installed && d.ev.installed->fingerprint == a.pkg.fingerprint) d.modId = d.ev.installed->id;
         byFp[a.pkg.fingerprint] = gDyn.size(); gDyn.push_back(d);
     }
@@ -126,29 +126,26 @@ static void buildModsItems() {
     bool saved = gS.mode == "guardado";
     std::vector<Item> out;
     if (saved) out.push_back(Item{T(L"GERAL"), T(L"Restaurar mods"), WP(F(L"Põe de volta exatamente o que estava instalado antes de \"Salvar dados e desinstalar\": as mesmas versões, as configurações e quais mods estavam desligados. Funciona sem internet e sem os arquivos originais.\n\nGuardados em {}. Feche o jogo antes.", {W8(gS.savedAt)})), K_RESTORE, nullptr, {{T(L"RESTAURAR MODS"), "#restaurar"}}, false, nullptr});
-    const wchar_t* cur = nullptr; const wchar_t* shown = saved ? T(L"GERAL") : nullptr; bool dynDone = false;
+    const wchar_t* cur = nullptr; const wchar_t* shown = saved ? T(L"GERAL") : nullptr;
     auto put = [&](Item it, const wchar_t* sec) { it.section = (sec && (!shown || wcscmp(sec, shown))) ? sec : nullptr; if (it.section) shown = it.section; out.push_back(it); };
     for (auto& c : CURATED) {
         if (c.section) cur = c.section;
         if (c.kind == K_PRIVATE) continue;   // foi para a aba SESSAO
-        if (cur && !wcscmp(cur, L"PASTAS") && !dynDone) {   // MODS BAIXADOS antes das pastas
-            dynDone = true; bool first = true;
-            for (size_t n = 0; n < gDyn.size(); ++n) { Item x = dynItem(n, false); put(x, T(L"MODS BAIXADOS")); first = false; }
-            if (first) put(Item{nullptr, WP(gInboxBusy ? T(L"Copiando para a Pasta de mods...") : T(L"Nenhum mod na Pasta de mods")), WP(F(L"Solte na Pasta de mods um mod baixado (.zip, .7z, .rar, a pasta extraída ou o .asi com o .ini). Ele aparece aqui sozinho, sem reiniciar.\n\nPasta: {}", {W8(mm::u8(gL.inbox))})), K_FOLDER, nullptr, {{T(L"ABRIR PASTA DE MODS"), "#inbox"}}, false, nullptr}, T(L"MODS BAIXADOS"));
-        }
+        if (c.kind == K_FOLDER) continue;    // ficam na aba AJUSTES
         if (!gHasLauncher) {   // sem o INSTALAR.bat: so o que funciona sem o catalogo
-            bool keepIt = c.kind == K_REMOVEALL || (c.kind == K_FOLDER && strcmp(c.acts[0].op, "!mods"));
-            if (!keepIt) continue;
+            if (c.kind != K_REMOVEALL) continue;
         }
         Item x = c; x.name = T(c.name); x.desc = T(c.desc); x.tag = T(c.tag); for (auto& a : x.acts) a.label = T(a.label);
         put(x, T(cur));
     }
+    put(Item{nullptr, T(L"Adicionar mods"), T(L"Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod aqui embaixo. Nada muda no jogo até você clicar em INSTALAR."), K_FOLDER, nullptr, {{T(L"ESCOLHER ARQUIVO"), "#adicionar"}}, false, nullptr}, T(L"MODS BAIXADOS"));
+    for (size_t n = 0; n < gDyn.size(); ++n) put(dynItem(n, false), T(L"MODS BAIXADOS"));
     for (auto& it : out) gItems.push_back(it);
 }
 static void buildItems() {
     std::wstring keep = gSel >= 0 && gSel < (int)gItems.size() ? std::wstring(gItems[gSel].name) : L"";
     gItems.clear(); gWPool.clear(); gAPool.clear();
-    if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else if (gTab == TAB_AMIGOS) buildFriendItems(); else if (gTab == TAB_PEDIDOS) buildAskItems(); else buildModsItems();
+    if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else if (gTab == TAB_AMIGOS) buildFriendItems(); else if (gTab == TAB_PEDIDOS) buildAskItems(); else if (gTab == TAB_CONVITES) buildInviteItems(); else buildModsItems();
     if (!keep.empty()) { int best = -1; for (int i = 0; i < (int)gItems.size(); ++i) if (keep == gItems[i].name && (best < 0 || abs(i - gSel) < abs(best - gSel))) best = i; if (best >= 0) gSel = best; }   // nome repetido (amigo que tambem esta na busca): fica no mais perto
     if (gTab == TAB_MODS && gS.mode == "guardado" && keep.empty()) gSel = 0;
     if (gSel >= (int)gItems.size()) gSel = (int)gItems.size() - 1;
@@ -156,7 +153,7 @@ static void buildItems() {
 }
 
 // ------------------------------------------------------------ janelas de confirmacao (modal generico)
-enum { B_ADDGUEST = 100, B_GENPWD, B_UNFRIEND, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
+enum { B_ADDGUEST = 100, B_GENPWD, B_UNFRIEND, B_ROOM_NEW, B_ROOM_JOIN, B_ROOM_KICK, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
 static std::vector<mm::Found> gFound;
 static void openModal(ModalKind k, const std::wstring& title, const std::wstring& text, std::vector<MB> btns, std::vector<std::wstring> list = {}, int sel = 0) {
     gModal = k; gMTitle = title; gModalText = text; gMB = std::move(btns); gMList = std::move(list); gMSel = sel; gMScroll = 0; gModalHover = -1;
@@ -334,6 +331,7 @@ static void scanInboxNow() {   // modo de teste: varre de uma vez, sem thread
 // ------------------------------------------------------------ operacoes do nucleo em segundo plano
 #define WM_APP_CORE (WM_APP + 3)
 #define WM_APP_PROG (WM_APP + 5)
+static std::shared_ptr<std::set<std::string>> gAddedNames; static void showAdded();
 struct CoreJob { std::function<mm::Result()> fn; mm::Result res; std::wstring label; };
 static volatile LONG gProgN = 0; static volatile LONG64 gProgLast = 0;
 static void aimSel() { if (gSel >= 0 && gSel < (int)gRowRects.size()) { float t = (float)gRowRects[gSel].top; aSel.go(t, t, 0.001); } }   // a lista mudou: a faixa vai junto com o item
@@ -346,7 +344,8 @@ static void coreDone(CoreJob* j) {
         rebuildAll(); kick(); return; }
     gLog.push_back(logLine(j->res.ok, j->res.msg));
     for (auto& l : j->res.lines) gLog.push_back(L"       " + C8(l));
-    rebuildAll();
+    if (gAddedNames) { gJustAdded = *gAddedNames; gAddedNames = nullptr; if (gShotMode) scanInboxNow(); else if (gScanEvt) SetEvent(gScanEvt); }
+    rebuildAll(); showAdded();
     if (j->res.ok) toast(j->res.msg == "Mods gerenciados removidos." ? T(L"MODS REMOVIDOS") : T(L"PRONTO"), j->res.msg == "Mods gerenciados removidos." ? T(L"Confira abaixo o que ficou na pasta do jogo") : j->label, false);
     else toast(T(L"ALGO DEU ERRADO"), T(L"Veja a linha em vermelho"), true);
     delete j; kick();
@@ -418,6 +417,25 @@ static void doRestore(bool accept) {
         if (!accept) { mm::RestoreCheck c = mm::checkRestore(L, s); if (c.ok && c.gameChanged) { mm::Result r; r.msg = "#JOGO_MUDOU"; return r; } }
         return mm::restore(L, s, accept); });
 }
+static void select(int i, bool animate);
+static void showAdded() {   // chamada quando a lista de mods baixados muda
+    if (gJustAdded.empty() || gTab != TAB_MODS) return;
+    for (int i = 0; i < NITEMS; ++i) { if (ITEMS[i].kind != K_DYN) continue; const Dyn& d = gDyn[ITEMS[i].dyn]; bool hit = gJustAdded.count(d.pkg.srcName) != 0; for (auto& n : d.dups) hit = hit || gJustAdded.count(n); if (hit) { gJustAdded.clear(); select(i, false); return; } }
+}
+static void addMods(const std::vector<fs::path>& v) {
+    if (v.empty()) return; auto names = std::make_shared<std::set<std::string>>(); fs::path inbox = gL.inbox; std::wstring one = v.size() == 1 ? F(L"Adicionar {}", {v[0].filename().wstring()}) : F(L"Adicionar {} mods", {std::to_wstring(v.size())});
+    gJustAdded.clear(); gAddedNames = names;
+    runCore(one, [v, names, inbox]() {
+        mm::Result all; all.ok = true; for (auto& p : v) { std::vector<fs::path> got; mm::Result r = mm::addMod(p, inbox, got); all.ok = all.ok && r.ok; if (all.msg.empty()) all.msg = r.msg; else if (!r.ok && r.msg != all.msg) { all.lines.push_back(all.msg); all.msg = r.msg; } else all.lines.push_back(r.msg); for (auto& g : got) names->insert(mm::u8(g.filename())); }
+        return all; });
+}
+static void chooseMods() {
+    IFileOpenDialog* d = nullptr; if (FAILED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&d)))) return;
+    COMDLG_FILTERSPEC t[] = {{T(L"Mods"), L"*.zip;*.7z;*.rar;*.asi;install.xml"}}; d->SetFileTypes(1, t); d->SetTitle(T(L"Escolha o arquivo do mod"));
+    DWORD o = 0; d->GetOptions(&o); d->SetOptions(o | FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST | FOS_ALLOWMULTISELECT | FOS_DONTADDTORECENT); std::vector<fs::path> v; IShellItemArray* l = nullptr;
+    if (SUCCEEDED(d->Show(gWnd)) && SUCCEEDED(d->GetResults(&l))) { DWORD n = 0; l->GetCount(&n); for (DWORD k = 0; k < n; ++k) { IShellItem* it = nullptr; if (FAILED(l->GetItemAt(k, &it))) continue; PWSTR p = nullptr; if (SUCCEEDED(it->GetDisplayName(SIGDN_FILESYSPATH, &p))) { v.push_back(p); CoTaskMemFree(p); } it->Release(); } l->Release(); }
+    d->Release(); addMods(v);
+}
 // devolve true se a op era do gerenciador (tratada aqui)
 static bool managerOp(int item, const char* op) {
     if (op[0] != '#') return false;
@@ -425,6 +443,7 @@ static bool managerOp(int item, const char* op) {
     if (!strcmp(op, "#inbox")) { std::error_code ec; fs::create_directories(gL.inbox, ec); ShellExecuteW(gWnd, L"open", gL.inbox.c_str(), nullptr, nullptr, SW_SHOWNORMAL); return true; }
     if (!strcmp(op, "#trocarjogo")) { if (gRunning) return true; gLog.clear(); gLog.push_back(T(L" Procurando o jogo...")); gSearching = true; HANDLE th = CreateThread(nullptr, 0, discoverThread, nullptr, 0, nullptr); if (th) CloseHandle(th); kick(); return true; }
     if (gRunning) return true;
+    if (!strcmp(op, "#adicionar")) { chooseMods(); return true; } if (gShotMode && !strncmp(op, "#adicionar:", 11)) { addMods({mm::P(op + 11)}); return true; }   // com o caminho: so no modo de teste
     if (!strcmp(op, "#remover")) { askRemoveAll(); return true; }
     if (!strcmp(op, "#restaurar")) { if (gameRunning()) { info(T(L"O JOGO ESTÁ ABERTO"), T(L"Feche o Red Dead Redemption 2 antes de restaurar os mods.")); return true; } doRestore(false); return true; }
     Dyn* d = dynAt(op); if (!d) return true;
@@ -456,7 +475,8 @@ static void modalButton(int bid) {
     gModal = M_NONE; aModal.go(aModal.val(), 0, .16); kick();
     switch (bid) {
         case B_CONTINUE: if (k == M_CLOTH) startOp(item, gModalAct); break;
-        case B_CREATE_PWD: writePrivateSession(); break;
+        case B_CREATE_PWD: writePrivateSession(); if (gLastRc == 0) roomTouched(); break;
+        case B_ROOM_NEW: newRoomInvite(); break; case B_ROOM_JOIN: acceptInvite(); break; case B_ROOM_KICK: kickNow(); break;
         case B_UNFRIEND: unfriendNow(); break;
         case B_SAVE_REMOVE: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveAndRemove(L, s, gCur); }); break;
         case B_SAVE_REST: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveLeftovers(L, s, gCur); }); break;

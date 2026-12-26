@@ -113,7 +113,7 @@ static bool pickInput(UINT msg, WPARAM wp, LPARAM lp) {
 }
 static void buildSettingsItems() {
     gItems.push_back(Item{T(L"GERAL"), T(L"Idioma"), L"", K_LANG, nullptr, {{T(L"TROCAR IDIOMA"), "#idioma"}}, false, nullptr});
-    bool first = true;   // as mesmas opcoes de pasta da aba MODS
+    bool first = true;   // as opcoes de pasta so aparecem aqui
     for (auto& c : CURATED) { if (c.kind != K_FOLDER || (!gHasLauncher && !strcmp(c.acts[0].op, "!mods"))) continue;
         Item x = c; x.section = first ? T(L"PASTAS") : nullptr; x.name = T(c.name); x.desc = T(c.desc); for (auto& a : x.acts) a.label = T(a.label); gItems.push_back(x); first = false; }
 }

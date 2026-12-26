@@ -126,7 +126,7 @@ static int gLastRc = -1;
 static std::wstring gToastTitle, gToastSub; static bool gToastBad = false; static double gToastStart = -10;
 
 // modal
-enum ModalKind { M_NONE, M_CLOTH, M_INFO, M_PASSWORD, M_REMOVEALL, M_FOREVER, M_FOLDER, M_ADMIN, M_RESTORE_CHANGED, M_UNINST, M_VARIANT, M_PLAN, M_TEXTNAME, M_UNFRIEND };
+enum ModalKind { M_NONE, M_CLOTH, M_INFO, M_PASSWORD, M_REMOVEALL, M_FOREVER, M_FOLDER, M_ADMIN, M_RESTORE_CHANGED, M_UNINST, M_VARIANT, M_PLAN, M_TEXTNAME, M_UNFRIEND, M_ROOM };
 static std::wstring gPwdInput;
 static ModalKind gModal = M_NONE; static int gModalItem = -1, gModalAct = 0; static std::wstring gModalText;
 static int gModalHover = -1;
@@ -334,7 +334,7 @@ static int visibleActs(int i, int out[3]) {
         if (op[0] == '+' && gSt[i] == ST_ON) continue;
         if (op[0] == '+' && gSt[i] == ST_ABSENT) continue;
         if (op[0] == '-' && it.kind != K_NONE && gSt[i] != ST_ON) continue;
-        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strncmp(op, "#gente:", 7) && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
+        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#adicionar") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strncmp(op, "#gente:", 7) && strncmp(op, "#sala:", 6) && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
         if (!strcmp(op, "!publica") && !gPrivate) continue;
         out[n++] = k;
     }
@@ -842,6 +842,7 @@ static void startOp(int item, int act);
 #include "nuvem.inc"
 #include "conta.inc"
 #include "amigos.inc"
+#include "convites.inc"
 static bool inFriendsTab();
 static bool pickerOpen() { return gPick; }
 static bool onSettingsTab() { return gTab == TAB_AJUSTES || inFriendsTab(); }   // abas que nao mexem no jogo
@@ -872,7 +873,7 @@ static void startOp(int item, int act) {
             bool ok = DeleteFileW(privateFile().c_str()) || !exists(privateFile());
             refreshStatus();
             gLog.clear(); gLog.push_back(ok ? T(L" OK    startup.meta apagado: o Online volta para as sessões públicas.") : T(L" ERRO  não consegui apagar o startup.meta."));
-            gLastRc = ok ? 0 : 1; toast(ok ? T(L"SESSÃO PÚBLICA") : T(L"ALGO DEU ERRADO"), ok ? T(L"O arquivo da sessão privada foi apagado") : T(L"Veja a linha em vermelho"), !ok);
+            gLastRc = ok ? 0 : 1; toast(ok ? T(L"SESSÃO PÚBLICA") : T(L"ALGO DEU ERRADO"), ok ? T(L"O arquivo da sessão privada foi apagado") : T(L"Veja a linha em vermelho"), !ok); if (ok) roomTouched();
             return;
         }
         gPwdInput = gPrivatePwd; gModalItem = item; gModalAct = act; askCode();
@@ -929,8 +930,7 @@ const char* STARTUP_META =
     " <contentChangeSets itemType=\"CDataFileMgr__ContentChangeSet\" />\r\n"
     " <patchFiles />\r\n"
     "</CDataFileMgr__ContentsOfDataFileXml>\r\n";
-static void writePrivateSession() {
-    std::string pwd; for (wchar_t c : gPwdInput) pwd.push_back((char)c);
+static bool writeStartup(const std::string& pwd) {
     std::wstring dir = gGame + L"\\x64\\data";
     CreateDirectoryW((gGame + L"\\x64").c_str(), nullptr); CreateDirectoryW(dir.c_str(), nullptr);
     std::wstring tmp = privateFile() + L".tmp";
@@ -939,12 +939,16 @@ static void writePrivateSession() {
         ok = fputs(STARTUP_META, f) >= 0 && fputs((pwd + "\r\n").c_str(), f) >= 0;
         ok = (fclose(f) == 0) && ok;
         if (ok) ok = MoveFileExW(tmp.c_str(), privateFile().c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
-        if (!ok) DeleteFileW(tmp.c_str());
+        if (!ok) { DWORD e = GetLastError(); DeleteFileW(tmp.c_str()); SetLastError(e); }
     }
-    refreshStatus();
+    return ok;
+}
+static void writePrivateSession() {
+    std::string pwd; for (wchar_t c : gPwdInput) pwd.push_back((char)c);
+    bool ok = writeStartup(pwd); DWORD err = GetLastError(); refreshStatus();
     gLog.clear();
     if (ok) { gLog.push_back(F(L" OK    Sessão privada criada: {}", {privateFile()})); gLog.push_back(F(L"       Código: {}", {gPwdInput})); }
-    else gLog.push_back(F(L" ERRO  não consegui gravar {} (erro {})", {privateFile(), std::to_wstring(GetLastError())}));
+    else gLog.push_back(F(L" ERRO  não consegui gravar {} (erro {})", {privateFile(), std::to_wstring(err)}));
     gLastRc = ok ? 0 : 1;
     toast(ok ? T(L"SESSÃO PRIVADA") : T(L"ALGO DEU ERRADO"), ok ? F(L"Código: {}", {gPwdInput}) : T(L"Veja a linha em vermelho"), !ok);
 }
@@ -1122,18 +1126,19 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_APP_FOUND: { auto* v = (std::vector<mm::Found>*)lp; if (gSearching) { gSearching = false; gLog.clear(); } showFound(*v); delete v; kick(); return 0; }
     case WM_APP_INBOX: {
         EnterCriticalSection(&gPkgCs); gPkgs = gPkgsShared; LeaveCriticalSection(&gPkgCs);
-        gInboxBusy = wp != 0; if (!gRunning) mm::loadState(gL, gS);
-        rebuildAll(); kick(); return 0; }
+        if (!gRunning) mm::loadState(gL, gS);
+        rebuildAll(); showAdded(); kick(); return 0; }
     case WM_APP_DONE: {
         gRunning = false; gLastRc = (int)wp; updateSessionBlock(); refreshStatus();
         if (gLastRc == 0) toast(T(L"PRONTO"), gRunLabel, false); else toast(T(L"ALGO DEU ERRADO"), T(L"Veja as linhas em vermelho"), true);
         kick(); return 0;
     }
-    case WM_ACTIVATEAPP: if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
+    case WM_ACTIVATEAPP: if (wp) dropNotices(); if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
     case WM_CLOSE:
         if (gRunning) { toast(T(L"AGUARDE"), T(L"Espere a operação terminar antes de fechar"), true); return 0; }
         DestroyWindow(h); return 0;
-    case WM_DESTROY: PostQuitMessage(0); return 0;
+    case WM_APP_NOTICE: noticeMsg(lp); return 0;
+    case WM_DESTROY: dropNotices(); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(h, msg, wp, lp);
 }
@@ -1204,7 +1209,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--check-header")) checkHeader = true;
         else if (!wcscmp(argv[i], L"--senha") && i + 1 < argc) senhaArg = argv[++i];
         else if (!wcscmp(argv[i], L"--toast")) shotToast = true;
-        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : a == L"amigos" ? TAB_AMIGOS : a == L"pedidos" ? TAB_PEDIDOS : TAB_MODS; }
+        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : a == L"amigos" ? TAB_AMIGOS : a == L"pedidos" ? TAB_PEDIDOS : a == L"convites" ? TAB_CONVITES : TAB_MODS; }
         else if (!wcscmp(argv[i], L"--lang") && i + 1 < argc) langArg = argv[++i];
         else if (!wcscmp(argv[i], L"--tela-idioma")) shotPick = true;
         else if (!wcscmp(argv[i], L"--conta") && i + 1 < argc) contaSteps.push_back(argv[++i]);

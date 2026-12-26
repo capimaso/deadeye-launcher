@@ -46,6 +46,8 @@ static std::wstring ctError(const std::string& e) {
     if (e == "not_confirmed") return T(L"Falta confirmar o e-mail. Mandamos um código novo.");
     if (e == "weak_password") return T(L"A senha precisa ter pelo menos 8 caracteres.");
     if (e == "same_password") return T(L"A senha nova é igual à atual. Escolha outra.");
+    if (e == "invite_gone") return T(L"Este convite não vale mais: a sessão terminou ou ele foi cancelado."); if (e == "own_session" || e == "not_owner") return T(L"Você já está em outra sessão. Use VOLTAR AO PÚBLICO na aba SESSÃO e tente de novo.");
+    if (e == "bad_session_code") return T(L"O código da sessão precisa ter de 4 a 32 letras minúsculas ou números. Troque o código e tente de novo.");
     if (e == "bad_code") return T(L"Código errado ou vencido. Confira os 8 números ou peça outro.");
     if (e == "bad_nick") return T(L"O apelido precisa ter de 3 a 20 letras sem acento, números ou _.");
     if (e == "nick_taken") return T(L"Esse apelido já está em uso. Escolha outro.");

@@ -1,4 +1,4 @@
-# Desenha o logo do zero (um olho com um X) e grava o contorno em src/olho.inc e o icone em src/app.ico.
+# Desenha o logo do zero (um olho com um X) e grava o contorno em src/olho.inc, o icone em src/app.ico e o logo do README em docs/img/logo.svg.
 # Desenho proprio: nada aqui vem de imagem do jogo. Precisa do Pillow: python tools/make_logo.py
 import io, math, os, random, struct
 from PIL import Image, ImageDraw
@@ -48,6 +48,9 @@ def table(name, pts): return "static const POINT %s[] = {\n%s\n};\n" % (name, ",
 if __name__ == "__main__":
     open(os.path.join(ROOT, "olho.inc"), "w", encoding="utf-8", newline="\n").write("// O olho do logo em contorno, numa caixa de 2000 de largura. Feito por tools/make_logo.py: mudar la, nao aqui.\n"
         f"static const int OLHO_W = 2000, OLHO_H = {H};\n" + table("OLHO", EYE) + table("OLHO_VAZADO", HOLE) + table("OLHO_X1", MARK[0]) + table("OLHO_X2", MARK[1]))
+    f = 0.8 * 256 / 2000; path = lambda p, c: '<path fill="#%02x%02x%02x" d="M%sZ"/>' % (*c[:3], "L".join("%.1f %.1f" % (128 + (x - 1000) * f, 128 + (y - H / 2) * f) for x, y in p))
+    open(os.path.join(ROOT, "..", "docs", "img", "logo.svg"), "w", newline="\n").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><circle cx="128" cy="128" r="128" fill="#%02x%02x%02x"/>' % BACK[:3]
+        + path(EYE, CREAM) + path(HOLE, BACK) + "".join(path(m, RED) for m in MARK) + "</svg>\n")
     ims = [draw(n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]; data = [entry(i) for i in ims]; off = 6 + 16 * len(ims); head = struct.pack("<HHH", 0, 1, len(ims))
     for i, b in zip(ims, data): head += struct.pack("<BBBBHHII", i.width % 256, i.width % 256, 0, 0, 1, 32, len(b), off); off += len(b)
     open(os.path.join(ROOT, "app.ico"), "wb").write(head + b"".join(data))

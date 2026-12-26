@@ -9,6 +9,8 @@ class Cloud:
     def __init__(self):
         self.users, self.sessions, self.access, self.profiles, self.files, self.log, self.codes = {}, {}, {}, {}, {}, [], {}
         self.friends, self.beats, self.online = [], {}, {}   # friends: [quem pediu, quem recebeu, status]; online: o que cada um mostra
+        self.rooms, self.members, self.invites = {}, {}, []   # sessoes: dono -> {id, code}; members: pessoa -> dono; convites: {id, de, para, status}
+        self.on_answer = None; self.on_beat = []   # o que muda no servidor a cada "estou aqui": um item por vez, None = nada
         self.fail_password = 0   # quantas trocas de senha seguidas vao falhar
         cloud = self
         class H(BaseHTTPRequestHandler):
@@ -107,13 +109,54 @@ class Cloud:
             if f and f[1] == uid: f[2] = "accepted"
             if not f: f = [uid, o, "pending"]; self.friends.append(f)
             return 200, f[2]
-        if p == "/rest/v1/rpc/heartbeat": self.beats[uid] = (j["new_mode"], j["is_private"]); return 204, None
+        if p == "/rest/v1/rpc/heartbeat": self.beats[uid] = (j["new_mode"], j["is_private"]); f = self.on_beat.pop(0) if self.on_beat else None; f and f(); return 204, None
         if p == "/rest/v1/friendships" and m == "PATCH":
             f = next((f for f in self.friends if q["requester"] == ["eq." + f[0]] and q["addressee"] == ["eq." + f[1]] and f[1] == uid), None)
             if f: f[2] = "accepted"
             return 200, [{"status": "accepted"}] if f else []
         if p == "/rest/v1/friendships" and m == "DELETE":
             self.friends = [f for f in self.friends if uid not in f[:2] or f"and(requester.eq.{f[0]},addressee.eq.{f[1]})" not in q["or"][0]]; return 204, None
+        room = lambda sid: next((o for o, r in self.rooms.items() if r["id"] == sid), None)
+        def leave(u):   # quem sai conhece o codigo: ele muda
+            o = self.members.pop(u, None)
+            if o in self.rooms: self.rooms[o]["code"] = uuid.uuid4().hex
+        if p == "/rest/v1/sessions":
+            if m == "GET":
+                o = uid if uid in self.rooms else self.members.get(uid)
+                if o not in self.rooms: return 200, []
+                r = self.rooms[o]; prof = lambda x: self.profiles[x]
+                return 200, [{"id": r["id"], "owner": o, "code": r["code"], "boss": prof(o), "session_members": [{"user_id": u, "profiles": prof(u)} for u, b in self.members.items() if b == o],
+                              "invites": [{"to_user": i["para"], "status": i["status"]} for i in self.invites if i["de"] == o and uid in (i["de"], i["para"])]}]
+            if m == "DELETE":
+                if uid in self.rooms and q["owner"] == ["eq." + uid]: del self.rooms[uid]; self.members = {u: o for u, o in self.members.items() if o != uid}; self.invites = [i for i in self.invites if i["de"] != uid]
+                return 204, None
+            if not re.fullmatch(r"[a-z0-9]{4,32}", j["code"]): return pg(400, "23514")
+            if m == "PATCH":
+                if uid in self.rooms and q["owner"] == ["eq." + uid]: self.rooms[uid]["code"] = j["code"]
+                return 204, None
+            if uid in self.rooms: return pg(409, "23505", "sessions_owner_key")
+            leave(uid); self.rooms[uid] = {"id": str(uuid.uuid4()), "code": j["code"]}; return 201, [{"id": self.rooms[uid]["id"]}]
+        if p == "/rest/v1/invites":
+            if m == "GET": return 200, [{"id": i["id"], "from_user": i["de"]} for i in self.invites if i["para"] == uid and i["status"] == "pending"]
+            if m == "DELETE": self.invites = [i for i in self.invites if not (i["de"] == uid and q["to_user"] == ["eq." + i["para"]])]; return 204, None
+            f = link(uid, j["to_user"]); o = room(j["session_id"])
+            if o != uid or not f or f[2] != "accepted" or self.members.get(j["to_user"]) == uid: return pg(403, "42501")
+            if any(i["de"] == uid and i["para"] == j["to_user"] for i in self.invites): return pg(409, "23505")
+            self.invites.append({"id": str(uuid.uuid4()), "de": uid, "para": j["to_user"], "status": "pending"}); return 201, None
+        if p == "/rest/v1/rpc/answer_invite":
+            if self.on_answer: self.on_answer()
+            i = next((i for i in self.invites if i["id"] == j["invite"] and i["para"] == uid and i["status"] == "pending"), None)
+            if not i: return pg(400, "P0001", "INVITE_NOT_FOUND")
+            if not j["accept"]: i["status"] = "declined"; return 200, None
+            if uid in self.rooms: return pg(400, "P0001", "END_YOUR_SESSION_FIRST")
+            if self.members.get(uid) != i["de"]: leave(uid)
+            self.invites.remove(i); self.members[uid] = i["de"]; return 200, self.rooms[i["de"]]["code"]
+        if p == "/rest/v1/rpc/kick_member":
+            if self.members.get(j["member"]) != uid: return pg(400, "P0001", "NOT_A_MEMBER")
+            leave(j["member"]); self.rooms[uid]["code"] = j["new_code"]; return 204, None
+        if p == "/rest/v1/session_members" and m == "DELETE":
+            if q["user_id"] == ["eq." + uid]: leave(uid)
+            return 204, None
         if p == "/rest/v1/rpc/delete_my_account":
             if any(n.startswith(uid + "/") for n in self.files): return pg(400, "P0001", "DELETE_AVATAR_FIRST")
             self.profiles.pop(uid, None); self.sessions = {r: o for r, o in self.sessions.items() if o != uid}; del self.users[me["email"]]; return 204, None

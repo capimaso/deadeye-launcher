@@ -361,6 +361,25 @@ int main(int argc, char** argv) {
 #endif
     }
 
+    std::cout << "== Adicionar mods\n";
+    {
+        fs::path b = T / "adicionar", d = b / "Downloads", in = b / "Mods"; std::vector<fs::path> got; fs::remove_all(b); fs::create_directories(in);
+        auto add = [&](const fs::path& p) { return addMod(p, in, got); }; auto src = [&] { return tree(d); };
+        wr(d / "A.zip", "zip um"); wr(d / "Lamp.asi", "asi"); wr(d / "Lamp.ini", "ini"); wr(d / "Outro.ini", "nao e dele"); wr(d / "leia.pdf", "x"); auto t0 = src();
+        Result r = add(d / "A.zip"); CHECK(r.ok && got.size() == 1 && rd(in / "A.zip") == "zip um", "copia o zip escolhido: " << r.msg);
+        r = add(d / "Lamp.asi"); CHECK(r.ok && got.size() == 2 && fs::exists(in / "Lamp.ini") && !fs::exists(in / "Outro.ini"), "o .asi leva só o .ini dele: " << r.msg);
+        CHECK(src() == t0, "os arquivos escolhidos continuam onde estavam"); auto t1 = tree(in);
+        r = add(d / "A.zip"); CHECK(r.ok && tree(in) == t1 && got.size() == 1 && got[0] == in / "A.zip", "escolher o mesmo de novo não faz outra cópia");
+        r = add(in / "A.zip"); CHECK(r.ok && tree(in) == t1, "arquivo que já está na Pasta de mods não é copiado");
+        wr(d / "A.zip", "zip dois"); r = add(d / "A.zip"); CHECK(r.ok && rd(in / "A.zip") == "zip um" && rd(in / "A (2).zip") == "zip dois", "mesmo nome com outro conteúdo não apaga o que estava lá");
+        wr(d / "Lamp.ini", "ini novo"); r = add(d / "Lamp.asi"); CHECK(r.ok && rd(in / "Lamp.ini") == "ini" && rd(in / "Lamp (2)" / "Lamp.ini") == "ini novo" && fs::exists(in / "Lamp (2)" / "Lamp.asi"), "o .asi repetido vai com o .ini dele para uma pasta: " << r.msg);
+        auto t2 = tree(in); r = add(d / "leia.pdf"); CHECK(!r.ok && tree(in) == t2, "outro tipo de arquivo é recusado"); r = add(d / "sumiu.zip"); CHECK(!r.ok && tree(in) == t2, "arquivo que não existe é recusado");
+        wr(d / "Cavalo" / "install.xml", "<EasyInstall/>"); wr(d / "Cavalo" / "stream" / "h.ytd", "y"); r = add(d / "Cavalo" / "install.xml"); CHECK(r.ok && rd(in / "Cavalo" / "stream" / "h.ytd") == "y" && got.size() == 1, "o install.xml leva a pasta do mod: " << r.msg);
+        wr(d / "install.xml", "<EasyInstall/>"); auto t3 = tree(in); r = add(d / "install.xml"); CHECK(!r.ok && tree(in) == t3, "install.xml solto em Downloads não copia a pasta inteira");
+        wr(d / "Sozinho" / "install.xml", "<EasyInstall/>"); wr(d / "Sozinho" / "fotos.7z", "x"); r = add(d / "Sozinho" / "install.xml"); CHECK(!r.ok && tree(in) == t3, "pasta com outro pacote dentro é recusada");
+        H.freeSpace = [](const fs::path&) { return (uint64_t)0; }; wr(d / "B.zip", "grande"); r = add(d / "B.zip"); H.freeSpace = nullptr; CHECK(!r.ok && tree(in) == t3, "sem espaço no disco: não sobra nada"); 
+    }
+
     std::cout << "\n" << pass << " ok, " << fail << " falha(s)\n";
     return fail ? 1 : 0;
 }

@@ -2,6 +2,36 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.4.0
+
+One-click session invites, Windows notifications, and an easier way to add mods.
+
+Invites passed the automated tests against a fake server, but two people have not tried them together yet. If something goes wrong, please [open an issue](https://github.com/capimaso/deadeye-launcher/issues).
+
+### Session invites
+
+- In **Friends**, choose someone and click **Invite to session**. If you do not have a private session yet, the app creates one with a random code.
+- The new **Invites** tab, inside **Session**, shows the invites you get, with **Accept** and **Decline**.
+- Accepting writes the session code to your game. You do not need to type anything.
+- You can only accept with the game ready for Online. If there are mods in the game folder, the app takes you to **Uninstall all**, where you can store them and restore them later.
+- **Session** shows who accepted your invite. You can remove someone, and the code changes.
+- When someone leaves or is removed, or the host changes the code, everyone still in the session gets the new code while their app is open. If the game is running, the app waits until you close it.
+- **Back to public** ends your session, or takes you out of a friend's session.
+- Both people need this version. You can still share the code by hand.
+
+**What goes to the server:** the session code used to stay on your PC. Now it is sent when you invite a friend, and only people who accepted can read it, besides you and the project's owner. If you never invite anyone, it is never sent.
+
+### Notifications
+
+- Windows shows a notification when you get a friend request or a session invite. Click it to open the request or the invite.
+- They arrive within about 30 seconds while the app is open or minimized. With the app closed there are no notifications.
+- **Requests** and **Invites** show how many are waiting, in a red badge.
+
+### Mods
+
+- **Add mods** opens a window to choose the file: a `.zip`, `.7z` or `.rar`, or the `.asi` or `install.xml` of a mod you already extracted. The app copies it and selects it in the list. Nothing changes in the game until you click **Install**.
+- The folder options left the **Mods** tab. They are in **Settings**. Dropping files into the Mods folder still works.
+
 ## 0.3.0
 
 Friends, copy and paste, and a new logo.

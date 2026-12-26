@@ -561,6 +561,44 @@ static Unit classifyAt(const std::vector<Ent>& es, const std::string& prefix, co
     return u;
 }
 
+Result addMod(const fs::path& chosen, const fs::path& inbox, std::vector<fs::path>& added) {
+    typedef std::vector<std::pair<std::string, fs::path>> Files;
+    Result r; added.clear(); std::error_code ec; std::string name = u8(chosen.filename()), ext = lower(u8(chosen.extension()));
+    auto fail = [&](const std::string& m) { r.msg = m; return r; };
+    if (!fs::is_regular_file(chosen, ec)) return fail("Não achei o arquivo " + name + ".");
+    bool whole = lower(name) == "install.xml"; fs::path from = chosen.parent_path(); Files fl; std::string err; std::vector<Ent> es;
+    if (whole) {   // o mod e a pasta do install.xml; ela precisa ser so dele
+        if (dirKey(from.parent_path()) == dirKey(inbox)) { added = {from}; r.ok = true; r.msg = "Adicionado: " + u8(from.filename()) + "."; return r; }
+        if (!from.has_filename()) return fail("O install.xml precisa estar em uma pasta só do mod.");
+        for (auto& e : fs::directory_iterator(from, ec)) { std::string x = lower(u8(e.path().extension())); if (x == ".zip" || x == ".7z" || x == ".rar" || x == ".exe" || x == ".msi") return fail("O install.xml precisa estar em uma pasta só do mod."); }
+        DiskSource d; d.root = from; if (!d.list(es, err)) return fail(name + ": " + err + "."); fl = d.files;
+    } else if (ext == ".asi") {
+        fl.push_back({name, chosen}); std::string stem = lower(u8(chosen.stem()));
+        for (auto& e : fs::directory_iterator(from, ec)) if (e.is_regular_file(ec) && lower(u8(e.path().stem())) == stem && COMPANION.count(lower(u8(e.path().extension())))) fl.push_back({u8(e.path().filename()), e.path()});
+    } else if (ext == ".zip" || ext == ".7z" || ext == ".rar") fl.push_back({name, chosen});
+    else return fail(name + " não é um mod. Escolha o .zip, .7z ou .rar baixado, o .asi ou o install.xml.");
+    if (!whole && dirKey(from) == dirKey(inbox)) { for (auto& f : fl) added.push_back(f.second); r.ok = true; r.msg = "Adicionado: " + name + "."; return r; }
+    fs::create_directories(inbox, ec);
+    auto same = [&](const fs::path& at, bool& any) { bool eq = true; for (auto& f : fl) { fs::path d = at / P(f.first); if (!fs::exists(d, ec)) { eq = false; continue; } any = true; if (fs::file_size(d, ec) != fs::file_size(f.second, ec) || hashFile(d) != hashFile(f.second)) eq = false; } return eq; };
+    // lugar livre: nunca escreve por cima do que ja esta na Pasta de mods. Repetido: "Nome (2).zip", ou a pasta "Nome (2)" para o .asi com os arquivos dele
+    fs::path at = whole ? inbox / from.filename() : inbox; std::string base = u8(whole ? from.filename() : chosen.stem()); bool have = false;
+    for (int n = 1;; ++n) {
+        if (n > 1) { std::string x = base + " (" + std::to_string(n) + ")"; if (whole || ext == ".asi") at = inbox / P(x); else fl[0].first = x + u8(chosen.extension()); }
+        bool any = false; if (same(at, any)) { have = true; break; }
+        if (!any && !((whole || (n > 1 && ext == ".asi")) && fs::exists(at, ec))) break;
+    }
+    if (!have) {
+        uint64_t total = 0; for (auto& f : fl) total += fs::file_size(f.second, ec);
+        if (freeBytes(inbox) < total + (16u << 20)) return fail("Pouco espaço livre para copiar " + name + " (precisa de " + fmtSize(total + (16u << 20)) + ").");
+        fs::path tmp = inbox / P(".adicionando.tmp"); fs::remove_all(tmp, ec); bool dir = at != inbox; std::vector<fs::path> made;   // o vigia ignora nomes com ponto na frente
+        auto undo = [&](const std::string& why) { std::error_code x; for (auto& m : made) fs::remove(m, x); fs::remove_all(tmp, x); return fail("Não consegui copiar " + name + ": " + why); };
+        for (auto& f : fl) { fs::path d = tmp / P(f.first); fs::create_directories(d.parent_path(), ec); step("copiar", f.first); if (!fs::copy_file(f.second, d, ec)) return undo(ec.message()); }
+        if (dir) { fs::rename(tmp, at, ec); if (ec) return undo(ec.message()); }
+        else { for (size_t k = fl.size(); k--;) { fs::rename(tmp / P(fl[k].first), at / P(fl[k].first), ec); if (ec) return undo(ec.message()); made.push_back(at / P(fl[k].first)); } fs::remove_all(tmp, ec); }   // o .asi por ultimo
+    }
+    if (at != inbox) added = {at}; else for (auto& f : fl) added.push_back(at / P(f.first));
+    r.ok = true; r.msg = "Adicionado: " + (at != inbox ? u8(at.filename()) : fl[0].first) + "."; return r;
+}
 std::vector<std::vector<fs::path>> inboxGroups(const fs::path& inbox) {
     std::vector<std::vector<fs::path>> out; std::error_code ec;
     std::vector<fs::path> files, dirs;

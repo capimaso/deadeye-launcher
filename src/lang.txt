@@ -578,24 +578,6 @@ es Vuelve a poner exactamente lo que estaba instalado antes de "Guardar datos y 
 fr Remet exactement ce qui était installé avant "Sauvegarder et désinstaller" : les mêmes versions, les réglages et les mods désactivés. Fonctionne sans internet et sans les fichiers d'origine.\n\nSauvegardés le {}. Fermez d'abord le jeu.
 de Stellt genau das wieder her, was vor "Daten sichern und deinstallieren" installiert war: dieselben Versionen, die Einstellungen und welche Mods aus waren. Funktioniert ohne Internet und ohne die Originaldateien.\n\nGesichert am {}. Schließe vorher das Spiel.
 
-= Copiando para a Pasta de mods...
-en Copying to the Mods folder...
-es Copiando a la Carpeta de mods...
-fr Copie vers le Dossier des mods...
-de Wird in den Mod-Ordner kopiert...
-
-= Nenhum mod na Pasta de mods
-en No mods in the Mods folder
-es No hay mods en la Carpeta de mods
-fr Aucun mod dans le Dossier des mods
-de Keine Mods im Mod-Ordner
-
-= Solte na Pasta de mods um mod baixado (.zip, .7z, .rar, a pasta extraída ou o .asi com o .ini). Ele aparece aqui sozinho, sem reiniciar.\n\nPasta: {}
-en Drop a downloaded mod into the Mods folder (.zip, .7z, .rar, the extracted folder, or the .asi with its .ini). It shows up here by itself, no restart needed.\n\nFolder: {}
-es Suelta un mod descargado en la Carpeta de mods (.zip, .7z, .rar, la carpeta extraída o el .asi con su .ini). Aparece aquí solo, sin reiniciar.\n\nCarpeta: {}
-fr Déposez un mod téléchargé dans le Dossier des mods (.zip, .7z, .rar, le dossier extrait ou le .asi avec son .ini). Il apparaît ici tout seul, sans redémarrer.\n\nDossier : {}
-de Lege einen heruntergeladenen Mod in den Mod-Ordner (.zip, .7z, .rar, den entpackten Ordner oder die .asi mit ihrer .ini). Er erscheint hier von selbst, ohne Neustart.\n\nOrdner: {}
-
 = Pasta de mods
 en Mods folder
 es Carpeta de mods
@@ -1285,12 +1267,6 @@ es {} tiene el juego abierto.
 fr {} a le jeu ouvert.
 de {} hat das Spiel geöffnet.
 
-= A sessão privada está ligada. O código só chega até você se {} mandar.
-en The private session is on. You only get the code if {} sends it to you.
-es La sesión privada está activa. El código solo te llega si {} te lo envía.
-fr La session privée est active. Vous n'aurez le code que si {} vous l'envoie.
-de Die private Sitzung ist aktiv. Den Code bekommst du nur, wenn {} ihn dir schickt.
-
 = {} mandou um pedido de amizade. Se você aceitar, vocês passam a ver quando o outro está online.
 en {} sent you a friend request. If you accept, you will see when each other is online.
 es {} te envió una solicitud de amistad. Si aceptas, los dos verán cuándo el otro está en línea.
@@ -1626,12 +1602,6 @@ en INVITE FRIENDS
 es INVITAR AMIGOS
 fr INVITER DES AMIS
 de FREUNDE EINLADEN
-
-= COPIAR CONVITE: copia o código e as instruções para colar no WhatsApp ou no Discord.\nARQUIVO PARA AMIGO: cria na Área de Trabalho uma pasta com o startup.meta pronto, para quem não tem este app.\n\nMande só para quem você confia: quem tiver o código entra.
-en COPY INVITE: copies the code and the instructions, to paste in WhatsApp or Discord.\nFILE FOR A FRIEND: creates a folder on the Desktop with a ready startup.meta, for people who do not have this app.\n\nOnly send it to people you trust: anyone with the code can join.
-es COPIAR INVITACIÓN: copia el código y las instrucciones para pegar en WhatsApp o Discord.\nARCHIVO PARA AMIGO: crea en el Escritorio una carpeta con el startup.meta listo, para quien no tiene esta app.\n\nMándalo solo a gente de confianza: quien tenga el código entra.
-fr COPIER L'INVITATION : copie le code et les instructions, à coller dans WhatsApp ou Discord.\nFICHIER POUR UN AMI : crée sur le Bureau un dossier avec le startup.meta prêt, pour ceux qui n'ont pas cette application.\n\nNe l'envoyez qu'à des personnes de confiance : quiconque a le code peut entrer.
-de EINLADUNG KOPIEREN: kopiert den Code und die Anleitung zum Einfügen in WhatsApp oder Discord.\nDATEI FÜR FREUND: legt auf dem Desktop einen Ordner mit der fertigen startup.meta an, für Leute ohne diese App.\n\nSchick das nur Leuten, denen du vertraust: Wer den Code hat, kommt hinein.
 
 = COPIAR CONVITE
 en COPY INVITE
@@ -2355,6 +2325,355 @@ fr RETOUR
 de ZURÜCK
 
 # ============================================================ mensagens do nucleo (core/mmcore.cpp)
+
+= Adicionar mods
+en Add mods
+es Añadir mods
+fr Ajouter des mods
+de Mods hinzufügen
+
+= Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod aqui embaixo. Nada muda no jogo até você clicar em INSTALAR.
+en Choose the mod file you downloaded: .zip, .7z or .rar. If the mod is already extracted, choose its .asi or install.xml.\n\nThe app makes a copy and shows the mod below. Nothing changes in the game until you click INSTALL.
+es Elige el archivo del mod que descargaste: .zip, .7z o .rar. Si el mod ya está extraído, elige su .asi o su install.xml.\n\nLa app hace una copia y muestra el mod aquí abajo. Nada cambia en el juego hasta que hagas clic en INSTALAR.
+fr Choisissez le fichier du mod téléchargé : .zip, .7z ou .rar. Si le mod est déjà extrait, choisissez son .asi ou son install.xml.\n\nL'application en fait une copie et affiche le mod ci-dessous. Rien ne change dans le jeu tant que vous ne cliquez pas sur INSTALLER.
+de Wähle die heruntergeladene Mod-Datei: .zip, .7z oder .rar. Ist die Mod schon entpackt, wähle ihre .asi oder install.xml.\n\nDie App legt eine Kopie an und zeigt die Mod hier unten. Im Spiel ändert sich nichts, bis du auf INSTALLIEREN klickst.
+
+= ESCOLHER ARQUIVO
+en CHOOSE FILE
+es ELEGIR ARCHIVO
+fr CHOISIR UN FICHIER
+de DATEI WÄHLEN
+
+= Adicionar {}
+en Add {}
+es Añadir {}
+fr Ajouter {}
+de {} hinzufügen
+
+= Adicionar {} mods
+en Add {} mods
+es Añadir {} mods
+fr Ajouter {} mods
+de {} Mods hinzufügen
+
+= Mods
+en Mods
+es Mods
+fr Mods
+de Mods
+
+= Escolha o arquivo do mod
+en Choose the mod file
+es Elige el archivo del mod
+fr Choisissez le fichier du mod
+de Mod-Datei wählen
+
+= CONVITES
+en INVITES
+es INVITACIONES
+fr INVITATIONS
+de EINLADUNGEN
+
+= MANDAR O CÓDIGO
+en SEND THE CODE
+es ENVIAR EL CÓDIGO
+fr ENVOYER LE CODE
+de CODE SCHICKEN
+
+= Amigos com conta no app: escolha a pessoa na aba AMIGOS e use CONVIDAR PARA A SESSÃO.\n\nCOPIAR CONVITE: copia o código e as instruções para colar no WhatsApp ou no Discord.\nARQUIVO PARA AMIGO: cria na Área de Trabalho uma pasta com o startup.meta pronto, para quem não tem este app.\n\nMande só para quem você confia: quem tiver o código entra.
+en Friends with an account in the app: pick the person in the FRIENDS tab and use INVITE TO SESSION.\n\nCOPY INVITE: copies the code and the instructions, to paste in WhatsApp or Discord.\nFILE FOR A FRIEND: creates a folder on the Desktop with a ready startup.meta, for people who do not have this app.\n\nOnly send it to people you trust: anyone with the code can join.
+es Amigos con cuenta en la app: elige a la persona en la pestaña AMIGOS y usa INVITAR A LA SESIÓN.\n\nCOPIAR INVITACIÓN: copia el código y las instrucciones para pegar en WhatsApp o Discord.\nARCHIVO PARA AMIGO: crea en el Escritorio una carpeta con el startup.meta listo, para quien no tiene esta app.\n\nMándalo solo a gente de confianza: quien tenga el código entra.
+fr Amis avec un compte dans l'application : choisissez la personne dans l'onglet AMIS et utilisez INVITER À LA SESSION.\n\nCOPIER L'INVITATION : copie le code et les instructions, à coller dans WhatsApp ou Discord.\nFICHIER POUR UN AMI : crée sur le Bureau un dossier avec le startup.meta prêt, pour ceux qui n'ont pas cette application.\n\nNe l'envoyez qu'à des personnes de confiance : quiconque a le code peut entrer.
+de Freunde mit Konto in der App: Wähle die Person im Tab FREUNDE und nutze ZUR SITZUNG EINLADEN.\n\nEINLADUNG KOPIEREN: kopiert den Code und die Anleitung zum Einfügen in WhatsApp oder Discord.\nDATEI FÜR FREUND: legt auf dem Desktop einen Ordner mit der fertigen startup.meta an, für Leute ohne diese App.\n\nSchick das nur Leuten, denen du vertraust: Wer den Code hat, kommt hinein.
+
+= Este convite não vale mais: a sessão terminou ou ele foi cancelado.
+en This invite is no longer valid: the session ended or it was cancelled.
+es Esta invitación ya no es válida: la sesión terminó o fue cancelada.
+fr Cette invitation n'est plus valable : la session est terminée ou elle a été annulée.
+de Diese Einladung gilt nicht mehr: Die Sitzung ist beendet oder sie wurde zurückgezogen.
+
+= Você já está em outra sessão. Use VOLTAR AO PÚBLICO na aba SESSÃO e tente de novo.
+en You are already in another session. Use BACK TO PUBLIC in the SESSION tab and try again.
+es Ya estás en otra sesión. Usa VOLVER AL PÚBLICO en la pestaña SESIÓN e inténtalo de nuevo.
+fr Vous êtes déjà dans une autre session. Utilisez REVENIR AU PUBLIC dans l'onglet SESSION et réessayez.
+de Du bist schon in einer anderen Sitzung. Nutze ZURÜCK ZU ÖFFENTLICH im Tab SITZUNG und versuche es erneut.
+
+= O código da sessão precisa ter de 4 a 32 letras minúsculas ou números. Troque o código e tente de novo.
+en The session code must have 4 to 32 lowercase letters or numbers. Change the code and try again.
+es El código de la sesión debe tener de 4 a 32 letras minúsculas o números. Cambia el código e inténtalo de nuevo.
+fr Le code de session doit comporter de 4 à 32 lettres minuscules ou chiffres. Changez le code et réessayez.
+de Der Sitzungscode muss aus 4 bis 32 Kleinbuchstaben oder Ziffern bestehen. Ändere den Code und versuche es erneut.
+
+= CONVITE RECEBIDO
+en INVITE RECEIVED
+es INVITACIÓN RECIBIDA
+fr INVITATION REÇUE
+de EINLADUNG ERHALTEN
+
+= CONVITE ENVIADO
+en INVITE SENT
+es INVITACIÓN ENVIADA
+fr INVITATION ENVOYÉE
+de EINLADUNG GESENDET
+
+= CRIOU A SESSÃO
+en SESSION HOST
+es CREÓ LA SESIÓN
+fr HÔTE DE LA SESSION
+de HOST DER SITZUNG
+
+= NA SESSÃO
+en IN SESSION
+es EN LA SESIÓN
+fr DANS LA SESSION
+de IN DER SITZUNG
+
+= A sessão privada está ligada. Você só entra se {} convidar ou mandar o código.
+en The private session is on. You can only join if {} invites you or sends you the code.
+es La sesión privada está activa. Solo entras si {} te invita o te envía el código.
+fr La session privée est active. Vous ne pouvez entrer que si {} vous invite ou vous envoie le code.
+de Die private Sitzung ist aktiv. Du kommst nur hinein, wenn {} dich einlädt oder dir den Code schickt.
+
+= Você está na sessão de {}.
+en You are in {}'s session.
+es Estás en la sesión de {}.
+fr Vous êtes dans la session de {}.
+de Du bist in der Sitzung von {}.
+
+= {} está na sua sessão.
+en {} is in your session.
+es {} está en tu sesión.
+fr {} est dans votre session.
+de {} ist in deiner Sitzung.
+
+= {} ainda não respondeu ao convite.
+en {} has not answered the invite yet.
+es {} todavía no ha respondido a la invitación.
+fr {} n'a pas encore répondu à l'invitation.
+de {} hat noch nicht auf die Einladung geantwortet.
+
+= {} recusou o convite.
+en {} declined the invite.
+es {} rechazó la invitación.
+fr {} a refusé l'invitation.
+de {} hat die Einladung abgelehnt.
+
+= TIRAR DA SESSÃO
+en REMOVE FROM SESSION
+es SACAR DE LA SESIÓN
+fr RETIRER DE LA SESSION
+de AUS SITZUNG ENTFERNEN
+
+= CANCELAR CONVITE
+en CANCEL INVITE
+es CANCELAR INVITACIÓN
+fr ANNULER L'INVITATION
+de EINLADUNG ZURÜCKZIEHEN
+
+= CONVIDAR PARA A SESSÃO
+en INVITE TO SESSION
+es INVITAR A LA SESIÓN
+fr INVITER À LA SESSION
+de ZUR SITZUNG EINLADEN
+
+= {} chamou você para uma sessão privada no Red Dead Online. Se você aceitar, o app grava o código no jogo.
+en {} invited you to a private session in Red Dead Online. If you accept, the app saves the code in the game.
+es {} te invitó a una sesión privada en Red Dead Online. Si aceptas, la app guarda el código en el juego.
+fr {} vous a invité à une session privée dans Red Dead Online. Si vous acceptez, l'application enregistre le code dans le jeu.
+de {} hat dich zu einer privaten Sitzung in Red Dead Online eingeladen. Wenn du annimmst, speichert die App den Code im Spiel.
+
+= Você está com mods no jogo. Para aceitar, use "Desinstalar todos" na aba MODS: dá para guardar tudo e restaurar depois.
+en You have mods in the game. To accept, use "Uninstall all" in the MODS tab: you can store everything and restore it later.
+es Tienes mods en el juego. Para aceptar, usa "Desinstalar todo" en la pestaña MODS: puedes guardarlo todo y restaurarlo después.
+fr Vous avez des mods dans le jeu. Pour accepter, utilisez "Tout désinstaller" dans l'onglet MODS : vous pouvez tout sauvegarder et le restaurer plus tard.
+de Du hast Mods im Spiel. Zum Annehmen nutze "Alle deinstallieren" im Tab MODS: Du kannst alles sichern und später wiederherstellen.
+
+= IR PARA MODS
+en GO TO MODS
+es IR A MODS
+fr ALLER AUX MODS
+de ZU DEN MODS
+
+= Você está na sessão de {}. Para sair, use VOLTAR AO PÚBLICO em "Sessão privada".
+en You are in {}'s session. To leave, use BACK TO PUBLIC in "Private session".
+es Estás en la sesión de {}. Para salir, usa VOLVER AL PÚBLICO en "Sesión privada".
+fr Vous êtes dans la session de {}. Pour en sortir, utilisez REVENIR AU PUBLIC dans "Session privée".
+de Du bist in der Sitzung von {}. Zum Verlassen nutze ZURÜCK ZU ÖFFENTLICH unter "Private Sitzung".
+
+= {} está na mesma sessão que você.
+en {} is in the same session as you.
+es {} está en la misma sesión que tú.
+fr {} est dans la même session que vous.
+de {} ist in derselben Sitzung wie du.
+
+= A lista mostra quem aceitou o convite, não quem está com o jogo aberto.
+en The list shows who accepted the invite, not who has the game open.
+es La lista muestra quién aceptó la invitación, no quién tiene el juego abierto.
+fr La liste montre qui a accepté l'invitation, pas qui a le jeu ouvert.
+de Die Liste zeigt, wer die Einladung angenommen hat, nicht, wer das Spiel offen hat.
+
+= A SESSÃO TERMINOU
+en THE SESSION ENDED
+es LA SESIÓN TERMINÓ
+fr LA SESSION EST TERMINÉE
+de DIE SITZUNG IST BEENDET
+
+= O Online voltou para as sessões públicas
+en Online is back to public sessions
+es El Online volvió a las sesiones públicas
+fr Le mode Online est revenu aux sessions publiques
+de Online nutzt wieder öffentliche Sitzungen
+
+= CÓDIGO ATUALIZADO
+en CODE UPDATED
+es CÓDIGO ACTUALIZADO
+fr CODE MIS À JOUR
+de CODE AKTUALISIERT
+
+= Você entrou na sessão, mas o app não conseguiu gravar o código no jogo. Use ATUALIZAR CÓDIGO na aba SESSÃO.
+en You joined the session, but the app could not save the code in the game. Use UPDATE CODE in the SESSION tab.
+es Entraste en la sesión, pero la app no pudo guardar el código en el juego. Usa ACTUALIZAR CÓDIGO en la pestaña SESIÓN.
+fr Vous avez rejoint la session, mais l'application n'a pas pu enregistrer le code dans le jeu. Utilisez METTRE À JOUR LE CODE dans l'onglet SESSION.
+de Du bist der Sitzung beigetreten, aber die App konnte den Code nicht im Spiel speichern. Nutze CODE AKTUALISIEREN im Tab SITZUNG.
+
+= VOCÊ ENTROU NA SESSÃO
+en YOU JOINED THE SESSION
+es ENTRASTE EN LA SESIÓN
+fr SESSION REJOINTE
+de SITZUNG BEIGETRETEN
+
+= CONVIDAR
+en INVITE
+es INVITAR
+fr INVITER
+de EINLADEN
+
+= Você está na sessão de {}. Só quem criou a sessão pode convidar.
+en You are in {}'s session. Only the person who created the session can invite.
+es Estás en la sesión de {}. Solo quien creó la sesión puede invitar.
+fr Vous êtes dans la session de {}. Seule la personne qui a créé la session peut inviter.
+de Du bist in der Sitzung von {}. Nur wer die Sitzung erstellt hat, kann einladen.
+
+= CRIAR SESSÃO E CONVIDAR
+en CREATE SESSION AND INVITE
+es CREAR SESIÓN E INVITAR
+fr CRÉER UNE SESSION ET INVITER
+de SITZUNG ERSTELLEN UND EINLADEN
+
+= Você ainda não tem uma sessão privada. O app cria uma com um código sorteado e manda o convite para {}.
+en You do not have a private session yet. The app creates one with a random code and sends the invite to {}.
+es Todavía no tienes una sesión privada. La app crea una con un código aleatorio y envía la invitación a {}.
+fr Vous n'avez pas encore de session privée. L'application en crée une avec un code aléatoire et envoie l'invitation à {}.
+de Du hast noch keine private Sitzung. Die App erstellt eine mit zufälligem Code und schickt die Einladung an {}.
+
+= CRIAR E CONVIDAR
+en CREATE AND INVITE
+es CREAR E INVITAR
+fr CRÉER ET INVITER
+de ERSTELLEN UND EINLADEN
+
+= TROCAR DE SESSÃO
+en SWITCH SESSION
+es CAMBIAR DE SESIÓN
+fr CHANGER DE SESSION
+de SITZUNG WECHSELN
+
+= Você já está em uma sessão privada. Se aceitar, o código dela é trocado pelo da sessão de {}.
+en You are already in a private session. If you accept, its code is replaced by the one from {}'s session.
+es Ya estás en una sesión privada. Si aceptas, su código se cambia por el de la sesión de {}.
+fr Vous êtes déjà dans une session privée. Si vous acceptez, son code est remplacé par celui de la session de {}.
+de Du bist schon in einer privaten Sitzung. Wenn du annimmst, wird ihr Code durch den der Sitzung von {} ersetzt.
+
+= Tirar {} da sessão? O código muda. Quem fica recebe o novo sozinho.
+en Remove {} from the session? The code changes. Everyone who stays gets the new one automatically.
+es ¿Sacar a {} de la sesión? El código cambia. Quien se queda recibe el nuevo automáticamente.
+fr Retirer {} de la session ? Le code change. Ceux qui restent reçoivent le nouveau automatiquement.
+de {} aus der Sitzung entfernen? Der Code ändert sich. Wer bleibt, bekommt den neuen automatisch.
+
+= TIRAR
+en REMOVE
+es SACAR
+fr RETIRER
+de ENTFERNEN
+
+= O app não conseguiu gravar o código no jogo.
+en The app could not save the code in the game.
+es La app no pudo guardar el código en el juego.
+fr L'application n'a pas pu enregistrer le code dans le jeu.
+de Die App konnte den Code nicht im Spiel speichern.
+
+= Nenhum convite recebido
+en No invites received
+es Ninguna invitación recibida
+fr Aucune invitation reçue
+de Keine Einladungen erhalten
+
+= Quando um amigo chamar você para uma sessão privada, o convite aparece aqui.\n\nPara chamar alguém, escolha a pessoa na aba AMIGOS.
+en When a friend invites you to a private session, the invite shows up here.\n\nTo invite someone, pick the person in the FRIENDS tab.
+es Cuando un amigo te invite a una sesión privada, la invitación aparece aquí.\n\nPara invitar a alguien, elige a la persona en la pestaña AMIGOS.
+fr Quand un ami vous invite à une session privée, l'invitation apparaît ici.\n\nPour inviter quelqu'un, choisissez la personne dans l'onglet AMIS.
+de Wenn dich ein Freund zu einer privaten Sitzung einlädt, erscheint die Einladung hier.\n\nUm jemanden einzuladen, wähle die Person im Tab FREUNDE.
+
+= Código desatualizado
+en Outdated code
+es Código desactualizado
+fr Code obsolète
+de Veralteter Code
+
+= O código da sessão mudou e o jogo deste PC ainda não tem o novo. Feche o jogo e use ATUALIZAR CÓDIGO.
+en The session code changed and the game on this PC does not have the new one yet. Close the game and use UPDATE CODE.
+es El código de la sesión cambió y el juego de este PC todavía no tiene el nuevo. Cierra el juego y usa ACTUALIZAR CÓDIGO.
+fr Le code de la session a changé et le jeu de ce PC n'a pas encore le nouveau. Fermez le jeu et utilisez METTRE À JOUR LE CODE.
+de Der Sitzungscode wurde geändert und das Spiel auf diesem PC hat den neuen noch nicht. Schließe das Spiel und nutze CODE AKTUALISIEREN.
+
+= ATUALIZAR CÓDIGO
+en UPDATE CODE
+es ACTUALIZAR CÓDIGO
+fr METTRE À JOUR LE CODE
+de CODE AKTUALISIEREN
+
+= QUEM ESTÁ NA SESSÃO
+en WHO IS IN THE SESSION
+es QUIÉN ESTÁ EN LA SESIÓN
+fr QUI EST DANS LA SESSION
+de WER IN DER SITZUNG IST
+
+= Pedido de amizade
+en Friend request
+es Solicitud de amistad
+fr Demande d'ami
+de Freundschaftsanfrage
+
+= {} quer ser seu amigo.
+en {} wants to be your friend.
+es {} quiere ser tu amigo.
+fr {} veut être votre ami.
+de {} möchte mit dir befreundet sein.
+
+= Você recebeu {} pedidos.
+en You received {} requests.
+es Recibiste {} solicitudes.
+fr Vous avez reçu {} demandes.
+de Du hast {} Anfragen erhalten.
+
+= Convite para a sessão
+en Session invite
+es Invitación a la sesión
+fr Invitation à la session
+de Einladung zur Sitzung
+
+= {} chamou você para jogar.
+en {} invited you to play.
+es {} te invitó a jugar.
+fr {} vous a invité à jouer.
+de {} hat dich zum Spielen eingeladen.
+
+= Você recebeu {} convites.
+en You received {} invites.
+es Recibiste {} invitaciones.
+fr Vous avez reçu {} invitations.
+de Du hast {} Einladungen erhalten.
+
 [nucleo]
 = Pacote
 en Package
@@ -2391,12 +2710,6 @@ en usual place
 es lugar habitual
 fr emplacement habituel
 de üblicher Ort
-
-= Escolha a pasta do jogo primeiro (PASTAS > Alterar pasta do jogo).
-en Choose the game folder first (FOLDERS > Change game folder).
-es Elige primero la carpeta del juego (CARPETAS > Cambiar la carpeta del juego).
-fr Choisissez d'abord le dossier du jeu (DOSSIERS > Changer le dossier du jeu).
-de Wähle zuerst den Spielordner (ORDNER > Spielordner ändern).
 
 = Erro inesperado: {}
 en Unexpected error: {}
@@ -3387,3 +3700,45 @@ en Close Red Dead Redemption 2 first.
 es Cierra antes Red Dead Redemption 2.
 fr Fermez d'abord Red Dead Redemption 2.
 de Schließe zuerst Red Dead Redemption 2.
+
+= Adicionado: {}.
+en Added: {}.
+es Añadido: {}.
+fr Ajouté : {}.
+de Hinzugefügt: {}.
+
+= Não achei o arquivo {}.
+en Could not find the file {}.
+es No encontré el archivo {}.
+fr Fichier {} introuvable.
+de Datei {} nicht gefunden.
+
+= O install.xml precisa estar em uma pasta só do mod.
+en The install.xml must be in a folder of its own, with only that mod.
+es El install.xml debe estar en una carpeta solo del mod.
+fr Le fichier install.xml doit se trouver dans un dossier réservé au mod.
+de Die install.xml muss in einem eigenen Ordner der Mod liegen.
+
+= {} não é um mod. Escolha o .zip, .7z ou .rar baixado, o .asi ou o install.xml.
+en {} is not a mod. Choose the downloaded .zip, .7z or .rar, the .asi or the install.xml.
+es {} no es un mod. Elige el .zip, .7z o .rar descargado, el .asi o el install.xml.
+fr {} n'est pas un mod. Choisissez le .zip, .7z ou .rar téléchargé, le .asi ou l'install.xml.
+de {} ist keine Mod. Wähle die heruntergeladene .zip, .7z oder .rar, die .asi oder die install.xml.
+
+= Pouco espaço livre para copiar {} (precisa de {}).
+en Not enough free space to copy {} (needs {}).
+es Poco espacio libre para copiar {} (necesita {}).
+fr Pas assez d'espace libre pour copier {} (il faut {}).
+de Zu wenig freier Speicher, um {} zu kopieren (benötigt {}).
+
+= Não consegui copiar {}: {}
+en Could not copy {}: {}
+es No pude copiar {}: {}
+fr Impossible de copier {} : {}
+de {} konnte nicht kopiert werden: {}
+
+= Escolha a pasta do jogo primeiro (AJUSTES > Alterar pasta do jogo).
+en Choose the game folder first (SETTINGS > Change game folder).
+es Elige primero la carpeta del juego (AJUSTES > Cambiar la carpeta del juego).
+fr Choisissez d'abord le dossier du jeu (OPTIONS > Changer le dossier du jeu).
+de Wähle zuerst den Spielordner (OPTIONEN > Spielordner ändern).
