@@ -40,7 +40,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
 - `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
-- `tests/` — `test_conta.cpp` (91 verificações, roda no `run.sh`) e `test_telas_conta.py` (44, abre o exe em `--shot` com o servidor falso
+- `tests/` — `test_conta.cpp` (97 verificações, roda no `run.sh`) e `test_telas_conta.py` (45, abre o exe em `--shot` com o servidor falso
   `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (163 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
   `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
@@ -91,6 +91,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   por mods instalados, barra lateral animada.
 - Versão 0.2.0: contas e perfil, e "Desinstalar todos" que libera a sessão mesmo com mods instalados à mão. O Tiago usou no jogo de verdade:
   guardou 3195 arquivos e criou a sessão privada. "Restaurar mods" só foi testado com jogo falso nesta versão.
+- Versão 0.2.1: em "Esqueci a senha", o código sozinho não entra mais na conta; só depois de salvar a senha nova.
 - O exe da release fica também em `D:\#Jogos\Mods RDR2\DeadEye Launcher.exe`, ao lado do `INSTALAR.bat`: é dali que ele conhece os mods da lista.
 - Cinco idiomas, com escolha na primeira vez e troca na aba AJUSTES. As traduções são de IA e ninguém nativo revisou.
 - Próximos passos em `docs/ROADMAP.md` (o próximo é a lista de amigos, no item 5).

@@ -41,7 +41,7 @@ public:
     std::string signIn(const std::string& email, const std::string& pass);
     std::string recover(const std::string& email);
     std::string confirmRecover(const std::string& email, const std::string& code);
-    std::string setPassword(const std::string& pass);                                  // tira a conta dos outros PCs
+    std::string setPassword(const std::string& pass);                                  // tira a conta dos outros PCs; "others_still_in" = trocou, mas nao conseguiu tirar
     std::string changePassword(const std::string& current, const std::string& pass);
     std::string resume();                          // abertura do app: renova a sessao guardada e le o perfil
     std::string saveNick(const std::string& nick); // cria o perfil na primeira vez
@@ -53,6 +53,7 @@ public:
 
 private:
     std::string access; int64_t accessUntil = 0;
+    bool hold = false;                             // entrou so com o codigo do e-mail: nada vai para o PC ate a senha ser gravada
     HttpRes send(const std::string& method, const std::string& path, const std::string& body, bool auth, std::map<std::string, std::string> extra = {});
     HttpRes authed(const std::string& method, const std::string& path, const std::string& body, std::map<std::string, std::string> extra = {});
     std::string adopt(const HttpRes& r);           // resposta com sessao -> me
@@ -60,6 +61,6 @@ private:
     std::string loadProfile();
     std::string verify(const std::string& type, const std::string& email, const std::string& code);
     void forget();
-    void changed() { if (save) save(me); }
+    void changed() { if (save && !hold) save(me); }
 };
 }  // namespace mm

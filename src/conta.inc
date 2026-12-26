@@ -50,6 +50,7 @@ static std::wstring ctError(const std::string& e) {
     if (e == "nick_taken") return T(L"Esse apelido já está em uso. Escolha outro.");
     if (e == "signed_out") return T(L"A sua sessão terminou. Entre de novo.");
     if (e == "password_not_set") return T(L"O e-mail foi confirmado, mas a senha não foi salva. Peça um código para escolher a senha.");
+    if (e == "others_still_in") return T(L"A senha foi trocada, mas os outros computadores podem continuar na conta. Troque a senha de novo para tirar todos.");
     if (e == "blocked") return T(L"Esta conta está bloqueada.");
     if (e == "photo_too_big") return T(L"A foto ficou grande demais. Escolha outra.");
     return T(L"O servidor não respondeu como esperado. Tente de novo daqui a pouco.");
@@ -150,7 +151,7 @@ static void ctOp(const std::string& op) {
     else if (op == "foto") { std::wstring p; if (choosePhoto(p)) ctPhoto(p); }
     else if (op == "criar!") ctRun(T(L"Mandando o código..."), [=] { return gCloud.signUp(mail, pass, lang); }, [](const std::string& e) { if (!e.empty()) { ctFail(e); return; } ctGo(CT_CODIGO); ctCountdown(); });
     else if (op == "confirmar") ctRun(T(L"Conferindo o código..."), [=] { std::string e = gCloud.confirmSignUp(mail, code, pass); if (e.empty()) pullPhoto(); return e; },
-        [](const std::string& e) { if (e == "password_not_set") { ctGo(CT_ESQUECI); ctFail(e); return; } if (!e.empty() && gMe.refresh.empty()) { ctFail(e); return; } loadPhoto(); ctEnter(); });
+        [](const std::string& e) { if (e == "password_not_set") { ctGo(CT_ESQUECI); ctFail(e); return; } if (!e.empty() && gMe.refresh.empty()) { ctFail(e); return; } loadPhoto(); ctEnter(); if (contaOpen() && e == "others_still_in") ctFail(e); });
     else if (op == "reenviar") {
         if (now() - gCtResend < RESEND_WAIT) return; bool sign = gTela == CT_CODIGO;
         ctRun(T(L"Mandando o código..."), [=] { return sign ? gCloud.resendSignUp(mail) : gCloud.recover(mail); }, [](const std::string& e) { if (!e.empty()) { ctFail(e); return; } ctCountdown(); wipe(F_CODE); ctSay(T(L"Mandamos outro código."), false); }); }
@@ -164,10 +165,11 @@ static void ctOp(const std::string& op) {
         ctRun(T(L"Salvando a senha..."), [=] {
             if (!forgot) return gCloud.changePassword(pass, fresh);
             if (!ok) { std::string e = gCloud.confirmRecover(mail, code); if (!gCloud.signedIn()) return e; }
-            std::string e = gCloud.setPassword(fresh); if (e.empty()) pullPhoto(); return e; },
+            std::string e = gCloud.setPassword(fresh); if (e.empty() || e == "others_still_in") pullPhoto(); return e; },
         [forgot](const std::string& e) {
-            if (!e.empty()) { if (forgot && !gMe.refresh.empty() && !gCodeOk) { gCodeOk = true; gCtSel = 0; ctBuild(); ctAim(false); } ctFail(e); return; }   // o codigo ja valeu: so falta a senha
-            loadPhoto(); ctEnter(); if (contaOpen() && gTela == CT_PERFIL) ctSay(T(L"Senha trocada."), false); }); }
+            bool others = e == "others_still_in";
+            if (!e.empty() && !others) { if (forgot && !gMe.refresh.empty() && !gCodeOk) { gCodeOk = true; gCtSel = 0; ctBuild(); ctAim(false); } ctFail(e); return; }   // o codigo ja valeu: so falta a senha
+            loadPhoto(); ctEnter(); if (others) { if (!contaOpen()) openConta(false); ctFail(e); } else if (contaOpen() && gTela == CT_PERFIL) ctSay(T(L"Senha trocada."), false); }); }
     else if (op == "perfil!") { std::string ph = gPhotoNew; ctRun(T(L"Salvando o perfil..."), [=] { std::string e = gCloud.saveNick(nick); if (!e.empty() || ph.empty()) return e; e = gCloud.savePhoto(ph); if (e.empty()) writeBin(photoFile(), ph); return e; },
         [](const std::string& e) { if (!e.empty() && gMe.nick.empty()) { ctFail(e); return; } loadPhoto(); if (e.empty()) { ctEnter(); return; } ctGo(CT_PERFIL); ctSay(std::wstring(T(L"O apelido foi salvo, mas a foto não.")) + L" " + ctError(e), true); }); }
     else if (op == "apelido!") ctRun(T(L"Salvando o apelido..."), [=] { return gCloud.saveNick(nick); }, [](const std::string& e) { if (!e.empty()) { ctFail(e); return; } ctGo(CT_PERFIL); ctSay(T(L"Apelido trocado."), false); });
@@ -178,7 +180,8 @@ static void ctEsc() {
     if (gCtBusy) return;
     switch (gTela) {
         case CT_CRIAR: case CT_ENTRAR: ctGo(CT_INICIO); break; case CT_CODIGO: ctGo(CT_CRIAR); break; case CT_ESQUECI: ctGo(CT_ENTRAR); break;
-        case CT_SENHA_NOVA: if (gCodeOk) ctEnter(); else ctGo(CT_ESQUECI); break;
+        case CT_SENHA_NOVA:   // com o codigo aceito e sem senha nova, desistir sai da conta: a senha antiga pode ser de outra pessoa
+            if (gCodeOk) ctRun(T(L"Saindo..."), [] { gCloud.signOut(); return std::string(); }, [](const std::string&) { ctGo(CT_ENTRAR); }); else ctGo(CT_ESQUECI); break;
         case CT_APELIDO: case CT_TROCAR_SENHA: case CT_APAGAR: ctGo(CT_PERFIL); break; default: ctClose(); }
 }
 static void contaStart() {   // abertura do app: so usa a internet se ja existe conta neste PC

@@ -60,6 +60,7 @@ def esqueci():
     s = run(c, "e1", ["abrir", "clica:1", D("ana@exemplo.com"), "clica:4", E, D(CODE), E, D("curta"), E, D("12"), "tecla:APAGA", "tecla:APAGA", "tecla:APAGA"] + ["tecla:APAGA"] * 5 + [D("senha1234"), E] + ["clica:0"] + ["tecla:APAGA"] * 9 + [D("novinha99"), E])
     check(s[4]["tela"] == NOVA, "pede o código"); check(s[8]["tela"] == NOVA and s[8]["ruim"] == "1" and s[8]["entrou"] == "0", "senha curta não gasta o código")
     i = next(k for k, x in enumerate(s) if x["passo"] == D("senha1234")) + 1; check(s[i]["tela"] == NOVA and "igual" in s[i]["msg"], f"senha repetida avisa: {s[i]}"); check(s[-1]["tela"] == PERFIL and c.users["ana@exemplo.com"]["pw"] == "novinha99", f"depois aceita sem pedir outro código: {s[-1]}")
+    c.add("ze@exemplo.com", "senha-antiga", "Ze"); s = run(c, "e4", ["abrir", "clica:1", D("ze@exemplo.com"), "clica:4", E, D(CODE), E, D("senha-antiga"), E, "tecla:ESC"]); check(s[-1]["entrou"] == "0" and s[-1]["tela"] == ENTRAR and saved("e4") is None, f"ESC antes de trocar a senha não entra: {s[-1]}")
     c.add("meio@exemplo.com", "senha1234", ok=False); s = run(c, "e2", LOGIN("meio@exemplo.com", "senha1234") + [D(CODE), E]); check(s[5]["tela"] == CODIGO and s[-1]["tela"] == NOVO and s[-1]["entrou"] == "1", "quem não confirmou recebe outro código")
     s = run(c, "e3", ["abrir", "clica:0", D("ana@exemplo.com"), E, D("qualquer1"), E]); check(s[-1]["tela"] == CRIAR and "já tem conta" in s[-1]["msg"], "e-mail que já tem conta avisa")
 

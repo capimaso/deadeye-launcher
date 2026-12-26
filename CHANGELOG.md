@@ -2,6 +2,15 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.2.1
+
+A security fix for password recovery. Update if you use an account.
+
+### Fixed
+
+- **I forgot my password**: leaving the screen after typing the code, without choosing a new password, no longer signs you in.
+- If your other computers could not be signed out after a password change, the app now tells you.
+
 ## 0.2.0
 
 Optional accounts, and a fix for private sessions that stayed blocked after uninstalling your mods.

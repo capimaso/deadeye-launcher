@@ -47,6 +47,8 @@
   próximas versões" do texto de "Criar conta" (`src/conta.inc`) e do README.
 - Mudança 1 do banco (`docs/supabase-mudanca-1.sql`) aplicada em 26/12/2026: desfazer a amizade tira da sessão e troca o código.
   Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
+- Antes de lançar a lista de amigos (mudança 2 do banco): quem saiu da sessão por conta própria e depois deixou de ser amigo ainda
+  conhece o código. Trocar o código também quando um membro sai, e testar no `supabase_test.sql`.
 - O Tiago criou uma conta de verdade pelo app em 26/12/2026. Falta conferir a entrega dos e-mails em outros provedores além do Gmail.
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).

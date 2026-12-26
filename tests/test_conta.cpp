@@ -88,6 +88,13 @@ int main() {
     { Fake f; f.on("POST /auth/v1/recover", {{200, "{}"}}); f.on("POST /auth/v1/verify", {{200, session("r5")}}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("PUT /auth/v1/user", {err(422, "same_password"), {200, "{}"}}); f.on("POST /auth/v1/logout", {{204, ""}});
       CHECK(f.c.recover("ana@exemplo.com").empty(), "pede o codigo"); CHECK(f.c.confirmRecover("ana@exemplo.com", "1234 5678").empty() && parseJson(f.last("verify")->body)["type"].s == "recovery" && parseJson(f.last("verify")->body)["token"].s == "12345678", "confirma o codigo");
       CHECK(f.c.setPassword("senha1234") == "same_password" && f.count("logout") == 0, "senha repetida"); CHECK(f.c.setPassword("outra1234").empty() && f.last("logout")->path.find("scope=others") != std::string::npos, "troca e sai dos outros PCs"); }
+    { Fake f; f.on("POST /auth/v1/verify", {{200, session("r5")}}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("PUT /auth/v1/user", {{0, ""}, {200, "{}"}}); f.on("POST /auth/v1/logout", {{204, ""}});
+      auto kept = [&] { for (auto& a : f.saved) if (!a.refresh.empty()) return true; return false; };
+      f.c.confirmRecover("ana@exemplo.com", "12345678"); CHECK(!kept(), "codigo aceito sem senha nova: nada fica guardado no PC");
+      CHECK(f.c.setPassword("outra1234") == "offline" && !kept(), "senha que nao salvou tambem nao guarda"); CHECK(f.c.setPassword("outra1234").empty() && kept() && f.saved.back().refresh == "r5", "com a senha nova salva, guarda a sessao"); }
+    { Fake f; f.on("POST /auth/v1/verify", {{200, session("r5")}}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("POST /auth/v1/logout", {{204, ""}}); f.on("POST /auth/v1/token", {{200, session("r6")}});
+      f.c.confirmRecover("ana@exemplo.com", "12345678"); f.c.signOut(); CHECK(!f.c.signedIn(), "desistir sai da conta"); f.c.signIn("ana@exemplo.com", "senha1234"); CHECK(f.saved.back().refresh == "r6", "depois disso, entrar volta a guardar"); }
+    { Fake f; f.login(); f.on("PUT /auth/v1/user", {{200, "{}"}}); f.on("POST /auth/v1/logout", {{500, ""}}); CHECK(f.c.setPassword("outra1234") == "others_still_in" && f.c.signedIn() && f.count("logout") == 2, "avisa quando nao tirou os outros PCs"); }
     { Fake f; f.login(); f.on("POST /auth/v1/token", {err(400, "invalid_credentials")}); f.on("PUT /auth/v1/user", {{200, "{}"}});
       CHECK(f.c.changePassword("errada12", "outra1234") == "bad_login" && f.count("auth/v1/user") == 0 && f.c.signedIn(), "senha atual errada nao troca nem sai"); }
 

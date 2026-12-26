@@ -1591,6 +1591,12 @@ es El correo se confirmó, pero la contraseña no se guardó. Pide un código pa
 fr L'e-mail a été confirmé, mais le mot de passe n'a pas été enregistré. Demandez un code pour choisir le mot de passe.
 de Die E-Mail wurde bestätigt, aber das Passwort nicht gespeichert. Fordere einen Code an, um das Passwort zu wählen.
 
+= A senha foi trocada, mas os outros computadores podem continuar na conta. Troque a senha de novo para tirar todos.
+en The password was changed, but your other computers may still be signed in. Change it again to sign them all out.
+es La contraseña se cambió, pero los demás ordenadores pueden seguir en la cuenta. Cámbiala de nuevo para sacarlos a todos.
+fr Le mot de passe a été changé, mais les autres ordinateurs sont peut-être encore connectés. Changez-le à nouveau pour tous les déconnecter.
+de Das Passwort wurde geändert, aber deine anderen Computer sind vielleicht noch angemeldet. Ändere es noch einmal, um alle abzumelden.
+
 = Esta conta está bloqueada.
 en This account is blocked.
 es Esta cuenta está bloqueada.

@@ -75,7 +75,7 @@ std::string Cloud::adopt(const HttpRes& r) {
     access = a; accessUntil = clock() + (int64_t)j["expires_in"].num(); me.id = id; me.refresh = f; if (!j["user"]["email"].str().empty()) me.email = j["user"]["email"].str();
     changed(); return "";   // guarda ja: o token anterior deixou de valer
 }
-void Cloud::forget() { me = {}; access.clear(); accessUntil = 0; changed(); }
+void Cloud::forget() { hold = false; me = {}; access.clear(); accessUntil = 0; changed(); }
 std::string Cloud::refreshNow() {
     if (!signedIn()) return "signed_out";
     std::string e = adopt(send("POST", "/auth/v1/token?grant_type=refresh_token", "{\"refresh_token\":" + jsonStr(me.refresh) + "}", false));
@@ -106,16 +106,11 @@ std::string Cloud::confirmSignUp(const std::string& email, const std::string& co
     if (pass.size() < PASS_MIN) return "weak_password";
     // O servidor guarda a senha da primeira tentativa de criar a conta, que pode ter sido de outra pessoa usando este e-mail.
     // So entra depois de gravar a senha digitada agora; ate la, nada fica salvo no PC (se o app fechar no meio, nao volta conectado).
-    auto keep = std::move(save); save = nullptr;
-    std::string e = verify("signup", email, code), p;
-    if (e.empty()) {
-        p = setPassword(pass); if (p == "offline" || p == "server") p = setPassword(pass);
-        if (p == "same_password") p.clear();
-        if (!p.empty()) { authed("POST", "/auth/v1/logout?scope=global", ""); forget(); }
-    }
-    save = std::move(keep); if (!e.empty()) return e;
-    if (!p.empty()) return "password_not_set";   // o codigo ja foi gasto: o caminho agora e "esqueci a senha"
-    changed(); return loadProfile();
+    hold = true; std::string e = verify("signup", email, code); if (!e.empty()) { hold = false; return e; }
+    std::string p = setPassword(pass); if (p == "offline" || p == "server") p = setPassword(pass);
+    if (p == "same_password") p.clear();
+    if (!p.empty() && p != "others_still_in") { authed("POST", "/auth/v1/logout?scope=global", ""); forget(); return "password_not_set"; }   // o codigo ja foi gasto: o caminho agora e "esqueci a senha"
+    hold = false; changed(); e = loadProfile(); return e.empty() ? p : e;
 }
 std::string Cloud::signIn(const std::string& email, const std::string& pass) {
     if (!validEmail(email)) return "bad_email";
@@ -125,12 +120,17 @@ std::string Cloud::signIn(const std::string& email, const std::string& pass) {
 
 // ------------------------------------------------------------------ senha
 std::string Cloud::recover(const std::string& email) { return validEmail(email) ? apiError(send("POST", "/auth/v1/recover", "{\"email\":" + jsonStr(email) + "}", false)) : "bad_email"; }
-std::string Cloud::confirmRecover(const std::string& email, const std::string& code) { std::string e = verify("recovery", email, code); return e.empty() ? loadProfile() : e; }
+std::string Cloud::confirmRecover(const std::string& email, const std::string& code) {   // depois disto, so setPassword ou signOut
+    hold = true; std::string e = verify("recovery", email, code); if (!e.empty()) { hold = false; return e; }
+    return loadProfile();
+}
 std::string Cloud::setPassword(const std::string& pass) {
     if (pass.size() < PASS_MIN) return "weak_password";
     std::string e = apiError(authed("PUT", "/auth/v1/user", "{\"password\":" + jsonStr(pass) + "}"));
-    if (e.empty() && !apiError(authed("POST", "/auth/v1/logout?scope=others", "")).empty()) authed("POST", "/auth/v1/logout?scope=others", "");
-    return e;
+    if (!e.empty()) return e;
+    hold = false; changed();
+    for (int k = 0; k < 2; ++k) if (apiError(authed("POST", "/auth/v1/logout?scope=others", "")).empty()) return "";
+    return "others_still_in";
 }
 std::string Cloud::changePassword(const std::string& current, const std::string& pass) {
     if (pass.size() < PASS_MIN) return "weak_password";
