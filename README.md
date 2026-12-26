@@ -5,7 +5,7 @@
 # DeadEye Launcher
 
 A small, open-source launcher for **Red Dead Redemption 2** on Windows.<br>
-Install story mode mods, put them away before going Online, set up private Red Dead Online sessions, and invite your friends with one click.
+Pick Story or Online and play. The app stores your mods before Online and brings them back after.
 
 [![Latest release](https://img.shields.io/github/v/release/capimaso/deadeye-launcher?include_prereleases&label=release&color=8b1414)](https://github.com/capimaso/deadeye-launcher/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-c8a45c)](LICENSE)
@@ -14,7 +14,7 @@ Install story mode mods, put them away before going Online, set up private Red D
 
 [**Download**](https://github.com/capimaso/deadeye-launcher/releases) · [Changelog](CHANGELOG.md) · [Roadmap (in Portuguese)](docs/ROADMAP.md) · [Report a bug](https://github.com/capimaso/deadeye-launcher/issues)
 
-<img src="docs/img/mods.jpg" alt="The Mods tab, with a list of downloaded mods and the details of the selected one" width="860">
+<img src="docs/img/home.jpg" alt="The Home screen, with Story and Online over a sunset photo and the Play button below" width="860">
 
 <sub>The mods and people in these screenshots are made up. DeadEye Launcher does not include any mods.</sub>
 
@@ -26,22 +26,40 @@ Install story mode mods, put them away before going Online, set up private Red D
 > [!WARNING]
 > **This is an early version.** It passes its automated tests against a fake copy of the game, but it has not been used with the real one enough yet. Friends, requests and invites have not been tried by two people together. Back up your saves and your game folder before you try it.
 
-**On this page:** [Mods](#manage-story-mode-mods) · [Going Online](#put-your-mods-away-before-going-online) · [Private sessions](#play-in-a-private-online-session) · [Play button](#start-the-game) · [Friends](#add-friends) · [Notifications](#get-notified) · [Account](#create-an-account-if-you-want-one) · [Keyboard](#keyboard) · [Your data](#accounts-and-your-data) · [Install](#install) · [Questions](#questions) · [Build](#build-from-source)
+**On this page:** [Playing](#play-story-or-online) · [Mods](#manage-story-mode-mods) · [Storing mods](#store-your-mods) · [Private sessions](#play-in-a-private-online-session) · [Friends](#add-friends) · [Notifications](#get-notified) · [Account](#create-an-account-if-you-want-one) · [Keyboard](#keyboard) · [Your data](#accounts-and-your-data) · [Install](#install) · [Questions](#questions) · [Build](#build-from-source)
 
 ## What it does
 
-| Tab | What you do there |
+| Screen | What you do there |
 | --- | --- |
-| **Session** | Create or join a private Online session, see who is in it, and note who has the code |
-| **Invites**, inside Session | Accept or decline session invites, and cancel the ones you sent |
-| **Mods** | Install, turn off, update and uninstall mods, or put them all away and bring them back |
-| **Friends** | Find people by nickname, see who is online, and invite them to your session |
-| **Requests** | Answer the friend requests you get and cancel the ones you sent |
-| **Settings** | Change the language and the game folder, and open the Mods folder |
+| **Home** | Choose Story or Online, and open the private session panel |
+| **Mods** | Install, turn off, update and uninstall mods, or store them all and bring them back |
+| **Friends** | Find people, see who is online, invite them, and answer requests and invites |
+| **Settings** (the gear) | Change the language and the game folder, turn animations on or off, and open the Mods folder |
 
-**Play**, below the tabs, [starts the game](#start-the-game).
+The bar at the bottom is on every screen, with the **Play** button and what will happen when you click it.
+
+### Play Story or Online
+
+On **Home**, choose **Story** or **Online** and click **Play**.
+
+- **Story** opens the game with your mods.
+- **Online** stores your mods first, checks that none are left in the game folder, and then opens the game. If that fails, the game does not open and the app says why.
+
+One minute after you close the game, your mods come back by themselves. Keep DeadEye open or minimized for that. If you closed it, they come back the next time you open it, or before the game starts when you play **Story**.
+
+> [!NOTE]
+> Always start Online with **Play**. If you open the game another way after your mods come back, it opens with them. This automatic part passed the tests with a fake copy of the game, but has not been tried with the real one yet.
+
+The app opens the game through the store you bought it from: Steam, Epic Games or the Rockstar Games Launcher. The Rockstar launcher still opens first, and may ask you to sign in. Inside the game, you choose Story Mode or Online as usual.
+
+**With mods installed**, a game from the Rockstar Games Launcher in a protected folder such as `Program Files` only starts if the launcher runs as administrator. The app opens it that way, and Windows asks you first. If the launcher is already open without that permission, close it and click **Play** again.
+
+**Play** works with a real copy from the Rockstar Games Launcher. It has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, start the game from the store and [tell us](https://github.com/capimaso/deadeye-launcher/issues).
 
 ### Manage story mode mods
+
+<img src="docs/img/mods.jpg" alt="The Mods screen, with a list of downloaded mods, a switch on each one and the details of the selected mod" width="860">
 
 In **Mods**, click **Add mods** and choose the file you downloaded: a `.zip`, `.7z` or `.rar`. If the mod is already extracted, choose its `.asi` or `install.xml`. The app makes a copy and selects the mod in the list. Nothing is installed until you click **Install**.
 
@@ -52,7 +70,7 @@ You can also drop files or extracted folders into the Mods folder, which opens f
 - See the full plan first: every file and where it will go.
 - Get a warning about missing dependencies (ScriptHook, an ASI loader or Lenny's Mod Loader) and about conflicts with other mods.
 - Choose a variant when the package has versions that cannot go together.
-- Turn a mod off and on again without losing its settings. While it is off, its files stay outside the game folder.
+- Turn a mod off and on again with its switch, without losing its settings. While it is off, its files stay outside the game folder.
 - Update a mod and keep your `.ini` changes.
 - Uninstall a mod and choose whether to keep its settings for next time.
 
@@ -66,7 +84,9 @@ The top of the list shows the state of your mods:
 | 🟡 Yellow | **Mods stored**: they are out of the game, ready to restore |
 | 🟢 Green | **Mods installed**: there are mods in the game folder, or installed and turned off |
 
-### Put your mods away before going Online
+### Store your mods
+
+**Play** does this for you when you go Online. You can also do it yourself, at the bottom of the **Mods** screen.
 
 <img src="docs/img/uninstall.jpg" alt="The Uninstall all dialog, with the choice between saving your data and uninstalling permanently" width="860">
 
@@ -79,58 +99,44 @@ If the power goes out halfway, the app finishes or undoes the operation the next
 
 ### Play in a private Online session
 
-<img src="docs/img/session.jpg" alt="The Session tab, with an active private session, its code and the two friends who are in it" width="860">
+<img src="docs/img/session.jpg" alt="The private session panel over the Home screen, with the code and the two friends who have it" width="860">
 
 Create a session code, share it with your friends, and only people with the same code land in your session.
 
-1. In **Mods**, use **Uninstall all**, then **Save data and uninstall**. The app does not create a session while there are mods in the game folder.
-2. In **Session**, choose **Create or join**. Type a code of 4 to 32 letters or numbers, or let the app generate one.
+1. On **Home**, choose **Online** and click **Private session**, in the bottom bar.
+2. Click **Create or join**. Type a code of 4 to 32 letters or numbers, or let the app generate one.
 3. Send the code to your friends. They choose **Create or join** and type the same code.
-4. Open Red Dead Online. Whoever joins first opens the session, and the others land in it.
+4. Click **Play**. Whoever joins first opens the session, and the others land in it.
 
 #### Invite a friend with one click
 
-<img src="docs/img/invites.jpg" alt="The Invites tab, with a session invite from a friend and the buttons to accept or decline" width="860">
-
 If you both have an account and are friends in the app, nobody needs to type a code:
 
-1. In **Friends**, choose the person and click **Invite to session**. If you do not have a session yet, the app creates one with a random code.
-2. Your friend opens **Invites** and clicks **Accept**. The app writes the code to their game.
-3. You both open Red Dead Online.
+1. In **Friends**, click **Invite** next to the person. If you do not have a session yet, the app creates one with a random code.
+2. Your friend gets the invite in **Friends** and clicks **Join**. The app writes the code to their game.
+3. You both choose **Online** and click **Play**.
 
-Accepting only works with no mods in the game folder. If there are any, the app shows how to store them first. **Session** lists who accepted. If someone leaves or you remove them, the code changes, and the others get the new one while their app is open. Removing someone does not kick them out of a game that is already running.
+The session panel lists who accepted. If someone leaves or you remove them, the code changes, and the others get the new one while their app is open. Removing someone does not kick them out of a game that is already running.
 
 You can also:
 
 - **Copy invite**: copies the code with the instructions, ready to paste in WhatsApp or Discord. A friend can paste the whole message in the code box, and only the code goes in.
-- **File for a friend**: creates a folder on your Desktop with a ready file, for people who do not have the app.
-- **Note a guest**: keeps a list of who has the code, so you remember who to tell when you change it.
+- **File for people without the app**: creates a folder on your Desktop with a ready file.
+- **Add note**: keeps a list of who has the code, so you remember who to tell when you change it.
 - **Back to public**: removes the private session.
 
 This uses the `startup.meta` file, a method found by players. It is not a Rockstar feature, so use it at your own risk.
 
-### Start the game
-
-Click **Play**, below the tabs. The app opens Red Dead Redemption 2 through the store you bought it from: Steam, Epic Games or the Rockstar Games Launcher. While the game is open, the button becomes **Game running**.
-
-The Rockstar launcher still opens first, and may ask you to sign in. You choose Story Mode or Online inside the game, as usual.
-
-**With mods installed**, a game from the Rockstar Games Launcher in a protected folder such as `Program Files` only starts if the launcher runs as administrator. The app opens it that way, and Windows asks you first. If the launcher is already open without that permission, close it and click **Play** again.
-
-The button works with a real copy from the Rockstar Games Launcher. It has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, start the game from the store and [tell us](https://github.com/capimaso/deadeye-launcher/issues).
-
 ### Add friends
 
-<img src="docs/img/friends.jpg" alt="The Friends tab, with one friend playing, one in the app and one offline" width="860">
+<img src="docs/img/friends.jpg" alt="The Friends screen, with friends online and offline, a session invite and two friend requests" width="860">
 
 You need an account for this part.
 
 - Search by the start of a nickname, with at least 3 letters, and send a request.
 - See who is online, and whether each friend is only in the app or has the game open.
-- Accept or decline requests, and cancel the ones you sent. The red badge next to **Requests** shows how many are waiting for you.
+- Accept or decline requests, and cancel the ones you sent. The number next to **Friends** shows how many requests and invites are waiting for you.
 - Remove a friend at any time.
-
-<img src="docs/img/requests.jpg" alt="The Requests tab, with a received friend request and the buttons to accept or decline" width="860">
 
 The app shows if a friend has a private session set up, but never the code. They get it only if they accept your invite.
 
@@ -147,7 +153,7 @@ This works while the app is open or minimized, and takes up to about 30 seconds.
 An account is optional. Mods and private sessions work without one.
 
 - Create it with an email, a password, a nickname and, if you want, a photo. An 8-digit code confirms your email.
-- Open your profile by clicking your photo above the tabs, or press **P**.
+- Open your profile by clicking your photo at the top right, or press **P**.
 - Change your nickname, photo or password, sign out, or delete the account.
 - If you forget your password, the app sends a code to your email so you can choose another. Your other computers are signed out.
 
@@ -159,22 +165,23 @@ English, Português (Brasil), Español, Français and Deutsch. The app asks the 
 
 ### Choose your game folder
 
-<img src="docs/img/settings.jpg" alt="The Settings tab, with the language and the folder options" width="860">
+<img src="docs/img/settings.jpg" alt="The Settings screen, with the language, the animations switch and the folder options" width="860">
 
 The app looks for the game on Steam, Epic Games and the Rockstar Games Launcher, and in the usual places. You can also pick the folder yourself. If you have more than one installation, each one keeps its own stored mods.
 
 ## Keyboard
 
-You can use the mouse or only the keyboard. The footer shows the main keys.
+You can use the mouse or only the keyboard.
 
 | Key | What it does |
 | --- | --- |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move in the list. <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move faster |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Use the first button of the selected item |
-| <kbd>Q</kbd> <kbd>E</kbd> or <kbd>Tab</kbd> | Change tabs. In the search box, only <kbd>Tab</kbd> does |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move in the list, or choose Story or Online. <kbd>Page Up</kbd>, <kbd>Page Down</kbd>, <kbd>Home</kbd> and <kbd>End</kbd> move faster |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Use the button of the selected item. On **Home**, play |
+| <kbd>Q</kbd> <kbd>E</kbd> or <kbd>Tab</kbd> | Change screens. In the search box, only <kbd>Tab</kbd> does |
+| <kbd>S</kbd> | Open or close the private session panel, with **Online** selected |
 | <kbd>P</kbd> | Open your profile, or sign in |
-| <kbd>Delete</kbd> | Uninstall the selected mod, or go back to public sessions |
-| <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> | Copy, cut and paste in text boxes. With **Private session** selected, <kbd>Ctrl</kbd>+<kbd>C</kbd> copies its code |
+| <kbd>Delete</kbd> | Uninstall the selected mod |
+| <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> | Copy, cut and paste in text boxes. On **Home**, with **Online** selected, <kbd>Ctrl</kbd>+<kbd>C</kbd> copies the session code |
 | <kbd>Esc</kbd> | Go back, cancel or exit |
 
 ## What it never does
@@ -182,7 +189,7 @@ You can use the mouse or only the keyboard. The footer shows the main keys.
 - It does not read or change the game's memory. To know if the game is open, it only looks at the list of running programs, like Task Manager.
 - It does not touch the game's network traffic.
 - It does not connect to the internet unless you create an account or sign in.
-- It does not bypass any protection, and private sessions are blocked when the game looks like a pirated copy.
+- It does not bypass any protection, and Online is blocked when the game looks like a pirated copy.
 - It does not ship third-party mods.
 - It does not delete files that it did not install.
 
@@ -241,23 +248,23 @@ If your mods are stored, use **Restore mods** first, or you will lose that copy.
 </details>
 
 <details>
-<summary><b>Why is the Session tab blocked?</b></summary>
+<summary><b>My mods did not come back after Online. Where are they?</b></summary>
 
-There are mods in the game folder, or the copy of the game looks pirated. For mods, use **Uninstall all** in the **Mods** tab.
+They are stored, not lost. Open DeadEye with the game closed and wait a moment, or use **Restore mods** in the **Mods** screen. Mods that you stored yourself only come back when you ask.
 
 </details>
 
 <details>
 <summary><b>Can I get banned?</b></summary>
 
-There is no guarantee. The app does not touch the game's memory or network, and it takes your mods out before you go Online. Private sessions use a file that Rockstar does not document. We do not know of bans for it, but Rockstar decides.
+There is no guarantee. The app does not touch the game's memory or network, and **Play** takes your mods out before Online opens. Private sessions use a file that Rockstar does not document. We do not know of bans for it, but Rockstar decides.
 
 </details>
 
 <details>
-<summary><b>Why does a mod show "Review" or "Missing dep."?</b></summary>
+<summary><b>Why does a mod show "Fix"?</b></summary>
 
-Select it, and the panel on the right says why. **Missing dep.** means the mod needs another component first. **Review** means the app cannot install it safely by itself, for example because you need to choose a variant.
+The app cannot install it safely yet. Click **Fix** to see why: another component may be missing, or a file with the same name may already be in the game folder.
 
 </details>
 
@@ -306,9 +313,10 @@ python tests/test_telas_conta.py   # Windows only, after the build
 | `core/` | Portable C++17 core: reads packages safely, plans, installs, stores, restores and recovers. Also the account logic |
 | `src/` | The Windows app, in plain Win32 and GDI |
 | `src/lang.txt` | Every translation, one block per sentence |
-| `tools/make_logo.py` | Draws the logo and the app icon |
+| `art/` | The two Home photos and the painted textures |
+| `tools/` | Scripts that draw the logo, the app icon and the textures |
 | `docs/supabase.sql` | The account database and its access rules |
-| `tests/` | Core tests, account, friends and invite screens against a fake server, and the translation checker |
+| `tests/` | Core tests, screen tests against a fake server, and the translation checker |
 
 The source comments and the internal docs are in Portuguese.
 
@@ -324,5 +332,7 @@ Edit [`src/lang.txt`](src/lang.txt), run `python tests/check_lang.py`, and open 
 
 - [Special Elite](fonts/LICENSE-special-elite.txt) by Astigmatic, under the Apache License 2.0, with its declared height changed so accents are not cut
 - [miniz](core/LICENSE-miniz.txt), under the MIT License
+
+The two photos on **Home** (`art/historia.jpg` and `art/online.jpg`) were taken by the project's owner with the game's Photo Mode. The MIT license does not cover them: the game and its images belong to Rockstar Games.
 
 DeadEye Launcher is a fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Red Dead Redemption is their trademark.

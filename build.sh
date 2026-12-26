@@ -15,5 +15,5 @@ if newer build/mmcore.o core/mmcore.cpp core/mmcore.hpp core/miniz.h; then $CXX 
 if newer build/conta.o core/conta.cpp core/conta.hpp core/mmcore.hpp; then $CXX -std=c++17 -Os -c core/conta.cpp -o build/conta.o & pids+=($!); fi
 for p in "${pids[@]}"; do wait "$p"; done
 $CXX -s -municode -mwindows -static -o "$SAIDA" build/main.o build/app.res.o build/mmcore.o build/conta.o build/miniz.o \
-  -lgdi32 -lmsimg32 -lshell32 -luser32 -lole32 -loleaut32 -luuid -ladvapi32 -lwinhttp -lcrypt32 -lwindowscodecs
+  -lgdi32 -lmsimg32 -lshell32 -luser32 -lole32 -loleaut32 -luuid -ladvapi32 -lwinhttp -lcrypt32 -lwindowscodecs -ldwmapi
 echo "ok: $SAIDA"

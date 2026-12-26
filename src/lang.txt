@@ -5,11 +5,6 @@
 # Espacos no comeco contam. Confira com: python tests/check_lang.py
 
 # ------------------------------------------------------------ geral
-= SESSÃO
-en SESSION
-es SESIÓN
-fr SESSION
-de SITZUNG
 
 = MODS
 en MODS
@@ -28,6 +23,12 @@ en GENERAL
 es GENERAL
 fr GÉNÉRAL
 de ALLGEMEIN
+
+= Animações
+en Animations
+es Animaciones
+fr Animations
+de Animationen
 
 = PASTAS
 en FOLDERS
@@ -71,12 +72,6 @@ es Idioma
 fr Langue
 de Sprache
 
-= TROCAR IDIOMA
-en CHANGE LANGUAGE
-es CAMBIAR IDIOMA
-fr CHANGER DE LANGUE
-de SPRACHE ÄNDERN
-
 = SELECIONAR
 en SELECT
 es SELECCIONAR
@@ -88,12 +83,6 @@ en NAVIGATE
 es NAVEGAR
 fr NAVIGUER
 de NAVIGIEREN
-
-= ABAS
-en TABS
-es PESTAÑAS
-fr ONGLETS
-de TABS
 
 = SAIR
 en EXIT
@@ -124,12 +113,6 @@ en GOT IT
 es ENTENDIDO
 fr COMPRIS
 de VERSTANDEN
-
-= ABRIR
-en OPEN
-es ABRIR
-fr OUVRIR
-de ÖFFNEN
 
 = ALTERAR
 en CHANGE
@@ -173,47 +156,11 @@ es Mira la línea en rojo
 fr Voir la ligne en rouge
 de Siehe die rote Zeile
 
-= Veja as linhas em vermelho
-en See the lines in red
-es Mira las líneas en rojo
-fr Voir les lignes en rouge
-de Siehe die roten Zeilen
-
 = Espere a operação terminar antes de fechar
 en Wait for the operation to finish before closing
 es Espera a que termine la operación antes de cerrar
 fr Attendez la fin de l'opération avant de fermer
 de Warte vor dem Schließen, bis der Vorgang fertig ist
-
-= Instalando... não feche o jogo nem esta janela.
-en Working... do not close this window.
-es Trabajando... no cierres esta ventana.
-fr En cours... ne fermez pas cette fenêtre.
-de Läuft... dieses Fenster nicht schließen.
-
-= Feche o jogo antes de instalar ou desligar.
-en Close the game before changing mods.
-es Cierra el juego antes de cambiar mods.
-fr Fermez le jeu avant de changer les mods.
-de Schließe das Spiel, bevor du Mods änderst.
-
-= EXECUTANDO
-en RUNNING
-es EN CURSO
-fr EN COURS
-de LÄUFT
-
-= ÚLTIMA OPERAÇÃO · OK
-en LAST OPERATION · OK
-es ÚLTIMA OPERACIÓN · OK
-fr DERNIÈRE OPÉRATION · OK
-de LETZTER VORGANG · OK
-
-= ÚLTIMA OPERAÇÃO · COM ERRO
-en LAST OPERATION · FAILED
-es ÚLTIMA OPERACIÓN · CON ERROR
-fr DERNIÈRE OPÉRATION · ÉCHEC
-de LETZTER VORGANG · FEHLER
 
 = ERRO
 en ERROR
@@ -246,29 +193,12 @@ fr {}-{} sur {}
 de {}-{} von {}
 
 # ------------------------------------------------------------ estado dos mods
-= MODS NÃO INSTALADOS
-en MODS NOT INSTALLED
-es MODS NO INSTALADOS
-fr MODS NON INSTALLÉS
-de MODS NICHT INSTALLIERT
 
 = MODS GUARDADOS
 en MODS STORED
 es MODS GUARDADOS
 fr MODS SAUVEGARDÉS
 de MODS GESICHERT
-
-= MODS GUARDADOS FORA DO JOGO
-en MODS STORED OUTSIDE THE GAME
-es MODS GUARDADOS FUERA DEL JUEGO
-fr MODS SAUVEGARDÉS HORS DU JEU
-de MODS AUSSERHALB DES SPIELS GESICHERT
-
-= GUARDADO PARA RESTAURAR
-en STORED, READY TO RESTORE
-es GUARDADO PARA RESTAURAR
-fr SAUVEGARDÉ, À RESTAURER
-de GESICHERT ZUM WIEDERHERSTELLEN
 
 = LIGADO
 en ON
@@ -282,228 +212,13 @@ es DESACTIVADO
 fr DÉSACTIVÉ
 de AUS
 
-= NÃO INSTALADO
-en NOT INSTALLED
-es NO INSTALADO
-fr NON INSTALLÉ
-de NICHT INSTALLIERT
-
-= CARREGADOR LIGADO
-en LOADER ON
-es CARGADOR ACTIVADO
-fr CHARGEUR ACTIVÉ
-de LOADER AN
-
-= CARREGADOR DESLIGADO
-en LOADER OFF
-es CARGADOR DESACTIVADO
-fr CHARGEUR DÉSACTIVÉ
-de LOADER AUS
-
-= BASE NÃO INSTALADA
-en BASE NOT INSTALLED
-es BASE NO INSTALADA
-fr BASE NON INSTALLÉE
-de BASIS NICHT INSTALLIERT
-
-= HÁ UM MOD DE ROUPA LIGADO
-en A CLOTHES MOD IS ON
-es HAY UN MOD DE ROPA ACTIVADO
-fr UN MOD DE TENUES EST ACTIVÉ
-de EIN KLEIDUNGS-MOD IST AN
-
-= NENHUM MOD DE ROUPA LIGADO
-en NO CLOTHES MOD IS ON
-es NINGÚN MOD DE ROPA ACTIVADO
-fr AUCUN MOD DE TENUES ACTIVÉ
-de KEIN KLEIDUNGS-MOD AN
-
-= RDO LIGADO (VERSÃO NÃO IDENTIFICADA)
-en RDO ON (UNKNOWN VERSION)
-es RDO ACTIVADO (VERSIÓN DESCONOCIDA)
-fr RDO ACTIVÉ (VERSION INCONNUE)
-de RDO AN (UNBEKANNTE VERSION)
-
-= RDO NÃO ESTÁ LIGADO
-en RDO IS NOT ON
-es RDO NO ESTÁ ACTIVADO
-fr RDO N'EST PAS ACTIVÉ
-de RDO IST NICHT AN
-
-= PRECISA DO RDO LIGADO
-en NEEDS RDO TO BE ON
-es NECESITA RDO ACTIVADO
-fr RDO DOIT ÊTRE ACTIVÉ
-de RDO MUSS AN SEIN
-
-= PRECISA DO PED DAMAGE
-en NEEDS PED DAMAGE
-es NECESITA PED DAMAGE
-fr PED DAMAGE REQUIS
-de PED DAMAGE NÖTIG
-
-= PRONTO PARA INSTALAR
-en READY TO INSTALL
-es LISTO PARA INSTALAR
-fr PRÊT À INSTALLER
-de BEREIT ZUR INSTALLATION
-
-= mod|PRONTO
-en READY
-es LISTO
-fr PRÊT
-de BEREIT
-
-= FALTA DEPENDÊNCIA
-en MISSING DEPENDENCY
-es FALTA UNA DEPENDENCIA
-fr DÉPENDANCE MANQUANTE
-de ABHÄNGIGKEIT FEHLT
-
-= FALTA DEP.
-en MISSING DEP.
-es FALTA DEP.
-fr DÉP. MANQUANTE
-de ABH. FEHLT
-
-= CONFLITO
-en CONFLICT
-es CONFLICTO
-fr CONFLIT
-de KONFLIKT
-
-= REQUER REVISÃO
-en NEEDS REVIEW
-es REQUIERE REVISIÓN
-fr À VÉRIFIER
-de PRÜFUNG NÖTIG
-
-= REVISAR
-en REVIEW
-es REVISAR
-fr VÉRIFIER
-de PRÜFEN
-
-= FORMATO SEM SUPORTE
-en UNSUPPORTED FORMAT
-es FORMATO NO COMPATIBLE
-fr FORMAT NON PRIS EN CHARGE
-de FORMAT NICHT UNTERSTÜTZT
-
-= VERSÃO NOVA
-en NEW VERSION
-es VERSIÓN NUEVA
-fr NOUVELLE VERSION
-de NEUE VERSION
-
-= NOVA VERSÃO
-en NEW VERSION
-es NUEVA VERSIÓN
-fr NOUVELLE VERSION
-de NEUE VERSION
-
-= AGUARDANDO O ARQUIVO
-en WAITING FOR THE FILE
-es ESPERANDO EL ARCHIVO
-fr EN ATTENTE DU FICHIER
-de WARTET AUF DIE DATEI
-
-= AGUARDANDO
-en WAITING
-es ESPERANDO
-fr EN ATTENTE
-de WARTET
-
 # ------------------------------------------------------------ botoes dos mods
-= INSTALAR
-en INSTALL
-es INSTALAR
-fr INSTALLER
-de INSTALLIEREN
-
-= REINSTALAR
-en REINSTALL
-es REINSTALAR
-fr RÉINSTALLER
-de NEU INSTALLIEREN
-
-= ATUALIZAR
-en UPDATE
-es ACTUALIZAR
-fr METTRE À JOUR
-de AKTUALISIEREN
 
 = DESINSTALAR
 en UNINSTALL
 es DESINSTALAR
 fr DÉSINSTALLER
 de DEINSTALLIEREN
-
-= LIGAR
-en TURN ON
-es ACTIVAR
-fr ACTIVER
-de EINSCHALTEN
-
-= DESLIGAR
-en TURN OFF
-es DESACTIVAR
-fr DÉSACTIVER
-de AUSSCHALTEN
-
-= ESCOLHER VARIANTE
-en CHOOSE VARIANT
-es ELEGIR VARIANTE
-fr CHOISIR LA VARIANTE
-de VARIANTE WÄHLEN
-
-= TROCAR VARIANTE
-en CHANGE VARIANT
-es CAMBIAR VARIANTE
-fr CHANGER DE VARIANTE
-de VARIANTE ÄNDERN
-
-= VER PLANO
-en VIEW PLAN
-es VER PLAN
-fr VOIR LE PLAN
-de PLAN ANSEHEN
-
-= ABRIR PASTA DE MODS
-en OPEN MODS FOLDER
-es ABRIR CARPETA DE MODS
-fr OUVRIR LE DOSSIER DES MODS
-de MOD-ORDNER ÖFFNEN
-
-= DESLIGAR TODOS
-en TURN ALL OFF
-es DESACTIVAR TODO
-fr TOUT DÉSACTIVER
-de ALLE AUSSCHALTEN
-
-= LIGAR TODOS
-en TURN ALL ON
-es ACTIVAR TODO
-fr TOUT ACTIVER
-de ALLE EINSCHALTEN
-
-= INSTALAR TODOS
-en INSTALL ALL
-es INSTALAR TODO
-fr TOUT INSTALLER
-de ALLE INSTALLIEREN
-
-= DESLIGAR ROUPAS
-en TURN CLOTHES OFF
-es DESACTIVAR ROPA
-fr DÉSACTIVER LES TENUES
-de KLEIDUNG AUSSCHALTEN
-
-= VOLTAR AO ORIGINAL
-en BACK TO ORIGINAL
-es VOLVER AL ORIGINAL
-fr REVENIR À L'ORIGINAL
-de ZURÜCK ZUM ORIGINAL
 
 = OBRIGATÓRIO
 en REQUIRED
@@ -554,7 +269,7 @@ es Desinstalar todo
 fr Tout désinstaller
 de Alle deinstallieren
 
-= Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para "Restaurar mods" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.
+= Tira da pasta do jogo os mods gerenciados: os da lista, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para "Restaurar mods" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.
 en Takes the managed mods out of the game folder: the listed ones, the downloaded ones, ScriptHook and the loaders. Saving your data also takes out mods installed outside this app. Files that are not mods stay.\n\nSave data and uninstall: keeps an exact copy (versions, settings, which ones were off) so you can use "Restore mods" later, for example after playing Red Dead Online.\nUninstall permanently: deletes the mods and their settings.
 es Saca de la carpeta del juego los mods gestionados: los de la lista, los descargados, ScriptHook y los cargadores. Guardar los datos también saca los mods instalados fuera de la app. Los archivos que no son de mods se quedan.\n\nGuardar datos y desinstalar: guarda una copia exacta (versiones, ajustes, cuáles estaban desactivados) para usar "Restaurar mods" después, por ejemplo tras jugar a Red Dead Online.\nDesinstalar para siempre: borra los mods y sus ajustes.
 fr Retire du dossier du jeu les mods gérés : ceux de la liste, ceux téléchargés, ScriptHook et les chargeurs. Sauvegarder les données retire aussi les mods installés hors de l'application. Les fichiers qui ne sont pas des mods restent.\n\nSauvegarder et désinstaller : garde une copie exacte (versions, réglages, mods désactivés) pour "Restaurer les mods" plus tard, par exemple après une partie de Red Dead Online.\nDésinstaller définitivement : supprime les mods et leurs réglages.
@@ -565,12 +280,6 @@ en Restore mods
 es Restaurar mods
 fr Restaurer les mods
 de Mods wiederherstellen
-
-= RESTAURAR MODS
-en RESTORE MODS
-es RESTAURAR MODS
-fr RESTAURER LES MODS
-de MODS WIEDERHERSTELLEN
 
 = Põe de volta exatamente o que estava instalado antes de "Salvar dados e desinstalar": as mesmas versões, as configurações e quais mods estavam desligados. Funciona sem internet e sem os arquivos originais.\n\nGuardados em {}. Feche o jogo antes.
 en Puts back exactly what was installed before "Save data and uninstall": the same versions, the settings and which mods were off. Works offline and without the original files.\n\nStored on {}. Close the game first.
@@ -584,11 +293,11 @@ es Carpeta de mods
 fr Dossier des mods
 de Mod-Ordner
 
-= Solte aqui os mods baixados: .zip, .7z, .rar, a pasta extraída ou o .asi com o .ini. Eles aparecem sozinhos em MODS BAIXADOS. Nada é instalado até você clicar em INSTALAR.
-en Drop downloaded mods here: .zip, .7z, .rar, the extracted folder, or the .asi with its .ini. They show up under DOWNLOADED MODS by themselves. Nothing is installed until you click INSTALL.
-es Suelta aquí los mods descargados: .zip, .7z, .rar, la carpeta extraída o el .asi con su .ini. Aparecen solos en MODS DESCARGADOS. No se instala nada hasta que pulses INSTALAR.
-fr Déposez ici les mods téléchargés : .zip, .7z, .rar, le dossier extrait ou le .asi avec son .ini. Ils apparaissent tout seuls dans MODS TÉLÉCHARGÉS. Rien n'est installé tant que vous ne cliquez pas sur INSTALLER.
-de Lege heruntergeladene Mods hier ab: .zip, .7z, .rar, den entpackten Ordner oder die .asi mit ihrer .ini. Sie erscheinen von selbst unter HERUNTERGELADENE MODS. Nichts wird installiert, bis du auf INSTALLIEREN klickst.
+= Solte aqui os mods baixados: .zip, .7z, .rar, a pasta extraída ou o .asi com o .ini. Eles aparecem sozinhos em MODS BAIXADOS. Nada é instalado até você clicar em Instalar.
+en Drop downloaded mods here: .zip, .7z, .rar, the extracted folder, or the .asi with its .ini. They show up under DOWNLOADED MODS by themselves. Nothing is installed until you click Install.
+es Suelta aquí los mods descargados: .zip, .7z, .rar, la carpeta extraída o el .asi con su .ini. Aparecen solos en MODS DESCARGADOS. No se instala nada hasta que pulses Instalar.
+fr Déposez ici les mods téléchargés : .zip, .7z, .rar, le dossier extrait ou le .asi avec son .ini. Ils apparaissent tout seuls dans MODS TÉLÉCHARGÉS. Rien n'est installé tant que vous ne cliquez pas sur Installer.
+de Lege heruntergeladene Mods hier ab: .zip, .7z, .rar, den entpackten Ordner oder die .asi mit ihrer .ini. Sie erscheinen von selbst unter HERUNTERGELADENE MODS. Nichts wird installiert, bis du auf Installieren klickst.
 
 = Abrir a pasta do jogo
 en Open the game folder
@@ -619,73 +328,6 @@ en Looks for the game on Steam, Epic, the Rockstar Games Launcher and in the usu
 es Busca el juego en Steam, Epic, Rockstar Games Launcher y los lugares habituales, o te deja elegir la carpeta. Cada instalación tiene sus propios mods guardados.
 fr Cherche le jeu sur Steam, Epic, le Rockstar Games Launcher et aux emplacements habituels, ou vous laisse choisir le dossier. Chaque installation garde ses propres mods sauvegardés.
 de Sucht das Spiel bei Steam, Epic, im Rockstar Games Launcher und an den üblichen Orten oder lässt dich den Ordner wählen. Jede Installation hat ihre eigenen gesicherten Mods.
-
-# ------------------------------------------------------------ descricao de um mod baixado
-=  · versão {}
-en  · version {}
-es  · versión {}
-fr  · version {}
-de  · Version {}
-
-= \nArquivo: {}
-en \nFile: {}
-es \nArchivo: {}
-fr \nFichier : {}
-de \nDatei: {}
-
-=  (o original não está mais na Pasta de mods)
-en  (the original is no longer in the Mods folder)
-es  (el original ya no está en la Carpeta de mods)
-fr  (l'original n'est plus dans le Dossier des mods)
-de  (das Original ist nicht mehr im Mod-Ordner)
-
-= \nCópia igual: {}
-en \nIdentical copy: {}
-es \nCopia idéntica: {}
-fr \nCopie identique : {}
-de \nIdentische Kopie: {}
-
-= \nVariante escolhida: {}
-en \nChosen variant: {}
-es \nVariante elegida: {}
-fr \nVariante choisie : {}
-de \nGewählte Variante: {}
-
-= \nVariantes: {}
-en \nVariants: {}
-es \nVariantes: {}
-fr \nVariantes : {}
-de \nVarianten: {}
-
-= \n\nInstalado: {} arquivo(s){}.
-en \n\nInstalled: {} file(s){}.
-es \n\nInstalado: {} archivo(s){}.
-fr \n\nInstallé : {} fichier(s){}.
-de \n\nInstalliert: {} Datei(en){}.
-
-=  (variante {})
-en  (variant {})
-es  (variante {})
-fr  (variante {})
-de  (Variante {})
-
-=  Desligado: os arquivos ficam guardados fora do jogo, com as configurações.
-en  Off: the files are kept outside the game, with their settings.
-es  Desactivado: los archivos se guardan fuera del juego, con sus ajustes.
-fr  Désactivé : les fichiers sont gardés hors du jeu, avec leurs réglages.
-de  Aus: Die Dateien liegen mit ihren Einstellungen außerhalb des Spiels.
-
-= \nFica fora da instalação: {}
-en \nLeft out of the installation: {}
-es \nQueda fuera de la instalación: {}
-fr \nNon installé : {}
-de \nWird nicht installiert: {}
-
-= \n\nOs mods estão guardados para o Online: instalar, ligar e desligar voltam depois de "Restaurar mods".
-en \n\nYour mods are stored for Online: installing and turning on or off come back after "Restore mods".
-es \n\nLos mods están guardados para el Online: instalar, activar y desactivar vuelven después de "Restaurar mods".
-fr \n\nLes mods sont sauvegardés pour l'Online : installer, activer et désactiver reviennent après "Restaurer les mods".
-de \n\nDie Mods sind für Online gesichert: Installieren, Ein- und Ausschalten geht wieder nach "Mods wiederherstellen".
 
 # ------------------------------------------------------------ janelas: mods
 = MODS REMOVIDOS
@@ -1109,37 +751,12 @@ es Windows no concedió permiso de administrador
 fr Windows n'a pas accordé les droits d'administrateur
 de Windows hat keine Administratorrechte erteilt
 
-# ------------------------------------------------------------ sessao privada
 # ------------------------------------------------------------ amigos e pedidos
 = AMIGOS
 en FRIENDS
 es AMIGOS
 fr AMIS
 de FREUNDE
-
-= PEDIDOS
-en REQUESTS
-es SOLICITUDES
-fr DEMANDES
-de ANFRAGEN
-
-= PROCURAR
-en SEARCH
-es BUSCAR
-fr CHERCHER
-de SUCHEN
-
-= PROCURAR PESSOAS
-en FIND PEOPLE
-es BUSCAR PERSONAS
-fr CHERCHER DES JOUEURS
-de LEUTE SUCHEN
-
-= Digite o começo do apelido, com pelo menos 3 letras.\n\nA busca mostra só o apelido e a foto.
-en Type the start of the nickname, at least 3 letters.\n\nSearch only shows the nickname and the photo.
-es Escribe el comienzo del apodo, con al menos 3 letras.\n\nLa búsqueda solo muestra el apodo y la foto.
-fr Tapez le début du pseudo, au moins 3 lettres.\n\nLa recherche n'affiche que le pseudo et la photo.
-de Gib den Anfang des Spitznamens ein, mindestens 3 Buchstaben.\n\nDie Suche zeigt nur den Spitznamen und das Foto.
 
 = Não deu para procurar
 en Could not search
@@ -1159,29 +776,11 @@ es Confirma con la persona cómo se escribe su apodo. Necesita una cuenta de Dea
 fr Vérifiez avec la personne l'orthographe de son pseudo. Elle doit avoir un compte DeadEye Launcher.
 de Frag nach, wie der Spitzname geschrieben wird. Die Person braucht ein Konto beim DeadEye Launcher.
 
-= AMIGO
-en FRIEND
-es AMIGO
-fr AMI
-de FREUND
-
 = PEDIDO ENVIADO
 en REQUEST SENT
 es SOLICITUD ENVIADA
 fr DEMANDE ENVOYÉE
 de ANFRAGE GESENDET
-
-= PEDIDO RECEBIDO
-en REQUEST RECEIVED
-es SOLICITUD RECIBIDA
-fr DEMANDE REÇUE
-de ANFRAGE ERHALTEN
-
-= ADICIONAR
-en ADD
-es AÑADIR
-fr AJOUTER
-de HINZUFÜGEN
 
 = Carregando...
 en Loading...
@@ -1201,18 +800,6 @@ es DESCONECTADO
 fr HORS LIGNE
 de OFFLINE
 
-= JOGANDO
-en PLAYING
-es JUGANDO
-fr EN JEU
-de IM SPIEL
-
-= NO APP
-en IN THE APP
-es EN LA APP
-fr DANS L'APPLI
-de IN DER APP
-
 = Nenhum amigo ainda
 en No friends yet
 es Aún no hay amigos
@@ -1224,66 +811,6 @@ en Search for a person by nickname and send a request. They show up here once th
 es Busca a una persona por su apodo y envíale una solicitud. Cuando la acepte, aparecerá aquí.
 fr Cherchez une personne par son pseudo et envoyez une demande. Elle apparaîtra ici dès qu'elle aura accepté.
 de Suche jemanden nach dem Spitznamen und schick eine Anfrage. Nach der Zusage erscheint die Person hier.
-
-= RECEBIDOS
-en RECEIVED
-es RECIBIDAS
-fr REÇUES
-de ERHALTEN
-
-= ENVIADOS
-en SENT
-es ENVIADAS
-fr ENVOYÉES
-de GESENDET
-
-= Nenhum pedido recebido
-en No requests received
-es Ninguna solicitud recibida
-fr Aucune demande reçue
-de Keine Anfragen erhalten
-
-= Quando alguém mandar um pedido de amizade, ele aparece aqui.
-en When someone sends you a friend request, it shows up here.
-es Cuando alguien te envíe una solicitud de amistad, aparecerá aquí.
-fr Quand quelqu'un vous enverra une demande d'ami, elle apparaîtra ici.
-de Wenn dir jemand eine Freundschaftsanfrage schickt, erscheint sie hier.
-
-= {} não está com o DeadEye Launcher aberto agora.
-en {} does not have DeadEye Launcher open right now.
-es {} no tiene DeadEye Launcher abierto ahora.
-fr {} n'a pas DeadEye Launcher ouvert en ce moment.
-de {} hat den DeadEye Launcher gerade nicht geöffnet.
-
-= {} está com o DeadEye Launcher aberto.
-en {} has DeadEye Launcher open.
-es {} tiene DeadEye Launcher abierto.
-fr {} a DeadEye Launcher ouvert.
-de {} hat den DeadEye Launcher geöffnet.
-
-= {} está com o jogo aberto.
-en {} has the game open.
-es {} tiene el juego abierto.
-fr {} a le jeu ouvert.
-de {} hat das Spiel geöffnet.
-
-= {} mandou um pedido de amizade. Se você aceitar, vocês passam a ver quando o outro está online.
-en {} sent you a friend request. If you accept, you will see when each other is online.
-es {} te envió una solicitud de amistad. Si aceptas, los dos verán cuándo el otro está en línea.
-fr {} vous a envoyé une demande d'ami. Si vous acceptez, chacun verra quand l'autre est en ligne.
-de {} hat dir eine Freundschaftsanfrage geschickt. Wenn du annimmst, seht ihr gegenseitig, wann ihr online seid.
-
-= {} ainda não respondeu ao seu pedido.
-en {} has not answered your request yet.
-es {} aún no ha respondido a tu solicitud.
-fr {} n'a pas encore répondu à votre demande.
-de {} hat noch nicht auf deine Anfrage geantwortet.
-
-= Se {} aceitar o seu pedido, vocês passam a ver quando o outro está online.
-en If {} accepts your request, you will see when each other is online.
-es Si {} acepta tu solicitud, los dos verán cuándo el otro está en línea.
-fr Si {} accepte votre demande, chacun verra quand l'autre est en ligne.
-de Wenn {} deine Anfrage annimmt, seht ihr gegenseitig, wann ihr online seid.
 
 = REMOVER AMIGO
 en REMOVE FRIEND
@@ -1308,24 +835,6 @@ en ACCEPT
 es ACEPTAR
 fr ACCEPTER
 de ANNEHMEN
-
-= RECUSAR
-en DECLINE
-es RECHAZAR
-fr REFUSER
-de ABLEHNEN
-
-= CANCELAR PEDIDO
-en CANCEL REQUEST
-es CANCELAR SOLICITUD
-fr ANNULER LA DEMANDE
-de ANFRAGE ZURÜCKZIEHEN
-
-= ADICIONAR AMIGO
-en ADD FRIEND
-es AÑADIR AMIGO
-fr AJOUTER EN AMI
-de ALS FREUND HINZUFÜGEN
 
 = AGORA VOCÊS SÃO AMIGOS
 en YOU ARE NOW FRIENDS
@@ -1363,47 +872,17 @@ es Crear perfil
 fr Créer le profil
 de Profil erstellen
 
-= CRIAR PERFIL
-en CREATE PROFILE
-es CREAR PERFIL
-fr CRÉER LE PROFIL
-de PROFIL ERSTELLEN
-
-= Escolha um apelido. É por ele que os seus amigos vão achar você.
-en Choose a nickname. It is how your friends will find you.
-es Elige un apodo. Con él te encontrarán tus amigos.
-fr Choisissez un pseudo. C'est grâce à lui que vos amis vous trouveront.
-de Wähle einen Spitznamen. So finden dich deine Freunde.
-
 = Ninguém usa esse apelido.
 en Nobody uses that nickname.
 es Nadie usa ese apodo.
 fr Personne n'utilise ce pseudo.
 de Niemand benutzt diesen Spitznamen.
 
-= Você tem pedidos demais sem resposta. Cancele algum na aba PEDIDOS antes de mandar outro.
-en You have too many unanswered requests. Cancel one in the REQUESTS tab before sending another.
-es Tienes demasiadas solicitudes sin respuesta. Cancela alguna en la pestaña SOLICITUDES antes de enviar otra.
-fr Vous avez trop de demandes sans réponse. Annulez-en une dans l'onglet DEMANDES avant d'en envoyer une autre.
-de Du hast zu viele unbeantwortete Anfragen. Zieh im Tab ANFRAGEN eine zurück, bevor du eine neue schickst.
-
 = Esse pedido não existe mais.
 en That request no longer exists.
 es Esa solicitud ya no existe.
 fr Cette demande n'existe plus.
 de Diese Anfrage gibt es nicht mehr.
-
-= Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.
-en Write down who you sent the code to, so you remember to tell them when it changes.\n\nThe game does not say who is in the session. The FRIENDS tab shows who is online.
-es Anota a quién le mandaste el código, para acordarte de avisar cuando lo cambies.\n\nEl juego no dice quién está en la sesión. La pestaña AMIGOS muestra quién está en línea.
-fr Notez à qui vous avez envoyé le code, pour penser à prévenir quand il change.\n\nLe jeu n'indique pas qui est dans la session. L'onglet AMIS montre qui est en ligne.
-de Notiere, wem du den Code geschickt hast, damit du Bescheid sagen kannst, wenn er sich ändert.\n\nDas Spiel zeigt nicht, wer in der Sitzung ist. Der Tab FREUNDE zeigt, wer online ist.
-
-= Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. A aba AMIGOS mostra quem está online.\n\nTrocou o código? Quem está aqui precisa receber o novo.
-en You noted that you sent the code to {}.\n\nThis list is yours: the game does not say who is in the session. The FRIENDS tab shows who is online.\n\nChanged the code? The people here need the new one.
-es Anotaste que le mandaste el código a {}.\n\nEsta lista es tuya: el juego no dice quién está en la sesión. La pestaña AMIGOS muestra quién está en línea.\n\n¿Cambiaste el código? Quien está aquí necesita el nuevo.
-fr Vous avez noté avoir envoyé le code à {}.\n\nCette liste est la vôtre : le jeu n'indique pas qui est dans la session. L'onglet AMIS montre qui est en ligne.\n\nVous avez changé le code ? Les personnes listées ont besoin du nouveau.
-de Du hast notiert, dass du den Code an {} geschickt hast.\n\nDas ist deine eigene Liste: Das Spiel zeigt nicht, wer in der Sitzung ist. Der Tab FREUNDE zeigt, wer online ist.\n\nCode geändert? Dann brauchen die Leute hier den neuen.
 
 = Escolha um apelido e uma foto. Com a conta você adiciona amigos e vê quem está online.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta.
 en Choose a nickname and a photo. With an account you can add friends and see who is online.\n\nIt is optional: mods and private sessions work without an account.
@@ -1435,65 +914,17 @@ es SESIÓN PÚBLICA
 fr SESSION PUBLIQUE
 de ÖFFENTLICHE SITZUNG
 
-= PRIVADA
-en PRIVATE
-es PRIVADA
-fr PRIVÉE
-de PRIVAT
-
-= SESSÃO PRIVADA · CÓDIGO: {}
-en PRIVATE SESSION · CODE: {}
-es SESIÓN PRIVADA · CÓDIGO: {}
-fr SESSION PRIVÉE · CODE : {}
-de PRIVATE SITZUNG · CODE: {}
-
-= (SEM CÓDIGO)
-en (NO CODE)
-es (SIN CÓDIGO)
-fr (SANS CODE)
-de (OHNE CODE)
-
 = CÓPIA PIRATA
 en PIRATED COPY
 es COPIA PIRATA
 fr COPIE PIRATE
 de RAUBKOPIE
 
-= CÓPIA PIRATA: O ONLINE NÃO FUNCIONA
-en PIRATED COPY: ONLINE DOES NOT WORK
-es COPIA PIRATA: EL ONLINE NO FUNCIONA
-fr COPIE PIRATE : L'ONLINE NE MARCHE PAS
-de RAUBKOPIE: ONLINE FUNKTIONIERT NICHT
-
-= MODS INSTALADOS
-en MODS INSTALLED
-es MODS INSTALADOS
-fr MODS INSTALLÉS
-de MODS INSTALLIERT
-
-= MODS INSTALADOS: DESINSTALE ANTES DO ONLINE
-en MODS INSTALLED: UNINSTALL BEFORE ONLINE
-es MODS INSTALADOS: DESINSTALA ANTES DEL ONLINE
-fr MODS INSTALLÉS : À RETIRER AVANT L'ONLINE
-de MODS INSTALLIERT: VOR ONLINE ENTFERNEN
-
 = CRIAR OU ENTRAR
 en CREATE OR JOIN
 es CREAR O ENTRAR
 fr CRÉER OU REJOINDRE
 de ERSTELLEN ODER BEITRETEN
-
-= VOLTAR AO PÚBLICO
-en BACK TO PUBLIC
-es VOLVER AL PÚBLICO
-fr REVENIR AU PUBLIC
-de ZURÜCK ZU ÖFFENTLICH
-
-= TROCAR CÓDIGO
-en CHANGE CODE
-es CAMBIAR CÓDIGO
-fr CHANGER LE CODE
-de CODE ÄNDERN
 
 = GERAR CÓDIGO
 en GENERATE CODE
@@ -1513,41 +944,11 @@ es        Código: {}
 fr        Code : {}
 de        Code: {}
 
-= Ativa. Código: {}
-en Active. Code: {}
-es Activa. Código: {}
-fr Active. Code : {}
-de Aktiv. Code: {}
-
-= Desligada: o Online usa as sessões públicas.
-en Off: Online uses the public sessions.
-es Desactivada: el Online usa las sesiones públicas.
-fr Désactivée : l'Online utilise les sessions publiques.
-de Aus: Online nutzt die öffentlichen Sitzungen.
-
-= Só entra quem tiver o mesmo código de sessão. Você cria um código e manda para quem confia. Para entrar na sessão de um amigo, use o código dele aqui.
-en Only people with the same session code can join. You create a code and send it to people you trust. To join a friend's session, use their code here.
-es Solo entra quien tenga el mismo código de sesión. Creas un código y lo mandas a gente de confianza. Para entrar en la sesión de un amigo, usa aquí su código.
-fr Seuls ceux qui ont le même code de session peuvent entrer. Vous créez un code et l'envoyez à des personnes de confiance. Pour rejoindre la session d'un ami, utilisez son code ici.
-de Nur wer denselben Sitzungscode hat, kommt hinein. Du erstellst einen Code und schickst ihn Leuten, denen du vertraust. Um der Sitzung eines Freundes beizutreten, gib hier seinen Code ein.
-
-= \n\nAntes do Online, use "Desinstalar todos" na aba MODS. É um método de jogadores (arquivo startup.meta), não um recurso da Rockstar. Ninguém relata ban por ele, mas não há garantia.
-en \n\nBefore going Online, use "Uninstall all" in the MODS tab. This is a player-made method (the startup.meta file), not a Rockstar feature. No bans have been reported for it, but there is no guarantee.
-es \n\nAntes del Online, usa "Desinstalar todo" en la pestaña MODS. Es un método de jugadores (archivo startup.meta), no una función de Rockstar. No hay reportes de baneos por usarlo, pero no hay garantía.
-fr \n\nAvant l'Online, utilisez "Tout désinstaller" dans l'onglet MODS. C'est une méthode de joueurs (fichier startup.meta), pas une fonction de Rockstar. Aucun bannissement n'a été signalé, mais rien n'est garanti.
-de \n\nNutze vor Online "Alle deinstallieren" im Tab MODS. Das ist eine Methode von Spielern (Datei startup.meta), keine Funktion von Rockstar. Es sind keine Banns dafür bekannt, aber eine Garantie gibt es nicht.
-
 = Digite o código de sessão (de 4 a 32 letras ou números; maiúsculas viram minúsculas). Para entrar na sessão de um amigo, use o código dele. Para criar a sua, um código difícil deixa estranhos de fora.
 en Type the session code (4 to 32 letters or numbers; capitals become lowercase). To join a friend's session, use their code. To create your own, a hard code keeps strangers out.
 es Escribe el código de sesión (de 4 a 32 letras o números; las mayúsculas pasan a minúsculas). Para entrar en la sesión de un amigo, usa su código. Para crear la tuya, un código difícil deja fuera a los extraños.
 fr Saisissez le code de session (4 à 32 lettres ou chiffres ; les majuscules deviennent minuscules). Pour rejoindre un ami, utilisez son code. Pour créer la vôtre, un code difficile éloigne les inconnus.
 de Gib den Sitzungscode ein (4 bis 32 Buchstaben oder Ziffern; Großbuchstaben werden klein). Um einem Freund beizutreten, nimm seinen Code. Für deine eigene Sitzung hält ein schwieriger Code Fremde fern.
-
-= Há mods na pasta do jogo. Use "Desinstalar todos" na aba MODS antes de criar uma sessão do Online.
-en There are mods in the game folder. Use "Uninstall all" in the MODS tab before creating an Online session.
-es Hay mods en la carpeta del juego. Usa "Desinstalar todo" en la pestaña MODS antes de crear una sesión del Online.
-fr Il y a des mods dans le dossier du jeu. Utilisez "Tout désinstaller" dans l'onglet MODS avant de créer une session Online.
-de Im Spielordner sind Mods. Nutze "Alle deinstallieren" im Tab MODS, bevor du eine Online-Sitzung erstellst.
 
 = Esta cópia do jogo parece pirata (achei {} na pasta do jogo). O Red Dead Online só funciona no jogo original.
 en This copy of the game looks pirated ({} was found in the game folder). Red Dead Online only works with the original game.
@@ -1597,24 +998,6 @@ es Invitar amigos
 fr Inviter des amis
 de Freunde einladen
 
-= CONVIDAR AMIGOS
-en INVITE FRIENDS
-es INVITAR AMIGOS
-fr INVITER DES AMIS
-de FREUNDE EINLADEN
-
-= COPIAR CONVITE
-en COPY INVITE
-es COPIAR INVITACIÓN
-fr COPIER L'INVITATION
-de EINLADUNG KOPIEREN
-
-= ARQUIVO PARA AMIGO
-en FILE FOR A FRIEND
-es ARCHIVO PARA AMIGO
-fr FICHIER POUR UN AMI
-de DATEI FÜR FREUND
-
 = CONVITE COPIADO
 en INVITE COPIED
 es INVITACIÓN COPIADA
@@ -1632,18 +1015,6 @@ en Could not use the clipboard
 es No pude usar el portapapeles
 fr Impossible d'utiliser le presse-papiers
 de Die Zwischenablage konnte nicht benutzt werden
-
-= Crie a sessão privada primeiro (CRIAR OU ENTRAR).
-en Create the private session first (CREATE OR JOIN).
-es Crea primero la sesión privada (CREAR O ENTRAR).
-fr Créez d'abord la session privée (CRÉER OU REJOINDRE).
-de Erstelle zuerst die private Sitzung (ERSTELLEN ODER BEITRETEN).
-
-= Sessão privada no Red Dead Online\r\nCódigo: {}\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online.\r\nQuem entrar primeiro abre a sessão; os outros caem nela.
-en Private session in Red Dead Online\r\nCode: {}\r\n\r\nWith DeadEye Launcher: SESSION tab > CREATE OR JOIN, type the same code.\r\nWithout the app: put the startup.meta file I send you in <game folder>\\x64\\data and open Online.\r\nWhoever joins first opens the session; the others land in it.
-es Sesión privada en Red Dead Online\r\nCódigo: {}\r\n\r\nCon DeadEye Launcher: pestaña SESIÓN > CREAR O ENTRAR, escribe el mismo código.\r\nSin la app: pon el archivo startup.meta que te mande en <carpeta del juego>\\x64\\data y abre el Online.\r\nQuien entre primero abre la sesión; los demás caen en ella.
-fr Session privée dans Red Dead Online\r\nCode : {}\r\n\r\nAvec DeadEye Launcher : onglet SESSION > CRÉER OU REJOINDRE, saisissez le même code.\r\nSans l'application : placez le fichier startup.meta que je vous envoie dans <dossier du jeu>\\x64\\data et lancez l'Online.\r\nLe premier à entrer ouvre la session ; les autres y arrivent.
-de Private Sitzung in Red Dead Online\r\nCode: {}\r\n\r\nMit DeadEye Launcher: Tab SITZUNG > ERSTELLEN ODER BEITRETEN, denselben Code eingeben.\r\nOhne die App: Leg die Datei startup.meta, die ich dir schicke, in <Spielordner>\\x64\\data und starte Online.\r\nWer zuerst beitritt, öffnet die Sitzung; die anderen landen darin.
 
 = Sessao RDR2 - {}
 en RDR2 session - {}
@@ -1681,12 +1052,6 @@ es Manda startup.meta solo a gente de confianza
 fr N'envoyez startup.meta qu'à des personnes de confiance
 de Schick startup.meta nur Leuten, denen du vertraust
 
-= QUEM TEM O CÓDIGO
-en WHO HAS THE CODE
-es QUIÉN TIENE EL CÓDIGO
-fr QUI A LE CODE
-de WER DEN CODE HAT
-
 = Anotar convidado
 en Note a guest
 es Anotar invitado
@@ -1705,12 +1070,6 @@ es ANOTAR
 fr NOTER
 de NOTIEREN
 
-= TIRAR DA LISTA
-en REMOVE FROM LIST
-es QUITAR DE LA LISTA
-fr RETIRER DE LA LISTE
-de VON DER LISTE ENTFERNEN
-
 = Nome de quem recebeu o código:
 en Name of the person who got the code:
 es Nombre de quien recibió el código:
@@ -1718,11 +1077,6 @@ fr Nom de la personne qui a reçu le code :
 de Name der Person, die den Code bekommen hat:
 
 # ------------------------------------------------------------ conta
-= ENTRAR OU CRIAR CONTA
-en SIGN IN OR CREATE ACCOUNT
-es ENTRAR O CREAR CUENTA
-fr SE CONNECTER OU CRÉER UN COMPTE
-de ANMELDEN ODER KONTO ERSTELLEN
 
 = Imagens
 en Images
@@ -1735,12 +1089,6 @@ en Choose your photo
 es Elige tu foto
 fr Choisissez votre photo
 de Wähle dein Foto
-
-= SEM PERFIL
-en NO PROFILE
-es SIN PERFIL
-fr SANS PROFIL
-de KEIN PROFIL
 
 = Sem conexão com o servidor. Confira a internet e tente de novo.
 en No connection to the server. Check your internet and try again.
@@ -1981,12 +1329,6 @@ en Continue without an account
 es Seguir sin cuenta
 fr Continuer sans compte
 de Ohne Konto weiter
-
-= O app continua sem usar a internet. Dá para criar a conta depois, clicando em ENTRAR, acima das abas.
-en The app keeps working without the internet. You can create an account later by clicking SIGN IN, above the tabs.
-es La app sigue sin usar internet. Puedes crear la cuenta después, con un clic en ENTRAR, encima de las pestañas.
-fr L'application continue sans utiliser Internet. Vous pourrez créer un compte plus tard en cliquant sur CONNEXION, au-dessus des onglets.
-de Die App nutzt weiterhin kein Internet. Du kannst das Konto später erstellen: Klicke über den Tabs auf ANMELDEN.
 
 = E-mail
 en Email
@@ -2332,18 +1674,6 @@ es Añadir mods
 fr Ajouter des mods
 de Mods hinzufügen
 
-= Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod aqui embaixo. Nada muda no jogo até você clicar em INSTALAR.
-en Choose the mod file you downloaded: .zip, .7z or .rar. If the mod is already extracted, choose its .asi or install.xml.\n\nThe app makes a copy and shows the mod below. Nothing changes in the game until you click INSTALL.
-es Elige el archivo del mod que descargaste: .zip, .7z o .rar. Si el mod ya está extraído, elige su .asi o su install.xml.\n\nLa app hace una copia y muestra el mod aquí abajo. Nada cambia en el juego hasta que hagas clic en INSTALAR.
-fr Choisissez le fichier du mod téléchargé : .zip, .7z ou .rar. Si le mod est déjà extrait, choisissez son .asi ou son install.xml.\n\nL'application en fait une copie et affiche le mod ci-dessous. Rien ne change dans le jeu tant que vous ne cliquez pas sur INSTALLER.
-de Wähle die heruntergeladene Mod-Datei: .zip, .7z oder .rar. Ist die Mod schon entpackt, wähle ihre .asi oder install.xml.\n\nDie App legt eine Kopie an und zeigt die Mod hier unten. Im Spiel ändert sich nichts, bis du auf INSTALLIEREN klickst.
-
-= ESCOLHER ARQUIVO
-en CHOOSE FILE
-es ELEGIR ARCHIVO
-fr CHOISIR UN FICHIER
-de DATEI WÄHLEN
-
 = Adicionar {}
 en Add {}
 es Añadir {}
@@ -2368,35 +1698,11 @@ es Elige el archivo del mod
 fr Choisissez le fichier du mod
 de Mod-Datei wählen
 
-= CONVITES
-en INVITES
-es INVITACIONES
-fr INVITATIONS
-de EINLADUNGEN
-
-= MANDAR O CÓDIGO
-en SEND THE CODE
-es ENVIAR EL CÓDIGO
-fr ENVOYER LE CODE
-de CODE SCHICKEN
-
-= Amigos com conta no app: escolha a pessoa na aba AMIGOS e use CONVIDAR PARA A SESSÃO.\n\nCOPIAR CONVITE: copia o código e as instruções para colar no WhatsApp ou no Discord.\nARQUIVO PARA AMIGO: cria na Área de Trabalho uma pasta com o startup.meta pronto, para quem não tem este app.\n\nMande só para quem você confia: quem tiver o código entra.
-en Friends with an account in the app: pick the person in the FRIENDS tab and use INVITE TO SESSION.\n\nCOPY INVITE: copies the code and the instructions, to paste in WhatsApp or Discord.\nFILE FOR A FRIEND: creates a folder on the Desktop with a ready startup.meta, for people who do not have this app.\n\nOnly send it to people you trust: anyone with the code can join.
-es Amigos con cuenta en la app: elige a la persona en la pestaña AMIGOS y usa INVITAR A LA SESIÓN.\n\nCOPIAR INVITACIÓN: copia el código y las instrucciones para pegar en WhatsApp o Discord.\nARCHIVO PARA AMIGO: crea en el Escritorio una carpeta con el startup.meta listo, para quien no tiene esta app.\n\nMándalo solo a gente de confianza: quien tenga el código entra.
-fr Amis avec un compte dans l'application : choisissez la personne dans l'onglet AMIS et utilisez INVITER À LA SESSION.\n\nCOPIER L'INVITATION : copie le code et les instructions, à coller dans WhatsApp ou Discord.\nFICHIER POUR UN AMI : crée sur le Bureau un dossier avec le startup.meta prêt, pour ceux qui n'ont pas cette application.\n\nNe l'envoyez qu'à des personnes de confiance : quiconque a le code peut entrer.
-de Freunde mit Konto in der App: Wähle die Person im Tab FREUNDE und nutze ZUR SITZUNG EINLADEN.\n\nEINLADUNG KOPIEREN: kopiert den Code und die Anleitung zum Einfügen in WhatsApp oder Discord.\nDATEI FÜR FREUND: legt auf dem Desktop einen Ordner mit der fertigen startup.meta an, für Leute ohne diese App.\n\nSchick das nur Leuten, denen du vertraust: Wer den Code hat, kommt hinein.
-
 = Este convite não vale mais: a sessão terminou ou ele foi cancelado.
 en This invite is no longer valid: the session ended or it was cancelled.
 es Esta invitación ya no es válida: la sesión terminó o fue cancelada.
 fr Cette invitation n'est plus valable : la session est terminée ou elle a été annulée.
 de Diese Einladung gilt nicht mehr: Die Sitzung ist beendet oder sie wurde zurückgezogen.
-
-= Você já está em outra sessão. Use VOLTAR AO PÚBLICO na aba SESSÃO e tente de novo.
-en You are already in another session. Use BACK TO PUBLIC in the SESSION tab and try again.
-es Ya estás en otra sesión. Usa VOLVER AL PÚBLICO en la pestaña SESIÓN e inténtalo de nuevo.
-fr Vous êtes déjà dans une autre session. Utilisez REVENIR AU PUBLIC dans l'onglet SESSION et réessayez.
-de Du bist schon in einer anderen Sitzung. Nutze ZURÜCK ZU ÖFFENTLICH im Tab SITZUNG und versuche es erneut.
 
 = O código da sessão precisa ter de 4 a 32 letras minúsculas ou números. Troque o código e tente de novo.
 en The session code must have 4 to 32 lowercase letters or numbers. Change the code and try again.
@@ -2404,113 +1710,17 @@ es El código de la sesión debe tener de 4 a 32 letras minúsculas o números. 
 fr Le code de session doit comporter de 4 à 32 lettres minuscules ou chiffres. Changez le code et réessayez.
 de Der Sitzungscode muss aus 4 bis 32 Kleinbuchstaben oder Ziffern bestehen. Ändere den Code und versuche es erneut.
 
-= CONVITE RECEBIDO
-en INVITE RECEIVED
-es INVITACIÓN RECIBIDA
-fr INVITATION REÇUE
-de EINLADUNG ERHALTEN
-
 = CONVITE ENVIADO
 en INVITE SENT
 es INVITACIÓN ENVIADA
 fr INVITATION ENVOYÉE
 de EINLADUNG GESENDET
 
-= CRIOU A SESSÃO
-en SESSION HOST
-es CREÓ LA SESIÓN
-fr HÔTE DE LA SESSION
-de HOST DER SITZUNG
-
-= NA SESSÃO
-en IN SESSION
-es EN LA SESIÓN
-fr DANS LA SESSION
-de IN DER SITZUNG
-
-= A sessão privada está ligada. Você só entra se {} convidar ou mandar o código.
-en The private session is on. You can only join if {} invites you or sends you the code.
-es La sesión privada está activa. Solo entras si {} te invita o te envía el código.
-fr La session privée est active. Vous ne pouvez entrer que si {} vous invite ou vous envoie le code.
-de Die private Sitzung ist aktiv. Du kommst nur hinein, wenn {} dich einlädt oder dir den Code schickt.
-
-= Você está na sessão de {}.
-en You are in {}'s session.
-es Estás en la sesión de {}.
-fr Vous êtes dans la session de {}.
-de Du bist in der Sitzung von {}.
-
-= {} está na sua sessão.
-en {} is in your session.
-es {} está en tu sesión.
-fr {} est dans votre session.
-de {} ist in deiner Sitzung.
-
-= {} ainda não respondeu ao convite.
-en {} has not answered the invite yet.
-es {} todavía no ha respondido a la invitación.
-fr {} n'a pas encore répondu à l'invitation.
-de {} hat noch nicht auf die Einladung geantwortet.
-
-= {} recusou o convite.
-en {} declined the invite.
-es {} rechazó la invitación.
-fr {} a refusé l'invitation.
-de {} hat die Einladung abgelehnt.
-
 = TIRAR DA SESSÃO
 en REMOVE FROM SESSION
 es SACAR DE LA SESIÓN
 fr RETIRER DE LA SESSION
 de AUS SITZUNG ENTFERNEN
-
-= CANCELAR CONVITE
-en CANCEL INVITE
-es CANCELAR INVITACIÓN
-fr ANNULER L'INVITATION
-de EINLADUNG ZURÜCKZIEHEN
-
-= CONVIDAR PARA A SESSÃO
-en INVITE TO SESSION
-es INVITAR A LA SESIÓN
-fr INVITER À LA SESSION
-de ZUR SITZUNG EINLADEN
-
-= {} chamou você para uma sessão privada no Red Dead Online. Se você aceitar, o app grava o código no jogo.
-en {} invited you to a private session in Red Dead Online. If you accept, the app saves the code in the game.
-es {} te invitó a una sesión privada en Red Dead Online. Si aceptas, la app guarda el código en el juego.
-fr {} vous a invité à une session privée dans Red Dead Online. Si vous acceptez, l'application enregistre le code dans le jeu.
-de {} hat dich zu einer privaten Sitzung in Red Dead Online eingeladen. Wenn du annimmst, speichert die App den Code im Spiel.
-
-= Você está com mods no jogo. Para aceitar, use "Desinstalar todos" na aba MODS: dá para guardar tudo e restaurar depois.
-en You have mods in the game. To accept, use "Uninstall all" in the MODS tab: you can store everything and restore it later.
-es Tienes mods en el juego. Para aceptar, usa "Desinstalar todo" en la pestaña MODS: puedes guardarlo todo y restaurarlo después.
-fr Vous avez des mods dans le jeu. Pour accepter, utilisez "Tout désinstaller" dans l'onglet MODS : vous pouvez tout sauvegarder et le restaurer plus tard.
-de Du hast Mods im Spiel. Zum Annehmen nutze "Alle deinstallieren" im Tab MODS: Du kannst alles sichern und später wiederherstellen.
-
-= IR PARA MODS
-en GO TO MODS
-es IR A MODS
-fr ALLER AUX MODS
-de ZU DEN MODS
-
-= Você está na sessão de {}. Para sair, use VOLTAR AO PÚBLICO em "Sessão privada".
-en You are in {}'s session. To leave, use BACK TO PUBLIC in "Private session".
-es Estás en la sesión de {}. Para salir, usa VOLVER AL PÚBLICO en "Sesión privada".
-fr Vous êtes dans la session de {}. Pour en sortir, utilisez REVENIR AU PUBLIC dans "Session privée".
-de Du bist in der Sitzung von {}. Zum Verlassen nutze ZURÜCK ZU ÖFFENTLICH unter "Private Sitzung".
-
-= {} está na mesma sessão que você.
-en {} is in the same session as you.
-es {} está en la misma sesión que tú.
-fr {} est dans la même session que vous.
-de {} ist in derselben Sitzung wie du.
-
-= A lista mostra quem aceitou o convite, não quem está com o jogo aberto.
-en The list shows who accepted the invite, not who has the game open.
-es La lista muestra quién aceptó la invitación, no quién tiene el juego abierto.
-fr La liste montre qui a accepté l'invitation, pas qui a le jeu ouvert.
-de Die Liste zeigt, wer die Einladung angenommen hat, nicht, wer das Spiel offen hat.
 
 = A SESSÃO TERMINOU
 en THE SESSION ENDED
@@ -2529,12 +1739,6 @@ en CODE UPDATED
 es CÓDIGO ACTUALIZADO
 fr CODE MIS À JOUR
 de CODE AKTUALISIERT
-
-= Você entrou na sessão, mas o app não conseguiu gravar o código no jogo. Use ATUALIZAR CÓDIGO na aba SESSÃO.
-en You joined the session, but the app could not save the code in the game. Use UPDATE CODE in the SESSION tab.
-es Entraste en la sesión, pero la app no pudo guardar el código en el juego. Usa ACTUALIZAR CÓDIGO en la pestaña SESIÓN.
-fr Vous avez rejoint la session, mais l'application n'a pas pu enregistrer le code dans le jeu. Utilisez METTRE À JOUR LE CODE dans l'onglet SESSION.
-de Du bist der Sitzung beigetreten, aber die App konnte den Code nicht im Spiel speichern. Nutze CODE AKTUALISIEREN im Tab SITZUNG.
 
 = VOCÊ ENTROU NA SESSÃO
 en YOU JOINED THE SESSION
@@ -2602,41 +1806,11 @@ es La app no pudo guardar el código en el juego.
 fr L'application n'a pas pu enregistrer le code dans le jeu.
 de Die App konnte den Code nicht im Spiel speichern.
 
-= Nenhum convite recebido
-en No invites received
-es Ninguna invitación recibida
-fr Aucune invitation reçue
-de Keine Einladungen erhalten
-
-= Quando um amigo chamar você para uma sessão privada, o convite aparece aqui.\n\nPara chamar alguém, escolha a pessoa na aba AMIGOS.
-en When a friend invites you to a private session, the invite shows up here.\n\nTo invite someone, pick the person in the FRIENDS tab.
-es Cuando un amigo te invite a una sesión privada, la invitación aparece aquí.\n\nPara invitar a alguien, elige a la persona en la pestaña AMIGOS.
-fr Quand un ami vous invite à une session privée, l'invitation apparaît ici.\n\nPour inviter quelqu'un, choisissez la personne dans l'onglet AMIS.
-de Wenn dich ein Freund zu einer privaten Sitzung einlädt, erscheint die Einladung hier.\n\nUm jemanden einzuladen, wähle die Person im Tab FREUNDE.
-
 = Código desatualizado
 en Outdated code
 es Código desactualizado
 fr Code obsolète
 de Veralteter Code
-
-= O código da sessão mudou e o jogo deste PC ainda não tem o novo. Feche o jogo e use ATUALIZAR CÓDIGO.
-en The session code changed and the game on this PC does not have the new one yet. Close the game and use UPDATE CODE.
-es El código de la sesión cambió y el juego de este PC todavía no tiene el nuevo. Cierra el juego y usa ACTUALIZAR CÓDIGO.
-fr Le code de la session a changé et le jeu de ce PC n'a pas encore le nouveau. Fermez le jeu et utilisez METTRE À JOUR LE CODE.
-de Der Sitzungscode wurde geändert und das Spiel auf diesem PC hat den neuen noch nicht. Schließe das Spiel und nutze CODE AKTUALISIEREN.
-
-= ATUALIZAR CÓDIGO
-en UPDATE CODE
-es ACTUALIZAR CÓDIGO
-fr METTRE À JOUR LE CODE
-de CODE AKTUALISIEREN
-
-= QUEM ESTÁ NA SESSÃO
-en WHO IS IN THE SESSION
-es QUIÉN ESTÁ EN LA SESIÓN
-fr QUI EST DANS LA SESSION
-de WER IN DER SITZUNG IST
 
 = Pedido de amizade
 en Friend request
@@ -2721,6 +1895,775 @@ en I couldn't start the game
 es No pude abrir el juego
 fr Impossible d'ouvrir le jeu
 de Das Spiel konnte nicht gestartet werden
+
+# ------------------------------------------------------------ telas da 0.6: Inicio, Mods, Amigos, sessao e barra do JOGAR
+= Ligar
+en Turn on
+es Activar
+fr Activer
+de Einschalten
+
+= Desligar
+en Turn off
+es Desactivar
+fr Désactiver
+de Ausschalten
+
+= Instalar
+en Install
+es Instalar
+fr Installer
+de Installieren
+
+= Reinstalar
+en Reinstall
+es Reinstalar
+fr Réinstaller
+de Neu installieren
+
+= Atualizar
+en Update
+es Actualizar
+fr Mettre à jour
+de Aktualisieren
+
+= Trocar código
+en Change code
+es Cambiar código
+fr Changer le code
+de Code ändern
+
+= Escolher variante
+en Choose variant
+es Elegir variante
+fr Choisir la variante
+de Variante wählen
+
+= Trocar variante
+en Change variant
+es Cambiar variante
+fr Changer de variante
+de Variante ändern
+
+= Ver plano
+en See plan
+es Ver plan
+fr Voir le plan
+de Plan ansehen
+
+= Abrir a Pasta de mods
+en Open the Mods folder
+es Abrir la Carpeta de mods
+fr Ouvrir le Dossier des mods
+de Mod-Ordner öffnen
+
+= Desligar todos
+en Turn all off
+es Desactivar todo
+fr Tout désactiver
+de Alle ausschalten
+
+= Ligar todos
+en Turn all on
+es Activar todo
+fr Tout activer
+de Alle einschalten
+
+= Voltar ao original
+en Back to original
+es Volver al original
+fr Revenir à l'original
+de Zurück zum Original
+
+= Restaurar
+en Restore
+es Restaurar
+fr Restaurer
+de Wiederherstellen
+
+= Desligado: os arquivos ficam guardados fora do jogo, com as configurações.
+en Off: the files are kept outside the game, with their settings.
+es Desactivado: los archivos se guardan fuera del juego, con sus ajustes.
+fr Désactivé : les fichiers sont gardés hors du jeu, avec leurs réglages.
+de Aus: Die Dateien liegen mit ihren Einstellungen außerhalb des Spiels.
+
+= Pronto para instalar.
+en Ready to install.
+es Listo para instalar.
+fr Prêt à installer.
+de Bereit zur Installation.
+
+= O arquivo original não está mais na Pasta de mods.
+en The original file is no longer in the Mods folder.
+es El archivo original ya no está en la Carpeta de mods.
+fr Le fichier d'origine n'est plus dans le Dossier des mods.
+de Die Originaldatei ist nicht mehr im Mod-Ordner.
+
+= Cópia igual: {}
+en Identical copy: {}
+es Copia idéntica: {}
+fr Copie identique : {}
+de Identische Kopie: {}
+
+= Variante escolhida: {}
+en Chosen variant: {}
+es Variante elegida: {}
+fr Variante choisie : {}
+de Gewählte Variante: {}
+
+= Variantes: {}
+en Variants: {}
+es Variantes: {}
+fr Variantes : {}
+de Varianten: {}
+
+= Fica fora da instalação: {}
+en Left out of the installation: {}
+es Queda fuera de la instalación: {}
+fr Laissé hors de l'installation : {}
+de Wird nicht installiert: {}
+
+= Os mods estão guardados para o Online. Instalar, ligar e desligar voltam depois de "Restaurar mods".
+en Your mods are stored for Online. Installing and turning on or off come back after "Restore mods".
+es Los mods están guardados para el Online. Instalar, activar y desactivar vuelven después de "Restaurar mods".
+fr Les mods sont sauvegardés pour l'Online. Installer, activer et désactiver reviennent après "Restaurer les mods".
+de Die Mods sind für Online gesichert. Installieren, Ein- und Ausschalten geht wieder nach "Mods wiederherstellen".
+
+= Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod na lista. Nada muda no jogo até você clicar em Instalar.
+en Choose the mod file you downloaded: .zip, .7z or .rar. If the mod is already extracted, choose its .asi or install.xml.\n\nThe app makes a copy and shows the mod in the list. Nothing changes in the game until you click Install.
+es Elige el archivo del mod que descargaste: .zip, .7z o .rar. Si el mod ya está extraído, elige su .asi o su install.xml.\n\nLa app hace una copia y muestra el mod en la lista. Nada cambia en el juego hasta que hagas clic en Instalar.
+fr Choisissez le fichier du mod téléchargé : .zip, .7z ou .rar. Si le mod est déjà extrait, choisissez son .asi ou son install.xml.\n\nL'application en fait une copie et affiche le mod dans la liste. Rien ne change dans le jeu tant que vous ne cliquez pas sur Installer.
+de Wähle die heruntergeladene Mod-Datei: .zip, .7z oder .rar. Ist die Mod schon entpackt, wähle ihre .asi oder install.xml.\n\nDie App legt eine Kopie an und zeigt die Mod in der Liste. Im Spiel ändert sich nichts, bis du auf Installieren klickst.
+
+= Tente de novo.
+en Try again.
+es Inténtalo de nuevo.
+fr Réessayez.
+de Versuche es noch einmal.
+
+= ABRIR A PASTA DE MODS
+en OPEN THE MODS FOLDER
+es ABRIR LA CARPETA DE MODS
+fr OUVRIR LE DOSSIER DES MODS
+de MOD-ORDNER ÖFFNEN
+
+= NÃO DÁ PARA INSTALAR AINDA
+en CAN'T INSTALL YET
+es AÚN NO SE PUEDE INSTALAR
+fr INSTALLATION IMPOSSIBLE POUR L'INSTANT
+de NOCH NICHT INSTALLIERBAR
+
+= SEUS MODS VOLTARAM
+en YOUR MODS ARE BACK
+es TUS MODS HAN VUELTO
+fr VOS MODS SONT DE RETOUR
+de DEINE MODS SIND ZURÜCK
+
+= Para jogar o Online, abra sempre pelo JOGAR
+en To play Online, always start it with PLAY
+es Para jugar al Online, ábrelo siempre con JUGAR
+fr Pour jouer à l'Online, lancez-le toujours avec JOUER
+de Starte Online immer über SPIELEN
+
+= Guardar os mods
+en Storing the mods
+es Guardar los mods
+fr Mise à l'abri des mods
+de Mods sichern
+
+= O ONLINE NÃO FOI ABERTO
+en ONLINE WAS NOT STARTED
+es EL ONLINE NO SE ABRIÓ
+fr L'ONLINE N'A PAS ÉTÉ LANCÉ
+de ONLINE WURDE NICHT GESTARTET
+
+= Ainda há mods na pasta do jogo: {}.
+en There are still mods in the game folder: {}.
+es Todavía hay mods en la carpeta del juego: {}.
+fr Il reste des mods dans le dossier du jeu : {}.
+de Im Spielordner sind noch Mods: {}.
+
+= jogo|ONLINE
+en ONLINE
+es ONLINE
+fr ONLINE
+de ONLINE
+
+= HISTÓRIA
+en STORY
+es HISTORIA
+fr HISTOIRE
+de STORY
+
+= Mods não instalados
+en Mods not installed
+es Mods no instalados
+fr Mods non installés
+de Mods nicht installiert
+
+= Mods guardados
+en Mods stored
+es Mods guardados
+fr Mods sauvegardés
+de Mods gesichert
+
+= Mods instalados
+en Mods installed
+es Mods instalados
+fr Mods installés
+de Mods installiert
+
+= Sessão privada no Red Dead Online\r\nCódigo: {}\r\n\r\nCom o DeadEye Launcher: INÍCIO > ONLINE > Sessão privada > Criar ou entrar, e digite o mesmo código.\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online.\r\nQuem entrar primeiro abre a sessão; os outros caem nela.
+en Private session in Red Dead Online\r\nCode: {}\r\n\r\nWith DeadEye Launcher: HOME > ONLINE > Private session > Create or join, then type the same code.\r\nWithout the app: put the startup.meta file I send you in <game folder>\\x64\\data and open Online.\r\nWhoever joins first opens the session; the others land in it.
+es Sesión privada en Red Dead Online\r\nCódigo: {}\r\n\r\nCon DeadEye Launcher: INICIO > ONLINE > Sesión privada > Crear o entrar, y escribe el mismo código.\r\nSin la app: pon el archivo startup.meta que te mande en <carpeta del juego>\\x64\\data y abre el Online.\r\nQuien entre primero abre la sesión; los demás caen en ella.
+fr Session privée dans Red Dead Online\r\nCode : {}\r\n\r\nAvec DeadEye Launcher : ACCUEIL > ONLINE > Session privée > Créer ou rejoindre, puis saisissez le même code.\r\nSans l'application : placez le fichier startup.meta que je vous envoie dans <dossier du jeu>\\x64\\data et lancez l'Online.\r\nLe premier à entrer ouvre la session ; les autres y atterrissent.
+de Private Sitzung in Red Dead Online\r\nCode: {}\r\n\r\nMit DeadEye Launcher: START > ONLINE > Private Sitzung > Erstellen oder beitreten, dann denselben Code eingeben.\r\nOhne die App: Leg die Datei startup.meta, die ich dir schicke, in <Spielordner>\\x64\\data und starte Online.\r\nWer zuerst beitritt, öffnet die Sitzung; die anderen landen darin.
+
+= Criar ou entrar
+en Create or join
+es Crear o entrar
+fr Créer ou rejoindre
+de Erstellen oder beitreten
+
+= Voltar à pública
+en Back to public
+es Volver a la pública
+fr Revenir au public
+de Zurück zu öffentlich
+
+= Copiar convite
+en Copy invite
+es Copiar invitación
+fr Copier l'invitation
+de Einladung kopieren
+
+= Arquivo para quem não tem o app
+en File for people without the app
+es Archivo para quien no tiene la app
+fr Fichier pour ceux qui n'ont pas l'app
+de Datei für Leute ohne die App
+
+= Tirar
+en Remove
+es Quitar
+fr Retirer
+de Entfernen
+
+= Anotar
+en Add note
+es Anotar
+fr Noter
+de Notieren
+
+= Trocar idioma
+en Change language
+es Cambiar idioma
+fr Changer de langue
+de Sprache ändern
+
+= Sem perfil
+en No profile
+es Sin perfil
+fr Sans profil
+de Kein Profil
+
+= Você já está em outra sessão. Volte à sessão pública no painel da sessão e tente de novo.
+en You are already in another session. Go back to the public session in the session panel and try again.
+es Ya estás en otra sesión. Vuelve a la sesión pública en el panel de la sesión e inténtalo de nuevo.
+fr Vous êtes déjà dans une autre session. Revenez à la session publique dans le panneau de session et réessayez.
+de Du bist schon in einer anderen Sitzung. Geh im Sitzungsfenster zurück zur öffentlichen Sitzung und versuche es noch einmal.
+
+= Você tem pedidos demais sem resposta. Cancele algum na tela AMIGOS antes de mandar outro.
+en You have too many unanswered requests. Cancel one on the FRIENDS screen before sending another.
+es Tienes demasiadas solicitudes sin respuesta. Cancela alguna en la pantalla AMIGOS antes de enviar otra.
+fr Vous avez trop de demandes sans réponse. Annulez-en une dans l'écran AMIS avant d'en envoyer une autre.
+de Du hast zu viele unbeantwortete Anfragen. Brich auf der Seite FREUNDE eine ab, bevor du eine neue schickst.
+
+= O app continua sem usar a internet. Dá para criar a conta depois, clicando em Entrar, no alto da janela.
+en The app keeps working without the internet. You can create the account later by clicking Sign in, at the top of the window.
+es La app sigue sin usar internet. Puedes crear la cuenta después, haciendo clic en Entrar, arriba en la ventana.
+fr L'application continue sans utiliser internet. Vous pourrez créer le compte plus tard en cliquant sur Se connecter, en haut de la fenêtre.
+de Die App nutzt weiterhin kein Internet. Du kannst das Konto später erstellen: Klicke oben im Fenster auf Anmelden.
+
+= Escolha o seu apelido
+en Choose your nickname
+es Elige tu apodo
+fr Choisissez votre pseudo
+de Wähle deinen Spitznamen
+
+= É por ele que os seus amigos vão achar você.
+en It is how your friends will find you.
+es Con él te encontrarán tus amigos.
+fr C'est ainsi que vos amis vous trouveront.
+de Darüber finden dich deine Freunde.
+
+= Já é seu amigo
+en Already your friend
+es Ya es tu amigo
+fr Déjà votre ami
+de Schon dein Freund
+
+= Você está na sessão desta pessoa
+en You are in this person's session
+es Estás en la sesión de esta persona
+fr Vous êtes dans la session de cette personne
+de Du bist in der Sitzung dieser Person
+
+= Na sua sessão
+en In your session
+es En tu sesión
+fr Dans votre session
+de In deiner Sitzung
+
+= Convite enviado
+en Invite sent
+es Invitación enviada
+fr Invitation envoyée
+de Einladung gesendet
+
+= Recusou o convite
+en Declined the invite
+es Rechazó la invitación
+fr A refusé l'invitation
+de Einladung abgelehnt
+
+= Jogando
+en Playing
+es Jugando
+fr En jeu
+de Spielt gerade
+
+= Com o app aberto
+en App open
+es Con la app abierta
+fr Application ouverte
+de App geöffnet
+
+= Pedido enviado
+en Request sent
+es Solicitud enviada
+fr Demande envoyée
+de Anfrage gesendet
+
+= Quer ser seu amigo
+en Wants to be your friend
+es Quiere ser tu amigo
+fr Veut être votre ami
+de Möchte dein Freund sein
+
+= Criou a sessão
+en Created the session
+es Creó la sesión
+fr A créé la session
+de Hat die Sitzung erstellt
+
+= Aceitou o convite
+en Accepted the invite
+es Aceptó la invitación
+fr A accepté l'invitation
+de Einladung angenommen
+
+= {} chamou você, mas esta cópia parece pirata e o Online não funciona
+en {} invited you, but this copy looks pirated and Online does not work
+es {} te invitó, pero esta copia parece pirata y el Online no funciona
+fr {} vous invite, mais cette copie semble piratée et l'Online ne marche pas
+de {} lädt dich ein, aber diese Kopie wirkt raubkopiert: Online geht nicht
+
+= {} chamou você para jogar. Escolha a pasta do jogo primeiro
+en {} invited you to play. Choose the game folder first
+es {} te invitó a jugar. Elige primero la carpeta del juego
+fr {} vous invite à jouer. Choisissez d'abord le dossier du jeu
+de {} lädt dich zum Spielen ein. Wähle zuerst den Spielordner
+
+= {} chamou você para jogar no Red Dead Online
+en {} invited you to play Red Dead Online
+es {} te invitó a jugar en Red Dead Online
+fr {} vous invite à jouer à Red Dead Online
+de {} lädt dich zu Red Dead Online ein
+
+= Tirar da sessão
+en Remove from session
+es Sacar de la sesión
+fr Retirer de la session
+de Aus Sitzung entfernen
+
+= Cancelar convite
+en Cancel invite
+es Cancelar invitación
+fr Annuler l'invitation
+de Einladung abbrechen
+
+= Convidar
+en Invite
+es Invitar
+fr Inviter
+de Einladen
+
+= Remover
+en Remove
+es Eliminar
+fr Supprimer
+de Entfernen
+
+= Aceitar
+en Accept
+es Aceptar
+fr Accepter
+de Annehmen
+
+= Recusar
+en Decline
+es Rechazar
+fr Refuser
+de Ablehnen
+
+= Escolher pasta
+en Choose folder
+es Elegir carpeta
+fr Choisir le dossier
+de Ordner wählen
+
+= Cancelar pedido
+en Cancel request
+es Cancelar solicitud
+fr Annuler la demande
+de Anfrage abbrechen
+
+= Adicionar
+en Add
+es Añadir
+fr Ajouter
+de Hinzufügen
+
+= Tentar de novo
+en Try again
+es Intentar de nuevo
+fr Réessayer
+de Noch einmal
+
+= Procurar apelido
+en Search nickname
+es Buscar apodo
+fr Chercher un pseudo
+de Spitznamen suchen
+
+= RESULTADO DA BUSCA
+en SEARCH RESULTS
+es RESULTADO DE LA BÚSQUEDA
+fr RÉSULTATS DE LA RECHERCHE
+de SUCHERGEBNISSE
+
+= PEDIDOS ENVIADOS
+en SENT REQUESTS
+es SOLICITUDES ENVIADAS
+fr DEMANDES ENVOYÉES
+de GESENDETE ANFRAGEN
+
+= Você entrou na sessão, mas o app não conseguiu gravar o código no jogo. Use Atualizar código no painel da sessão.
+en You joined the session, but the app could not write the code to the game. Use Update in the session panel.
+es Entraste en la sesión, pero la app no pudo escribir el código en el juego. Usa Actualizar en el panel de la sesión.
+fr Vous avez rejoint la session, mais l'application n'a pas pu écrire le code dans le jeu. Utilisez Mettre à jour dans le panneau de session.
+de Du bist der Sitzung beigetreten, aber die App konnte den Code nicht ins Spiel schreiben. Nutze Aktualisieren im Sitzungsfenster.
+
+= A sessão trocou de código e este PC ainda não tem o novo. Feche o jogo antes.
+en The session changed its code and this PC does not have the new one yet. Close the game first.
+es La sesión cambió de código y este PC aún no tiene el nuevo. Cierra el juego antes.
+fr La session a changé de code et ce PC n'a pas encore le nouveau. Fermez d'abord le jeu.
+de Die Sitzung hat einen neuen Code, den dieser PC noch nicht hat. Schließe zuerst das Spiel.
+
+= Guardado
+en Stored
+es Guardado
+fr Sauvegardé
+de Gesichert
+
+= Escolher
+en Choose
+es Elegir
+fr Choisir
+de Wählen
+
+= Resolver
+en Fix
+es Resolver
+fr Résoudre
+de Beheben
+
+= Ligado
+en On
+es Activado
+fr Activé
+de An
+
+= Versão nova
+en New version
+es Versión nueva
+fr Nouvelle version
+de Neue Version
+
+= Guardados em {}
+en Stored on {}
+es Guardados el {}
+fr Sauvegardés le {}
+de Gesichert am {}
+
+= Precisa do RDO ligado
+en Needs RDO turned on
+es Necesita RDO activado
+fr RDO doit être activé
+de RDO muss an sein
+
+= Precisa do Ped Damage
+en Needs Ped Damage
+es Necesita Ped Damage
+fr Ped Damage requis
+de Braucht Ped Damage
+
+= Você anotou
+en You noted this
+es Lo anotaste tú
+fr Noté par vous
+de Von dir notiert
+
+= INÍCIO
+en HOME
+es INICIO
+fr ACCUEIL
+de START
+
+= conta|Entrar
+en Sign in
+es Entrar
+fr Se connecter
+de Anmelden
+
+= Não feche esta janela
+en Do not close this window
+es No cierres esta ventana
+fr Ne fermez pas cette fenêtre
+de Schließe dieses Fenster nicht
+
+= O jogo está aberto
+en The game is running
+es El juego está abierto
+fr Le jeu est ouvert
+de Das Spiel läuft
+
+= Deixe esta janela aberta: seus mods voltam quando o jogo fechar
+en Keep this window open: your mods come back when the game closes
+es Deja esta ventana abierta: tus mods vuelven al cerrar el juego
+fr Gardez cette fenêtre ouverte : vos mods reviennent à la fermeture du jeu
+de Lass dieses Fenster offen: Deine Mods kommen zurück, wenn das Spiel endet
+
+= Feche o jogo para mudar os mods ou a sessão
+en Close the game to change mods or the session
+es Cierra el juego para cambiar los mods o la sesión
+fr Fermez le jeu pour changer les mods ou la session
+de Schließe das Spiel, um Mods oder Sitzung zu ändern
+
+= Falta a pasta do jogo
+en The game folder is missing
+es Falta la carpeta del juego
+fr Il manque le dossier du jeu
+de Der Spielordner fehlt
+
+= Clique em JOGAR para escolher
+en Click PLAY to choose it
+es Haz clic en JUGAR para elegirla
+fr Cliquez sur JOUER pour le choisir
+de Klicke auf SPIELEN, um ihn zu wählen
+
+= Online em sessão privada
+en Online, private session
+es Online en sesión privada
+fr Online en session privée
+de Online, private Sitzung
+
+= Online em sessão pública
+en Online, public session
+es Online en sesión pública
+fr Online en session publique
+de Online, öffentliche Sitzung
+
+= Esta cópia parece pirata: o Online não funciona
+en This copy looks pirated: Online does not work
+es Esta copia parece pirata: el Online no funciona
+fr Cette copie semble piratée : l'Online ne marche pas
+de Diese Kopie wirkt raubkopiert: Online geht nicht
+
+= Seus mods são guardados antes de abrir e voltam depois
+en Your mods are stored before it starts and come back after
+es Tus mods se guardan antes de abrir y vuelven después
+fr Vos mods sont mis à l'abri avant le lancement et reviennent après
+de Deine Mods werden vor dem Start gesichert und kommen danach zurück
+
+= Seus mods já estão guardados
+en Your mods are already stored
+es Tus mods ya están guardados
+fr Vos mods sont déjà à l'abri
+de Deine Mods sind schon gesichert
+
+= História sem mods
+en Story without mods
+es Historia sin mods
+fr Histoire sans mods
+de Story ohne Mods
+
+= Seus mods voltam antes de o jogo abrir
+en Your mods come back before the game starts
+es Tus mods vuelven antes de que se abra el juego
+fr Vos mods reviennent avant le lancement du jeu
+de Deine Mods kommen vor dem Spielstart zurück
+
+= Seus mods estão guardados. Restaure na tela MODS
+en Your mods are stored. Restore them on the MODS screen
+es Tus mods están guardados. Restáuralos en la pantalla MODS
+fr Vos mods sont sauvegardés. Restaurez-les dans l'écran MODS
+de Deine Mods sind gesichert. Stelle sie auf der Seite MODS wieder her
+
+= História com os seus mods
+en Story with your mods
+es Historia con tus mods
+fr Histoire avec vos mods
+de Story mit deinen Mods
+
+= História com os mods desligados
+en Story with mods turned off
+es Historia con los mods desactivados
+fr Histoire avec les mods désactivés
+de Story mit ausgeschalteten Mods
+
+= História com mods de fora do app
+en Story with mods from outside the app
+es Historia con mods de fuera de la app
+fr Histoire avec des mods hors de l'app
+de Story mit Mods von außerhalb der App
+
+= História com 1 mod ligado
+en Story with 1 mod on
+es Historia con 1 mod activado
+fr Histoire avec 1 mod activé
+de Story mit 1 aktiven Mod
+
+= História com {} mods ligados
+en Story with {} mods on
+es Historia con {} mods activados
+fr Histoire avec {} mods activés
+de Story mit {} aktiven Mods
+
+= Sem código
+en No code
+es Sin código
+fr Sans code
+de Ohne Code
+
+= Em andamento
+en In progress
+es En curso
+fr En cours
+de Läuft
+
+= Última operação: deu certo
+en Last operation: done
+es Última operación: correcta
+fr Dernière opération : réussie
+de Letzter Vorgang: erledigt
+
+= Última operação: deu erro
+en Last operation: failed
+es Última operación: con error
+fr Dernière opération : échec
+de Letzter Vorgang: Fehler
+
+= Aviso
+en Notice
+es Aviso
+fr Avis
+de Hinweis
+
+= Versão
+en Version
+es Versión
+fr Version
+de Version
+
+= Arquivo
+en File
+es Archivo
+fr Fichier
+de Datei
+
+= No jogo
+en In the game
+es En el juego
+fr Dans le jeu
+de Im Spiel
+
+= {} arquivos
+en {} files
+es {} archivos
+fr {} fichiers
+de {} Dateien
+
+= Pedidos de amizade
+en Friend requests
+es Solicitudes de amistad
+fr Demandes d'ami
+de Freundschaftsanfragen
+
+= E mais {}. Responda estes primeiro
+en And {} more. Answer these first
+es Y {} más. Responde primero a estos
+fr Et {} de plus. Répondez d'abord à ceux-ci
+de Und {} weitere. Beantworte zuerst diese
+
+= Pedidos de amizade e convites para a sessão aparecem aqui.
+en Friend requests and session invites show up here.
+es Las solicitudes de amistad y las invitaciones a la sesión aparecen aquí.
+fr Les demandes d'ami et les invitations de session apparaissent ici.
+de Freundschaftsanfragen und Einladungen zur Sitzung erscheinen hier.
+
+= Copiar
+en Copy
+es Copiar
+fr Copier
+de Kopieren
+
+= Só entra quem tiver o mesmo código. Crie um e mande para quem você confia, ou digite o código de um amigo.\n\nÉ um método de jogadores, não um recurso da Rockstar. Ninguém relata ban por ele, mas não há garantia.
+en Only people with the same code can join. Create one and send it to people you trust, or type a friend's code.\n\nThis is a player-made method, not a Rockstar feature. No bans have been reported for it, but there is no guarantee.
+es Solo entra quien tenga el mismo código. Crea uno y mándalo a gente de confianza, o escribe el código de un amigo.\n\nEs un método de jugadores, no una función de Rockstar. No hay reportes de baneos por usarlo, pero no hay garantía.
+fr Seuls ceux qui ont le même code peuvent entrer. Créez-en un et envoyez-le à des personnes de confiance, ou saisissez le code d'un ami.\n\nC'est une méthode de joueurs, pas une fonction de Rockstar. Aucun bannissement n'a été signalé, mais rien n'est garanti.
+de Nur wer denselben Code hat, kommt hinein. Erstelle einen und schicke ihn Leuten, denen du vertraust, oder gib den Code eines Freundes ein.\n\nDas ist eine Methode von Spielern, keine Funktion von Rockstar. Es sind keine Banns dafür bekannt, aber eine Garantie gibt es nicht.
+
+= Quem tem o código
+en Who has the code
+es Quién tiene el código
+fr Qui a le code
+de Wer den Code hat
+
+= Ninguém ainda. Convide pela tela AMIGOS, ou anote para quem você mandou.
+en Nobody yet. Invite people from the FRIENDS screen, or note who you sent it to.
+es Nadie todavía. Invita desde la pantalla AMIGOS o anota a quién se lo mandaste.
+fr Personne pour l'instant. Invitez depuis l'écran AMIS, ou notez à qui vous l'avez envoyé.
+de Noch niemand. Lade über die Seite FREUNDE ein oder notiere, wem du ihn geschickt hast.
+
+= Abrir
+en Open
+es Abrir
+fr Ouvrir
+de Öffnen
+
+= Alterar
+en Change
+es Cambiar
+fr Modifier
+de Ändern
+
+= convite|Entrar
+en Join
+es Entrar
+fr Rejoindre
+de Beitreten
 
 [nucleo]
 = Pacote

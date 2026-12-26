@@ -69,3 +69,9 @@
 - JOGAR embaixo das abas, sempre visível; vira JOGO ABERTO com o jogo aberto. O desenho foi aprovado pelo Tiago.
 - Steam: `steam://rungameid/1174180`. Epic: endereço montado com a ficha `.item` da instalação. Rockstar e o resto: `RDR2.exe` direto.
 - Falta testar com o jogo de verdade, principalmente em cópias da Steam e da Epic. Há relatos de o launcher da Rockstar abrir a loja no lugar do jogo pela Epic.
+
+## 7. Visual novo e Online automático (feito em 26/12/2026, versão 0.6.0)
+- Proposta A, "Dois caminhos", com as fotos do Modo Foto do Tiago: Início com HISTÓRIA e ONLINE, abas no alto, barra do JOGAR em todas as telas.
+- PEDIDOS e CONVITES entraram em AMIGOS; a sessão privada virou um painel do Início.
+- JOGAR no Online guarda os mods, confere e abre; 1 minuto depois de o jogo fechar, eles voltam.
+- Falta testar com o jogo de verdade.

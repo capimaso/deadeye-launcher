@@ -10,15 +10,18 @@
 #include <memory>
 #include "../core/mmcore.hpp"
 namespace fs = std::filesystem;
-enum Tab { TAB_SESSAO, TAB_CONVITES, TAB_MODS, TAB_AMIGOS, TAB_PEDIDOS, TAB_AJUSTES, TAB_N };
-static Tab gTab = TAB_MODS;
+enum Tab { TAB_INICIO, TAB_MODS, TAB_AMIGOS, TAB_AJUSTES, TAB_SESSAO, TAB_N };   // SESSAO = o painel da sessao privada, em cima do Inicio
+static Tab gTab = TAB_INICIO;
+enum { MODE_HISTORIA, MODE_ONLINE }; static int gMode = MODE_HISTORIA;   // o que o JOGAR abre
 static bool gHasLauncher = false;          // INSTALAR.bat + arquivos ao lado do programa (catalogo do launcher)
 static mm::PirateInfo gPirate;
-static void buildSessionItems(); static void buildSettingsItems(); static void buildFriendItems(); static void buildAskItems(); static void buildInviteItems(); static void newRoomInvite(); static void acceptInvite(); static void kickNow(); static void roomTouched(); static void unfriendNow(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
-static std::vector<std::wstring> gGuests;
+static void buildSessionItems(); static void buildSettingsItems(); static void buildFriendItems(); static void newRoomInvite(); static void acceptInvite(); static void kickNow(); static void roomTouched(); static void unfriendNow(); static void updateSessionBlock(); static bool tabOp(const char* op); static void genPassword(); static void loadGuests(); static void saveGuests();
+static std::vector<std::wstring> gGuests; static void buildHomeItems(); static void clampSel();
 
 static mm::Layout gL; static mm::State gS; static mm::Curated gCur;
 static bool gHaveGame = false;            // pasta do jogo confirmada e valida
+static int gAway = 0;                     // mods guardados pelo JOGAR do Online: 0 nao, 1 o jogo ainda nao abriu, 2 abriu (devolver quando fechar)
+static void clearAway(); static void loadAway();
 static std::wstring gMissingGame, gMissingWhy;   // configurada mas inacessivel (disco desconectado?)
 static bool gAskFolder = false;           // primeira vez: procurar e perguntar
 // uma janela so. O nome antigo tambem e reservado: o "Mods do RDR2" antigo nao abre junto e nao mexe no mesmo jogo ao mesmo tempo
@@ -31,6 +34,7 @@ static int takeInstance() {   // 0 = livre; 1 = este app ja esta aberto; 2 = o a
 static void releaseInstance() { for (HANDLE* h : {&gMutex, &gMutexOld}) if (*h) { CloseHandle(*h); *h = nullptr; } }
 static bool gShotMode = false;
 static bool gSearching = false;   // procurando a pasta do jogo
+static void keepScroll();
 
 static std::wstring W8(const std::string& s) { int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0); std::wstring w(n, 0); if (n) MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), &w[0], n); return w; }
 static std::string N8(const std::wstring& w) { int n = WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), nullptr, 0, nullptr, nullptr); std::string s(n, 0); if (n) WideCharToMultiByte(CP_UTF8, 0, w.c_str(), (int)w.size(), &s[0], n, nullptr, nullptr); return s; }
@@ -74,35 +78,20 @@ static void buildDyn() {
     for (auto& d : gDyn) { std::wstring t = W8(d.pkg.name) + (d.pkg.version.empty() ? L"" : L" " + W8(d.pkg.version)); int n = ++seen[t]; d.title = n > 1 ? t + L" (" + std::to_wstring(n) + L")" : t; }
     if (gDyn.size() > 150) gDyn.resize(150);
 }
-static const wchar_t* dynStatus(const Dyn& d) {
-    if (gS.mode == "guardado" && !d.modId.empty()) return T(L"GUARDADO PARA RESTAURAR");
-    switch (d.ev.st) {
-        case mm::St::Installed: return T(L"LIGADO"); case mm::St::Off: return T(L"DESLIGADO"); case mm::St::Ready: return T(L"PRONTO PARA INSTALAR");
-        case mm::St::MissingDep: return T(L"FALTA DEPENDÊNCIA"); case mm::St::Conflict: return T(L"CONFLITO"); case mm::St::Review: return T(L"REQUER REVISÃO");
-        case mm::St::Unsupported: return T(L"FORMATO SEM SUPORTE"); case mm::St::Update: return T(L"VERSÃO NOVA"); case mm::St::Waiting: return T(L"AGUARDANDO O ARQUIVO"); }
-    return nullptr;
-}
-static const wchar_t* dynMark(const Dyn& d) {
-    switch (d.ev.st) { case mm::St::Installed: return T(L"LIGADO"); case mm::St::Off: return T(L"DESLIGADO"); case mm::St::Ready: return T(L"mod|PRONTO"); case mm::St::Update: return T(L"NOVA VERSÃO");
-        case mm::St::MissingDep: return T(L"FALTA DEP."); case mm::St::Conflict: return T(L"CONFLITO"); case mm::St::Waiting: return T(L"AGUARDANDO"); default: return T(L"REVISAR"); }
-}
 static std::wstring dynDesc(const Dyn& d) {
     std::wstring o; const mm::ModRec* m = modOf(d);
-    std::wstring kind = C8(d.pkg.kind.empty() ? "Pacote" : d.pkg.kind);
-    o += kind; if (!d.pkg.format.empty()) o += L" · " + upper(W8(d.pkg.format)); if (!d.pkg.version.empty()) o += F(L" · versão {}", {W8(d.pkg.version)});
-    if (!d.pkg.srcName.empty()) o += F(L"\nArquivo: {}", {W8(d.pkg.srcName)}) + (d.hasPkg ? L"" : T(L" (o original não está mais na Pasta de mods)"));
-    if (!d.dups.empty()) { std::wstring l; for (size_t k = 0; k < d.dups.size() && k < 3; ++k) l += (k ? L", " : L"") + W8(d.dups[k]); o += F(L"\nCópia igual: {}", {l}); }
-    if (d.pkg.variants.size() > 1) {
-        if (d.variant >= 0) o += F(L"\nVariante escolhida: {}", {W8(d.pkg.variants[d.variant].label)});
-        else { std::wstring l; for (size_t k = 0; k < d.pkg.variants.size(); ++k) l += (k ? L", " : L"") + W8(d.pkg.variants[k].label); o += F(L"\nVariantes: {}", {l}); }
+    auto add = [&](const std::wstring& t) { if (!o.empty()) o += L"\n\n"; o += t; };   // versao, arquivo e quantidade aparecem na tabela do painel
+    if (!d.ev.reason.empty()) add(C8(d.ev.reason)); if (m && !m->on && d.ev.reason.empty()) add(T(L"Desligado: os arquivos ficam guardados fora do jogo, com as configurações."));
+    if (d.ev.st == mm::St::Ready && !m) add(T(L"Pronto para instalar."));
+    if (!d.hasPkg) add(T(L"O arquivo original não está mais na Pasta de mods."));
+    if (!d.dups.empty()) { std::wstring l; for (size_t k = 0; k < d.dups.size() && k < 3; ++k) l += (k ? L", " : L"") + W8(d.dups[k]); add(F(L"Cópia igual: {}", {l})); }
+    if (m && !m->variant.empty() && m->variant != "tudo") add(F(L"Variante escolhida: {}", {W8(m->variant)}));
+    else if (d.pkg.variants.size() > 1) {
+        if (d.variant >= 0) add(F(L"Variante escolhida: {}", {W8(d.pkg.variants[d.variant].label)}));
+        else { std::wstring l; for (size_t k = 0; k < d.pkg.variants.size(); ++k) l += (k ? L", " : L"") + W8(d.pkg.variants[k].label); add(F(L"Variantes: {}", {l})); }
     }
-    if (m) {
-        o += F(L"\n\nInstalado: {} arquivo(s){}.", {std::to_wstring(m->files.size()), m->variant.empty() || m->variant == "tudo" ? std::wstring() : F(L" (variante {})", {W8(m->variant)})});
-        if (!m->on) o += T(L" Desligado: os arquivos ficam guardados fora do jogo, com as configurações.");
-    }
-    if (!d.ev.reason.empty()) o += L"\n\n" + C8(d.ev.reason);
-    if (d.hasPkg && !d.pkg.ignored.empty() && !m) { std::wstring l; for (size_t k = 0; k < d.pkg.ignored.size() && k < 3; ++k) l += (k ? L"; " : L"") + C8(d.pkg.ignored[k]); if (d.pkg.ignored.size() > 3) l += L"…"; o += F(L"\nFica fora da instalação: {}", {l}); }
-    if (gS.mode == "guardado") o += T(L"\n\nOs mods estão guardados para o Online: instalar, ligar e desligar voltam depois de \"Restaurar mods\".");
+    if (d.hasPkg && !d.pkg.ignored.empty() && !m) { std::wstring l; for (size_t k = 0; k < d.pkg.ignored.size() && k < 3; ++k) l += (k ? L"; " : L"") + C8(d.pkg.ignored[k]); if (d.pkg.ignored.size() > 3) l += L"…"; add(F(L"Fica fora da instalação: {}", {l})); }
+    if (gS.mode == "guardado" && m) add(T(L"Os mods estão guardados para o Online. Instalar, ligar e desligar voltam depois de \"Restaurar mods\"."));
     return o;
 }
 
@@ -112,54 +101,56 @@ static Item dynItem(size_t n, bool first) {
     x.name = WP(d.title); x.desc = WP(dynDesc(d)); x.kind = K_DYN; x.dyn = (int)n;
     int k = 0; std::string N = std::to_string(n); const mm::ModRec* m = modOf(d);
     if (m) {
-        if (m->on) x.acts[k++] = {T(L"DESLIGAR"), AP("#off:" + N)}; else x.acts[k++] = {T(L"LIGAR"), AP("#on:" + N)};
-        x.acts[k++] = {T(L"DESINSTALAR"), AP("#u:" + N)};
+        if (m->on) x.acts[k++] = {T(L"Desligar"), AP("#off:" + N)}; else x.acts[k++] = {T(L"Ligar"), AP("#on:" + N)};
+        x.acts[k++] = {T(L"Desinstalar"), AP("#u:" + N)};
     } else if (d.hasPkg && d.pkg.error.empty()) {
-        if (d.pkg.variants.size() > 1) x.acts[k++] = {d.variant < 0 ? T(L"ESCOLHER VARIANTE") : T(L"TROCAR VARIANTE"), AP("#v:" + N)};
-        if (d.ev.st == mm::St::Ready) x.acts[k++] = {T(L"INSTALAR"), AP("#i:" + N)};
-        if (d.ev.st == mm::St::Update) x.acts[k++] = {T(L"ATUALIZAR"), AP("#i:" + N)};
-        if (d.variant >= 0 && k < 3) x.acts[k++] = {T(L"VER PLANO"), AP("#p:" + N)};
-    } else x.acts[k++] = {T(L"ABRIR PASTA DE MODS"), "#inbox"};
+        if (d.pkg.variants.size() > 1) x.acts[k++] = {d.variant < 0 ? T(L"Escolher variante") : T(L"Trocar variante"), AP("#v:" + N)};
+        if (d.ev.st == mm::St::Ready) x.acts[k++] = {T(L"Instalar"), AP("#i:" + N)};
+        if (d.ev.st == mm::St::Update) x.acts[k++] = {T(L"Atualizar"), AP("#i:" + N)};
+        if (d.variant >= 0 && k < 3) x.acts[k++] = {T(L"Ver plano"), AP("#p:" + N)};
+    } else x.acts[k++] = {T(L"Abrir a Pasta de mods"), "#inbox"};
     return x;
 }
 static void buildModsItems() {
     bool saved = gS.mode == "guardado";
     std::vector<Item> out;
-    if (saved) out.push_back(Item{T(L"GERAL"), T(L"Restaurar mods"), WP(F(L"Põe de volta exatamente o que estava instalado antes de \"Salvar dados e desinstalar\": as mesmas versões, as configurações e quais mods estavam desligados. Funciona sem internet e sem os arquivos originais.\n\nGuardados em {}. Feche o jogo antes.", {W8(gS.savedAt)})), K_RESTORE, nullptr, {{T(L"RESTAURAR MODS"), "#restaurar"}}, false, nullptr});
-    const wchar_t* cur = nullptr; const wchar_t* shown = saved ? T(L"GERAL") : nullptr;
-    auto put = [&](Item it, const wchar_t* sec) { it.section = (sec && (!shown || wcscmp(sec, shown))) ? sec : nullptr; if (it.section) shown = it.section; out.push_back(it); };
+    if (saved) out.push_back(Item{nullptr, T(L"Restaurar mods"), WP(F(L"Põe de volta exatamente o que estava instalado antes de \"Salvar dados e desinstalar\": as mesmas versões, as configurações e quais mods estavam desligados. Funciona sem internet e sem os arquivos originais.\n\nGuardados em {}. Feche o jogo antes.", {W8(gS.savedAt)})), K_RESTORE, nullptr, {{T(L"Restaurar"), "#restaurar"}}, false, nullptr});
+    const wchar_t* cur = nullptr; const wchar_t* shown = nullptr;
+    auto put = [&](Item it, const wchar_t* sec) { bool low = it.kind == K_REMOVEALL || it.kind == K_GLOBAL || it.kind == K_NONE || !strcmp(it.acts[0].op, "#adicionar");   // fora da lista que rola: nao abre grupo
+        it.section = !low && sec && (!shown || wcscmp(sec, shown)) ? sec : nullptr; if (it.section) shown = it.section; out.push_back(it); };
     for (auto& c : CURATED) {
         if (c.section) cur = c.section;
-        if (c.kind == K_PRIVATE) continue;   // foi para a aba SESSAO
-        if (c.kind == K_FOLDER) continue;    // ficam na aba AJUSTES
+        if (c.kind == K_FOLDER) continue;    // ficam nos AJUSTES
+        if (saved && (c.kind == K_GLOBAL || c.kind == K_NONE)) continue;   // so depois de restaurar
         if (!gHasLauncher) {   // sem o INSTALAR.bat: so o que funciona sem o catalogo
             if (c.kind != K_REMOVEALL) continue;
         }
         Item x = c; x.name = T(c.name); x.desc = T(c.desc); x.tag = T(c.tag); for (auto& a : x.acts) a.label = T(a.label);
         put(x, T(cur));
     }
-    put(Item{nullptr, T(L"Adicionar mods"), T(L"Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod aqui embaixo. Nada muda no jogo até você clicar em INSTALAR."), K_FOLDER, nullptr, {{T(L"ESCOLHER ARQUIVO"), "#adicionar"}}, false, nullptr}, T(L"MODS BAIXADOS"));
+    put(Item{nullptr, T(L"Adicionar mods"), T(L"Escolha o arquivo do mod que você baixou: .zip, .7z ou .rar. Se o mod já estiver extraído, escolha o .asi ou o install.xml dele.\n\nO app faz uma cópia e mostra o mod na lista. Nada muda no jogo até você clicar em Instalar."), K_FOLDER, nullptr, {{T(L"Adicionar mods"), "#adicionar"}}, false, nullptr}, T(L"MODS BAIXADOS"));
     for (size_t n = 0; n < gDyn.size(); ++n) put(dynItem(n, false), T(L"MODS BAIXADOS"));
     for (auto& it : out) gItems.push_back(it);
 }
 static void buildItems() {
     std::wstring keep = gSel >= 0 && gSel < (int)gItems.size() ? std::wstring(gItems[gSel].name) : L"";
     gItems.clear(); gWPool.clear(); gAPool.clear();
-    if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else if (gTab == TAB_AMIGOS) buildFriendItems(); else if (gTab == TAB_PEDIDOS) buildAskItems(); else if (gTab == TAB_CONVITES) buildInviteItems(); else buildModsItems();
+    if (gTab == TAB_INICIO) buildHomeItems(); else if (gTab == TAB_SESSAO) buildSessionItems(); else if (gTab == TAB_AJUSTES) buildSettingsItems(); else if (gTab == TAB_AMIGOS) buildFriendItems(); else buildModsItems();
     if (!keep.empty()) { int best = -1; for (int i = 0; i < (int)gItems.size(); ++i) if (keep == gItems[i].name && (best < 0 || abs(i - gSel) < abs(best - gSel))) best = i; if (best >= 0) gSel = best; }   // nome repetido (amigo que tambem esta na busca): fica no mais perto
-    if (gTab == TAB_MODS && gS.mode == "guardado" && keep.empty()) gSel = 0;
     if (gSel >= (int)gItems.size()) gSel = (int)gItems.size() - 1;
     if (gSel < 0) gSel = 0;
+    clampSel();
 }
 
 // ------------------------------------------------------------ janelas de confirmacao (modal generico)
-enum { B_ADDGUEST = 100, B_GENPWD, B_UNFRIEND, B_ROOM_NEW, B_ROOM_JOIN, B_ROOM_KICK, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
+enum { B_INBOX = 99, B_ADDGUEST, B_GENPWD, B_UNFRIEND, B_ROOM_NEW, B_ROOM_JOIN, B_ROOM_KICK, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
 static std::vector<mm::Found> gFound;
 static void openModal(ModalKind k, const std::wstring& title, const std::wstring& text, std::vector<MB> btns, std::vector<std::wstring> list = {}, int sel = 0) {
     gModal = k; gMTitle = title; gModalText = text; gMB = std::move(btns); gMList = std::move(list); gMSel = sel; gMScroll = 0; gModalHover = -1;
     for (auto& r : gMBR) r = RECT{};
     aModal.go(aModal.val(), 1, .22); kick();
 }
+static void showFail();
 static void info(const std::wstring& title, const std::wstring& text) { openModal(M_INFO, title, text, {{T(L"ENTENDI"), L"ENTER", B_OK}}); }
 
 // ------------------------------------------------------------ permissao de escrita na pasta do jogo
@@ -264,7 +255,7 @@ static void bindGame(const fs::path& g) {
     gL.bind(g); gGame = mm::canonicalDir(g).wstring(); gHaveGame = true; gMissingGame.clear();
     SetEnvironmentVariableW(L"RDR2_JOGO", gGame.c_str());   // o INSTALAR.bat usa a pasta confirmada
     mm::State s; mm::Result rc = mm::recover(gL, s);   // operacao interrompida (queda de energia, travamento)
-    mm::loadState(gL, gS);
+    mm::loadState(gL, gS); loadAway();
     gRecovered = rc.msg; gRecoveredOk = rc.ok;
     if (!rc.msg.empty()) { gLog.clear(); gLog.push_back(logLine(rc.ok, rc.msg)); gLastRc = rc.ok ? 0 : 1; }
     syncLock();
@@ -335,12 +326,17 @@ static void scanInboxNow() {   // modo de teste: varre de uma vez, sem thread
 #define WM_APP_CORE (WM_APP + 3)
 #define WM_APP_PROG (WM_APP + 5)
 static std::shared_ptr<std::set<std::string>> gAddedNames; static void showAdded();
-struct CoreJob { std::function<mm::Result()> fn; mm::Result res; std::wstring label; };
+struct CoreJob { std::function<mm::Result()> fn; mm::Result res; std::wstring label; bool quiet = false; };
 static volatile LONG gProgN = 0; static volatile LONG64 gProgLast = 0;
-static void aimSel() { if (gSel >= 0 && gSel < (int)gRowRects.size()) { float t = (float)gRowRects[gSel].top; aSel.go(t, t, 0.001); } }   // a lista mudou: a faixa vai junto com o item
-static void rebuildAll() { updateSessionBlock(); buildDyn(); buildItems(); layout(); refreshStatus(); aimSel(); }
+static void rebuildAll() { updateSessionBlock(); buildDyn(); buildItems(); refreshStatus(); keepScroll(); }
+static std::function<void(bool)> gAfterCore;   // o que fazer quando a operacao em andamento terminar
+static void showFail() {   // na tela MODS a linha em vermelho fica no painel; nas outras, uma janela explica
+    if (gTab == TAB_MODS && !contaOpen()) { toast(T(L"ALGO DEU ERRADO"), T(L"Veja a linha em vermelho"), true); return; }
+    std::wstring t; const std::wstring bad = F(L" ERRO  {}", {L""}); int n = 0; for (auto& l : gLog) { std::wstring s = l; if (s.find(bad) == 0) s.erase(0, bad.size()); while (!s.empty() && s[0] == L' ') s.erase(0, 1); if (s.empty()) continue; if (++n > 6) { t += L"\n…"; break; } t += (t.empty() ? L"" : L"\n") + s; }
+    info(T(L"NÃO DEU CERTO"), t.empty() ? std::wstring(T(L"Tente de novo.")) : t);
+}
 static void coreDone(CoreJob* j) {
-    gRunning = false; mm::loadState(gL, gS); syncLock();
+    gRunning = false; mm::loadState(gL, gS); syncLock(); if (gS.mode != "guardado") clearAway(); auto after = std::move(gAfterCore); gAfterCore = nullptr;
     gLastRc = j->res.ok ? 0 : 1; gLog.clear();
     if (j->res.msg == "#JOGO_MUDOU") { delete j; gLog.clear(); gLastRc = -1;
         openModal(M_RESTORE_CHANGED, T(L"O JOGO MUDOU"), T(L"O jogo mudou desde que os mods foram guardados (provável atualização). O ScriptHook e os plugins .asi podem não funcionar na versão nova até saírem versões novas deles.\n\nRestaurar mesmo assim?"), {{T(L"CANCELAR"), L"ENTER", B_CANCEL}, {T(L"RESTAURAR MESMO ASSIM"), L"R", B_RESTORE_ANYWAY}});
@@ -349,9 +345,10 @@ static void coreDone(CoreJob* j) {
     for (auto& l : j->res.lines) gLog.push_back(L"       " + C8(l));
     if (gAddedNames) { gJustAdded = *gAddedNames; gAddedNames = nullptr; if (gShotMode) scanInboxNow(); else if (gScanEvt) SetEvent(gScanEvt); }
     rebuildAll(); showAdded();
-    if (j->res.ok) toast(j->res.msg == "Mods gerenciados removidos." ? T(L"MODS REMOVIDOS") : T(L"PRONTO"), j->res.msg == "Mods gerenciados removidos." ? T(L"Confira abaixo o que ficou na pasta do jogo") : j->label, false);
-    else toast(T(L"ALGO DEU ERRADO"), T(L"Veja a linha em vermelho"), true);
-    delete j; kick();
+    if (j->res.ok && j->quiet) {}   // ligar e desligar: a chave que desliza ja responde
+    else if (j->res.ok) toast(j->res.msg == "Mods gerenciados removidos." ? T(L"MODS REMOVIDOS") : T(L"PRONTO"), j->res.msg == "Mods gerenciados removidos." ? T(L"Confira abaixo o que ficou na pasta do jogo") : j->label, false);
+    else showFail();
+    const bool ok = j->res.ok; delete j; if (after) after(ok); kick();
 }
 static DWORD WINAPI coreThread(LPVOID p) {
     CoreJob* j = (CoreJob*)p;
@@ -360,10 +357,10 @@ static DWORD WINAPI coreThread(LPVOID p) {
     catch (...) { j->res.ok = false; j->res.msg = "Erro inesperado."; }
     PostMessageW(gWnd, WM_APP_CORE, 0, (LPARAM)j); return 0;
 }
-static void runCore(const std::wstring& label, std::function<mm::Result()> fn) {
-    if (gRunning) return;
+static void runCore(const std::wstring& label, std::function<mm::Result()> fn, std::function<void(bool)> after = nullptr, bool quiet = false) {
+    if (gRunning) return; gAfterCore = std::move(after);
     gLog.clear(); gLog.push_back(L" " + label + L"..."); gRunning = true; gRunStart = now(); gRunLabel = label; gProgN = 0;
-    CoreJob* j = new CoreJob{std::move(fn), {}, label};
+    CoreJob* j = new CoreJob{std::move(fn), {}, label, quiet};
     if (gShotMode) { coreThread(j); MSG m; while (PeekMessageW(&m, gWnd, WM_APP_CORE, WM_APP_CORE, PM_REMOVE)) DispatchMessageW(&m); return; }
     HANDLE th = CreateThread(nullptr, 0, coreThread, j, 0, nullptr); if (th) CloseHandle(th); kick();
 }
@@ -406,6 +403,11 @@ static void askRemoveAll() {
     t += T(L"\n\nSALVAR DADOS: seus mods e configurações ficarão guardados para você restaurar depois.\nPARA SEMPRE: apaga os mods e as configurações deles.");
     openModal(M_REMOVEALL, T(L"DESINSTALAR TODOS"), t, {{T(L"SALVAR DADOS E DESINSTALAR"), L"S", B_SAVE_REMOVE}, {T(L"DESINSTALAR PARA SEMPRE"), L"P", B_FOREVER}, {T(L"CANCELAR"), L"ESC", B_CANCEL}});
 }
+static void whyNot(int n) {   // "Resolver": o motivo inteiro e o que da para fazer
+    if (n < 0 || n >= (int)gDyn.size()) return; const Dyn& d = gDyn[n]; std::vector<MB> b = {{T(L"ENTENDI"), L"ENTER", B_OK}};
+    if (!gHaveGame) b = {{T(L"ESCOLHER PASTA"), L"ENTER", B_OTHER_FOLDER}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}; else if (d.modId.empty() && (!d.pkg.error.empty() || d.ev.st == mm::St::Unsupported)) b.push_back({T(L"ABRIR A PASTA DE MODS"), L"A", B_INBOX});
+    openModal(M_INFO, T(L"NÃO DÁ PARA INSTALAR AINDA"), d.title + L"\n\n" + dynDesc(d), b);
+}
 static void askForever() {
     mm::Inventory inv = mm::inventory(gL, gS, gCur); int files = 0; for (auto& it : inv.items) if (!it.dir) ++files;
     std::wstring t = F(L"Vai apagar:\n· {} arquivo(s) de mods gerenciados na pasta do jogo", {std::to_wstring(files)});
@@ -414,11 +416,11 @@ static void askForever() {
     t += T(L"\nFicam: o jogo, seus saves, a Pasta de mods, a sessão privada e o que não é do gerenciador.\n\nAs configurações e a cópia de restauração serão apagadas. Esta ação não pode ser desfeita.");
     openModal(M_FOREVER, T(L"DESINSTALAR PARA SEMPRE"), t, {{T(L"CANCELAR"), L"ENTER", B_CANCEL}, {T(L"DESINSTALAR PARA SEMPRE"), L"P", B_FOREVER_GO}});
 }
-static void doRestore(bool accept) {
+static void doRestore(bool accept, std::function<void(bool)> after = nullptr) {
     if (!ensureGameWritable()) return;
     runCore(T(L"Restaurar mods"), [accept]() { mm::Layout L = gL; mm::State s; mm::loadState(L, s);
         if (!accept) { mm::RestoreCheck c = mm::checkRestore(L, s); if (c.ok && c.gameChanged) { mm::Result r; r.msg = "#JOGO_MUDOU"; return r; } }
-        return mm::restore(L, s, accept); });
+        return mm::restore(L, s, accept); }, after);
 }
 static void select(int i, bool animate);
 static void showAdded() {   // chamada quando a lista de mods baixados muda
@@ -427,7 +429,7 @@ static void showAdded() {   // chamada quando a lista de mods baixados muda
 }
 static void addMods(const std::vector<fs::path>& v) {
     if (v.empty()) return; auto names = std::make_shared<std::set<std::string>>(); fs::path inbox = gL.inbox; std::wstring one = v.size() == 1 ? F(L"Adicionar {}", {v[0].filename().wstring()}) : F(L"Adicionar {} mods", {std::to_wstring(v.size())});
-    gJustAdded.clear(); gAddedNames = names;
+    if (gRunning) return; gJustAdded.clear(); gAddedNames = names;
     runCore(one, [v, names, inbox]() {
         mm::Result all; all.ok = true; for (auto& p : v) { std::vector<fs::path> got; mm::Result r = mm::addMod(p, inbox, got); all.ok = all.ok && r.ok; if (all.msg.empty()) all.msg = r.msg; else if (!r.ok && r.msg != all.msg) { all.lines.push_back(all.msg); all.msg = r.msg; } else all.lines.push_back(r.msg); for (auto& g : got) names->insert(mm::u8(g.filename())); }
         return all; });
@@ -462,7 +464,7 @@ static bool managerOp(int item, const char* op) {
     if (!ensureGameWritable()) return true;
     if (gameRunning()) { info(T(L"O JOGO ESTÁ ABERTO"), T(L"Feche o Red Dead Redemption 2 antes.")); return true; }
     if (!strncmp(op, "#i:", 3)) { mm::Package pk = d->pkg; int v = d->variant; runCore(F(L"Instalar {}", {title}), [pk, v]() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::install(L, s, pk, v, gCur); }); return true; }
-    if (!strncmp(op, "#on:", 4) || !strncmp(op, "#off:", 5)) { bool on = op[2] == 'n'; runCore(F(on ? L"Ligar {}" : L"Desligar {}", {title}), [id, on]() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::setEnabled(L, s, id, on); }); return true; }
+    if (!strncmp(op, "#on:", 4) || !strncmp(op, "#off:", 5)) { bool on = op[2] == 'n'; runCore(F(on ? L"Ligar {}" : L"Desligar {}", {title}), [id, on]() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::setEnabled(L, s, id, on); }, nullptr, true); return true; }
     if (!strncmp(op, "#u:", 3)) { gModalAct = 0; gModalItem = item;
         openModal(M_UNINST, T(L"DESINSTALAR"), title + T(L"\n\nAs configurações ficam guardadas para uma próxima instalação."), {{T(L"DESINSTALAR"), L"ENTER", B_UNINST_KEEP}, {T(L"APAGAR AS CONFIGURAÇÕES TAMBÉM"), L"A", B_UNINST_DEL}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}); return true; }
     return true;
@@ -483,6 +485,7 @@ static void modalButton(int bid) {
         case B_UNFRIEND: unfriendNow(); break;
         case B_SAVE_REMOVE: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveAndRemove(L, s, gCur); }); break;
         case B_SAVE_REST: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveLeftovers(L, s, gCur); }); break;
+        case B_INBOX: managerOp(-1, "#inbox"); break;
         case B_FOREVER: askForever(); break;
         case B_FOREVER_GO: runCore(T(L"Desinstalar para sempre"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::removeForever(L, s, gCur); }); break;
         case B_RESTORE_ANYWAY: doRestore(true); break;

@@ -12,6 +12,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>
+#include <emmintrin.h>
 #include <tlhelp32.h>
 #include <shellapi.h>
 #include <filesystem>
@@ -32,7 +33,7 @@
 #include "lang.inc"   // T(), F() e TR(): textos no idioma escolhido
 
 // ============================================================ dados
-enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG, K_FIND, K_PERSON, K_NOTE };
+enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG, K_ANIM, K_FIND, K_PERSON, K_NOTE, K_MODE };
 struct Act { const wchar_t* label; const char* op; };
 struct Item {
     const wchar_t* section;   // nao-nulo = comeca uma secao
@@ -47,44 +48,42 @@ struct Item {
 };
 
 static const Item CURATED[] = {
-    {L"GERAL", L"Desligar todos os mods", L"Desliga o carregador de mods (dinput8.dll vira .off). O jogo abre limpo, como se não tivesse mod nenhum. Nada é apagado: use \"Ligar todos de novo\" para voltar.\n\nPara jogar o Red Dead Online, use \"Desinstalar todos\", que tira os arquivos da pasta do jogo.", K_GLOBAL, nullptr, {{L"DESLIGAR TODOS", "D"}}, false, nullptr},
-    {nullptr, L"Ligar todos de novo", L"Religa o carregador de mods depois de um \"Desligar todos\". Os mods voltam exatamente como estavam.", K_GLOBAL, nullptr, {{L"LIGAR TODOS", "L"}}, false, nullptr},
-    {nullptr, L"Desinstalar todos", L"Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para \"Restaurar mods\" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.", K_REMOVEALL, nullptr, {{L"DESINSTALAR TODOS", "#remover"}}, false, L"ONLINE"},
-    {nullptr, L"Instalar todos", L"Instala de novo os mods da lista principal a partir dos arquivos guardados no HD (menos o WhyEm's DLC e o Immersive Scenarios). As configurações desses mods voltam ao padrão.\n\nPara pôr de volta o que foi guardado por \"Desinstalar todos\", use \"Restaurar mods\", que aparece no topo.", K_NONE, nullptr, {{L"INSTALAR TODOS", "T"}}, false, nullptr},
+    {L"GERAL", L"Desligar todos os mods", L"Desliga o carregador de mods (dinput8.dll vira .off). O jogo abre limpo, como se não tivesse mod nenhum. Nada é apagado: use \"Ligar todos de novo\" para voltar.\n\nPara jogar o Red Dead Online, use \"Desinstalar todos\", que tira os arquivos da pasta do jogo.", K_GLOBAL, nullptr, {{L"Desligar todos", "D"}}, false, nullptr},
+    {nullptr, L"Ligar todos de novo", L"Religa o carregador de mods depois de um \"Desligar todos\". Os mods voltam exatamente como estavam.", K_GLOBAL, nullptr, {{L"Ligar todos", "L"}}, false, nullptr},
+    {nullptr, L"Desinstalar todos", L"Tira da pasta do jogo os mods gerenciados: os da lista, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para \"Restaurar mods\" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.", K_REMOVEALL, nullptr, {{L"Desinstalar todos", "#remover"}}, false, L"ONLINE"},
+    {nullptr, L"Instalar todos", L"Instala de novo os mods da lista principal a partir dos arquivos guardados no HD (menos o WhyEm's DLC e o Immersive Scenarios). As configurações desses mods voltam ao padrão.\n\nPara pôr de volta o que foi guardado por \"Desinstalar todos\", use \"Restaurar mods\", que aparece no topo.", K_NONE, nullptr, {{L"Instalar todos", "T"}}, false, nullptr},
 
-    {L"MODS PRINCIPAIS", L"Base: ScriptHook + Lenny's Mod Loader", L"ScriptHookRDR2 V2, o carregador de ASI e o Lenny's Mod Loader. Quase todos os outros mods dependem disto: instale primeiro.", K_BASE, L"vfs.asi", {{L"INSTALAR", "1"}}, false, L"OBRIGATÓRIO"},
-    {nullptr, L"Crime and Law", L"Reequilibra a lei e os caçadores de recompensa.\n\nAtenção: ele muda o valor dos crimes. \"Perturbação da paz\" passa a valer $500 quando você não tem recompensa, e é esse crime que o jogo usa nos bloqueios de cidade.", K_LML, L"crime_law", {{L"INSTALAR", "2"}, {L"LIGAR", "+2"}}, false, nullptr},
-    {nullptr, L"Ped Damage Overhaul", L"Tiros com reações mais realistas: quem é atingido sangra, cai, se arrasta e reage ao ferimento em vez de só morrer.", K_ASI, L"PedDamageOverhaul", {{L"INSTALAR", "3"}, {L"LIGAR", "+3"}}, false, nullptr},
-    {nullptr, L"Immersive Scenarios", L"Animações e cenas extras dos NPCs pelo mundo. Você tinha achado ruim, por isso ele fica fora do \"Instalar todos\".", K_LML, L"Immersive Scenarios", {{L"INSTALAR", "4"}, {L"LIGAR", "+4"}}, false, nullptr},
-    {nullptr, L"Bank Robbery", L"Permite assaltar os bancos.\n\nAtenção: ele atrapalha as missões de banco da história (dá pra ficar preso no cofre). Desligue antes dessas missões e ligue de novo depois. Por isso ele é o único dos principais que ainda tem DESLIGAR.", K_ASI, L"BankRobbery", {{L"INSTALAR", "5"}, {L"LIGAR", "+5"}, {L"DESLIGAR", "-5"}}, false, nullptr},
-    {nullptr, L"Dynamic Seasons", L"Estações do ano que mudam com o tempo: inverno, primavera, verão e outono. A troca de estação só aparece depois de reiniciar o jogo.", K_ASI, L"Seasons", {{L"INSTALAR", "6"}, {L"LIGAR", "+6"}}, false, nullptr},
-    {nullptr, L"Collectible Markers", L"Marca os coletáveis no mapa. No seu jogo: F7 ou segurar LB + baixo.", K_ASI, L"CollectibleMarkers", {{L"INSTALAR", "7"}, {L"LIGAR", "+7"}}, false, nullptr},
-    {nullptr, L"Stash That Lantern", L"Deixa guardar a lamparina em vez de ela ficar pendurada o tempo todo.", K_ASI, L"STLR", {{L"INSTALAR", "8"}, {L"LIGAR", "+8"}}, false, nullptr},
+    {L"MODS PRINCIPAIS", L"Base: ScriptHook + Lenny's Mod Loader", L"ScriptHookRDR2 V2, o carregador de ASI e o Lenny's Mod Loader. Quase todos os outros mods dependem disto: instale primeiro.", K_BASE, L"vfs.asi", {{L"Instalar", "1"}}, false, L"OBRIGATÓRIO"},
+    {nullptr, L"Crime and Law", L"Reequilibra a lei e os caçadores de recompensa.\n\nAtenção: ele muda o valor dos crimes. \"Perturbação da paz\" passa a valer $500 quando você não tem recompensa, e é esse crime que o jogo usa nos bloqueios de cidade.", K_LML, L"crime_law", {{L"Instalar", "2"}, {L"Ligar", "+2"}}, false, nullptr},
+    {nullptr, L"Ped Damage Overhaul", L"Tiros com reações mais realistas: quem é atingido sangra, cai, se arrasta e reage ao ferimento em vez de só morrer.", K_ASI, L"PedDamageOverhaul", {{L"Instalar", "3"}, {L"Ligar", "+3"}}, false, nullptr},
+    {nullptr, L"Immersive Scenarios", L"Animações e cenas extras dos NPCs pelo mundo. Você tinha achado ruim, por isso ele fica fora do \"Instalar todos\".", K_LML, L"Immersive Scenarios", {{L"Instalar", "4"}, {L"Ligar", "+4"}}, false, nullptr},
+    {nullptr, L"Bank Robbery", L"Permite assaltar os bancos.\n\nAtenção: ele atrapalha as missões de banco da história (dá pra ficar preso no cofre). Desligue antes dessas missões e ligue de novo depois. Por isso ele é o único dos principais que ainda tem DESLIGAR.", K_ASI, L"BankRobbery", {{L"Instalar", "5"}, {L"Ligar", "+5"}, {L"Desligar", "-5"}}, false, nullptr},
+    {nullptr, L"Dynamic Seasons", L"Estações do ano que mudam com o tempo: inverno, primavera, verão e outono. A troca de estação só aparece depois de reiniciar o jogo.", K_ASI, L"Seasons", {{L"Instalar", "6"}, {L"Ligar", "+6"}}, false, nullptr},
+    {nullptr, L"Collectible Markers", L"Marca os coletáveis no mapa. No seu jogo: F7 ou segurar LB + baixo.", K_ASI, L"CollectibleMarkers", {{L"Instalar", "7"}, {L"Ligar", "+7"}}, false, nullptr},
+    {nullptr, L"Stash That Lantern", L"Deixa guardar a lamparina em vez de ela ficar pendurada o tempo todo.", K_ASI, L"STLR", {{L"Instalar", "8"}, {L"Ligar", "+8"}}, false, nullptr},
 
-    {L"ROUPAS · UM POR VEZ", L"RDO Improvements completo", L"Roupas, acessórios, anéis, selas, cavalos e armas do Red Dead Online no modo história.\n\nAntes de trocar o mod de roupa: no jogo, vista uma roupa ORIGINAL e salve.", K_RDO, nullptr, {{L"INSTALAR", "9"}}, true, nullptr},
-    {nullptr, L"RDO quase completo", L"Reserva: o RDO Improvements sem os objetos do Online. Use se o completo der problema.", K_RDO, nullptr, {{L"INSTALAR", "O"}}, true, L"RESERVA"},
-    {nullptr, L"RDO só visual", L"Reserva: só roupas, anéis e cabelos do RDO, sem cavalos e armas.", K_RDO, nullptr, {{L"INSTALAR", "V"}}, true, L"RESERVA"},
-    {nullptr, L"WhyEm's DLC", L"Só roupas do Online (3 GB). Desliga o RDO Improvements, porque os dois não funcionam juntos.", K_WHY, nullptr, {{L"INSTALAR", "10"}}, true, nullptr},
-    {nullptr, L"Desligar o mod de roupas", L"Desliga o RDO Improvements e o WhyEm's. Os outros mods continuam ligados. Nada é apagado.", K_CLOTHOFF, nullptr, {{L"DESLIGAR ROUPAS", "0"}}, true, nullptr},
+    {L"ROUPAS · UM POR VEZ", L"RDO Improvements completo", L"Roupas, acessórios, anéis, selas, cavalos e armas do Red Dead Online no modo história.\n\nAntes de trocar o mod de roupa: no jogo, vista uma roupa ORIGINAL e salve.", K_RDO, nullptr, {{L"Instalar", "9"}}, true, nullptr},
+    {nullptr, L"RDO quase completo", L"Reserva: o RDO Improvements sem os objetos do Online. Use se o completo der problema.", K_RDO, nullptr, {{L"Instalar", "O"}}, true, L"RESERVA"},
+    {nullptr, L"RDO só visual", L"Reserva: só roupas, anéis e cabelos do RDO, sem cavalos e armas.", K_RDO, nullptr, {{L"Instalar", "V"}}, true, L"RESERVA"},
+    {nullptr, L"WhyEm's DLC", L"Só roupas do Online (3 GB). Desliga o RDO Improvements, porque os dois não funcionam juntos.", K_WHY, nullptr, {{L"Instalar", "10"}}, true, nullptr},
+    {nullptr, L"Desligar o mod de roupas", L"Desliga o RDO Improvements e o WhyEm's. Os outros mods continuam ligados. Nada é apagado.", K_CLOTHOFF, nullptr, {{L"Desligar", "0"}}, true, nullptr},
 
-    {L"AJUSTES E EXTRAS", L"Fast Startup", L"Pula as telas de abertura e entra direto no modo história.", K_ASI, L"FastStartup", {{L"INSTALAR", "11"}, {L"LIGAR", "+11"}, {L"DESLIGAR", "-11"}}, false, nullptr},
-    {nullptr, L"Navy com recarga rápida", L"O revólver da Marinha recarrega em 2 s em vez de 2,7 s. Precisa do RDO ligado.", K_MARK, L"lml\\Red Dead Online Improvements\\data\\weapon_revolver_navy.ymt", {{L"INSTALAR", "12"}, {L"VOLTAR AO ORIGINAL", "-12"}}, false, nullptr, "AnimReloadRate value=\"2.12500000\""},
-    {nullptr, L"Tocha no inventário", L"A tocha fica guardada no inventário em vez de cair quando você a pega de novo. Precisa do RDO ligado.", K_MARK, L"lml\\Red Dead Online Improvements\\weapons.ymt", {{L"INSTALAR", "13"}, {L"VOLTAR AO ORIGINAL", "-13"}}, false, nullptr, "<AnimationLookupHash>weapon_thrown_dynamite</AnimationLookupHash>"},
-    {nullptr, L"Honor PLUS", L"Mostra a honra em número e quanto você ganha ou perde a cada ação.", K_ASI, L"HonorAwareness", {{L"INSTALAR", "14"}, {L"DESLIGAR", "-14"}}, false, nullptr},
-    {nullptr, L"Inimigo caído morre em 2 s", L"Com o Ped Damage, quem cai ferido morre em 2 segundos em vez de agonizar por 40. Assim as missões não esperam a pessoa morrer.", K_MARK, L"PedDamageOverhaul.ini", {{L"INSTALAR", "15"}, {L"VOLTAR AOS 40 S", "-15"}}, false, nullptr, "MaximumDyingStateTime = 2000\r"},
-    {nullptr, L"Masked", L"De máscara ou com a bandana levantada, a lei não te identifica e você não ganha recompensa no seu nome.", K_ASI, L"Masked", {{L"INSTALAR", "16"}, {L"DESLIGAR", "-16"}}, false, nullptr},
-    {nullptr, L"Sem atirador invisível", L"Tira o atirador que mata o Arthur na hora em New Austin e em Guarma. A lei continua atenta a você.", K_ASI, L"NoOutOfBoundsSnipers", {{L"INSTALAR", "17"}, {L"DESLIGAR", "-17"}}, false, nullptr},
-    {nullptr, L"Suçuarana perfeita", L"F10 a pé cria uma suçuarana morta, com pele perfeita, na sua frente. Era só para repor a pele que o jogo levou.", K_ASI, L"PeleSucuarana", {{L"INSTALAR", "18"}, {L"DESLIGAR", "-18"}}, false, L"TESTE"},
-    {nullptr, L"Fence sem itens de gangue", L"Tira do receptador os itens e armas de gangue compráveis e remove a faca de arremesso do Javier do seu inventário.", K_ASI, L"SemFacaJavier", {{L"INSTALAR", "19"}, {L"VOLTAR AO ORIGINAL", "-19"}}, false, nullptr},
-    {nullptr, L"Honra sempre no máximo", L"Desliga o sistema de honra: ela fica sempre no máximo.", K_ASI, L"AlwaysMaxHonor", {{L"INSTALAR", "20"}, {L"DESLIGAR", "-20"}}, false, nullptr},
-    {nullptr, L"No Wanted in Blackwater", L"O seu mod: sem Pinkertons \"por GPS\" na área proibida de Blackwater, reconhecimento só quando a lei te vê, volta para perto de onde você salvou e viagem do acampamento para Armadillo e Tumbleweed.\n\nO seu .ini é mantido ao reinstalar.", K_ASI, L"NoWantedInBlackwater", {{L"INSTALAR", "21"}, {L"DESLIGAR", "-21"}}, false, L"TESTE"},
+    {L"AJUSTES E EXTRAS", L"Fast Startup", L"Pula as telas de abertura e entra direto no modo história.", K_ASI, L"FastStartup", {{L"Instalar", "11"}, {L"Ligar", "+11"}, {L"Desligar", "-11"}}, false, nullptr},
+    {nullptr, L"Navy com recarga rápida", L"O revólver da Marinha recarrega em 2 s em vez de 2,7 s. Precisa do RDO ligado.", K_MARK, L"lml\\Red Dead Online Improvements\\data\\weapon_revolver_navy.ymt", {{L"Instalar", "12"}, {L"Voltar ao original", "-12"}}, false, nullptr, "AnimReloadRate value=\"2.12500000\""},
+    {nullptr, L"Tocha no inventário", L"A tocha fica guardada no inventário em vez de cair quando você a pega de novo. Precisa do RDO ligado.", K_MARK, L"lml\\Red Dead Online Improvements\\weapons.ymt", {{L"Instalar", "13"}, {L"Voltar ao original", "-13"}}, false, nullptr, "<AnimationLookupHash>weapon_thrown_dynamite</AnimationLookupHash>"},
+    {nullptr, L"Honor PLUS", L"Mostra a honra em número e quanto você ganha ou perde a cada ação.", K_ASI, L"HonorAwareness", {{L"Instalar", "14"}, {L"Desligar", "-14"}}, false, nullptr},
+    {nullptr, L"Inimigo caído morre em 2 s", L"Com o Ped Damage, quem cai ferido morre em 2 segundos em vez de agonizar por 40. Assim as missões não esperam a pessoa morrer.", K_MARK, L"PedDamageOverhaul.ini", {{L"Instalar", "15"}, {L"Voltar aos 40 s", "-15"}}, false, nullptr, "MaximumDyingStateTime = 2000\r"},
+    {nullptr, L"Masked", L"De máscara ou com a bandana levantada, a lei não te identifica e você não ganha recompensa no seu nome.", K_ASI, L"Masked", {{L"Instalar", "16"}, {L"Desligar", "-16"}}, false, nullptr},
+    {nullptr, L"Sem atirador invisível", L"Tira o atirador que mata o Arthur na hora em New Austin e em Guarma. A lei continua atenta a você.", K_ASI, L"NoOutOfBoundsSnipers", {{L"Instalar", "17"}, {L"Desligar", "-17"}}, false, nullptr},
+    {nullptr, L"Suçuarana perfeita", L"F10 a pé cria uma suçuarana morta, com pele perfeita, na sua frente. Era só para repor a pele que o jogo levou.", K_ASI, L"PeleSucuarana", {{L"Instalar", "18"}, {L"Desligar", "-18"}}, false, L"TESTE"},
+    {nullptr, L"Fence sem itens de gangue", L"Tira do receptador os itens e armas de gangue compráveis e remove a faca de arremesso do Javier do seu inventário.", K_ASI, L"SemFacaJavier", {{L"Instalar", "19"}, {L"Voltar ao original", "-19"}}, false, nullptr},
+    {nullptr, L"Honra sempre no máximo", L"Desliga o sistema de honra: ela fica sempre no máximo.", K_ASI, L"AlwaysMaxHonor", {{L"Instalar", "20"}, {L"Desligar", "-20"}}, false, nullptr},
+    {nullptr, L"No Wanted in Blackwater", L"O seu mod: sem Pinkertons \"por GPS\" na área proibida de Blackwater, reconhecimento só quando a lei te vê, volta para perto de onde você salvou e viagem do acampamento para Armadillo e Tumbleweed.\n\nO seu .ini é mantido ao reinstalar.", K_ASI, L"NoWantedInBlackwater", {{L"Instalar", "21"}, {L"Desligar", "-21"}}, false, L"TESTE"},
 
-    {L"RED DEAD ONLINE", L"Sessão privada", L"Cria uma sessão privada do Red Dead Online por arquivo: o startup.meta na pasta x64\\data do jogo, com um código no fim. Só entra na sua sessão quem tiver o mesmo arquivo com o mesmo código. Para jogar com amigos, eles usam o mesmo código, e um de vocês entra primeiro.\n\nAntes de entrar no Online, use \"Desinstalar todos\". O arquivo é um método de jogadores, não um recurso da Rockstar. Não conheço relato de ban por ele, mas um jogador contou que o launcher avisou sobre arquivos modificados, então não há garantia.\n\n\"Voltar ao público\" apaga o arquivo.", K_PRIVATE, L"x64\\data\\startup.meta", {{L"CRIAR SESSÃO PRIVADA", "!privada"}, {L"VOLTAR AO PÚBLICO", "!publica"}}, false, nullptr},
-
-    {L"PASTAS", L"Abrir a pasta do jogo", L"Abre a pasta do Red Dead Redemption 2 no Explorador.", K_FOLDER, nullptr, {{L"ABRIR", "!jogo"}}, false, nullptr},
-    {nullptr, L"Pasta de mods", L"Solte aqui os mods baixados: .zip, .7z, .rar, a pasta extraída ou o .asi com o .ini. Eles aparecem sozinhos em MODS BAIXADOS. Nada é instalado até você clicar em INSTALAR.", K_FOLDER, nullptr, {{L"ABRIR", "#inbox"}}, false, nullptr},
-    {nullptr, L"Abrir a pasta do launcher", L"Abre a pasta do INSTALAR.bat e dos zips dos mods da lista (arquivos).", K_FOLDER, nullptr, {{L"ABRIR", "!mods"}}, false, nullptr},
-    {nullptr, L"Alterar pasta do jogo", L"Procura o jogo no Steam, na Epic, no Rockstar Games Launcher e nos lugares comuns, ou deixa você escolher a pasta. Cada instalação tem seus próprios mods guardados.", K_FOLDER, nullptr, {{L"ALTERAR", "#trocarjogo"}}, false, nullptr},
+    {L"PASTAS", L"Abrir a pasta do jogo", L"Abre a pasta do Red Dead Redemption 2 no Explorador.", K_FOLDER, nullptr, {{L"Abrir", "!jogo"}}, false, nullptr},
+    {nullptr, L"Pasta de mods", L"Solte aqui os mods baixados: .zip, .7z, .rar, a pasta extraída ou o .asi com o .ini. Eles aparecem sozinhos em MODS BAIXADOS. Nada é instalado até você clicar em Instalar.", K_FOLDER, nullptr, {{L"Abrir", "#inbox"}}, false, nullptr},
+    {nullptr, L"Abrir a pasta do launcher", L"Abre a pasta do INSTALAR.bat e dos zips dos mods da lista (arquivos).", K_FOLDER, nullptr, {{L"Abrir", "!mods"}}, false, nullptr},
+    {nullptr, L"Alterar pasta do jogo", L"Procura o jogo no Steam, na Epic, no Rockstar Games Launcher e nos lugares comuns, ou deixa você escolher a pasta. Cada instalação tem seus próprios mods guardados.", K_FOLDER, nullptr, {{L"Alterar", "#trocarjogo"}}, false, nullptr},
 };
 static std::vector<Item> gItems;
 #define ITEMS gItems
@@ -94,7 +93,7 @@ static std::vector<Item> gItems;
 enum St { ST_UNKNOWN, ST_ON, ST_OFF, ST_ABSENT };
 static St gSt[256];
 static HWND gWnd;
-static bool gSavedMode(); static int modsState(); static const wchar_t* modsStateText(int s); static bool gPirateNow(); static bool gSessionBlockedNow(); static St dynState(int n); static const wchar_t* dynStatusAt(int n); static const wchar_t* dynMarkAt(int n); static bool dynBad(int n);
+static bool gSavedMode(); static bool gPirateNow(); static St dynState(int n); static bool dynBad(int n); static bool findActive(); static void layout(); static bool personOnline(int i);
 static std::wstring gDir, gGame, gBat;
 static bool gLoaderOn = false, gPrivate = false;
 static std::wstring gPrivatePwd;
@@ -102,19 +101,23 @@ static std::wstring privateFile() { return gGame + L"\\x64\\data\\startup.meta";
 static float S = 1.f;
 static inline int P(float v) { return (int)lroundf(v * S); }
 static const int BW = 1280, BH = 720;   // tamanho base (96 dpi)
-static const int HEADER_RULE_Y = 98;    // linha logo abaixo do titulo (sem legenda)
-static int gHeaderTitleTexts = 0;       // usado pelo autoteste: o cabecalho tem um unico texto de titulo
+static int gHeaderTitleTexts = 0;       // usado pelo autoteste: cada tela tem um unico texto de titulo
 static int W, H;
 
 // animacao
 static LARGE_INTEGER gFreq;
-static double now() { LARGE_INTEGER c; QueryPerformanceCounter(&c); return (double)c.QuadPart / gFreq.QuadPart; }
+static double gClock = 0; static bool gStill = false;   // testes: relogio parado; tudo ja no lugar final
+static double now() { if (gClock > 0) return gClock; LARGE_INTEGER c; QueryPerformanceCounter(&c); return (double)c.QuadPart / gFreq.QuadPart; }
+static float swift(float k) {   // curva cubic-bezier(.23, 1, .32, 1): sai rapido e pousa devagar
+    float t = k; for (int i = 0; i < 6; ++i) { float u = 1 - t, x = 3 * u * u * t * .23f + 3 * u * t * t * .32f + t * t * t - k, d = 3 * u * u * .23f + 6 * u * t * (.32f - .23f) + 3 * t * t * (1 - .32f); if (d < 1e-4f) break; t = std::min(1.f, std::max(0.f, t - x / d)); }
+    return 1 - (1 - t) * (1 - t) * (1 - t);
+}
 struct Anim { double t0 = 0, dur = 0; float from = 0, to = 0; bool on = false;
     void go(float f, float t, double d) { from = f; to = t; t0 = now(); dur = d; on = true; }
-    float val() const { if (!on) return to; double k = (now() - t0) / dur; if (k >= 1) return to; float e = 1 - (float)pow(1 - k, 3); return from + (to - from) * e; }
+    float val() const { if (!on || gStill) return to; double k = (now() - t0) / dur; return k >= 1 ? to : from + (to - from) * swift((float)k); }
     bool live() { if (on && now() - t0 >= dur) on = false; return on; } };
-static Anim aOpen, aSel, aScroll, aDetail, aToast, aModal, aHover[8], aTab, aConta;
-static int gSel = 5, gPrevSel = 5, gHoverRow = -1, gHoverBtn = -1;
+static Anim aOpen, aScroll, aModal, aConta, aScene, aPress;   // aScene: troca de tela; aPress: botao que acabou de ser apertado
+static int gSel = 0, gHoverRow = -1, gHoverBtn = -1;
 static float gScrollTarget = 0;
 static bool gTimer = false;
 
@@ -135,11 +138,12 @@ static std::vector<MB> gMB; static RECT gMBR[4]; static std::wstring gMTitle; st
 
 // recursos de desenho
 static HDC gBack, gBg; static HBITMAP gBackBmp, gBgBmp; static void* gBackBits; static void* gBgBits;
-static HBITMAP gBrushRed, gBrushDark, gRule, gWhite1; static int gBrushW, gBrushH, gRuleW;
-static HFONT fTitle, fH2, fH3, fN1, fN2, fSection, fItem, fItemB, fBody, fSmall, fSmallB, fLog, fToast, fBtn, fTab;
+static HBITMAP gBrushDark, gRule, gWhite1; static int gRuleW;
+static HFONT fTitle, fH2, fH3, fSection, fItem, fItemB, fBody, fSmall, fSmallB, fLog, fToast;
+static HFONT fWordOn, fWordOff, fBig, fPlay, fPlayS, fPart, fHead, fCode, fWho, fBrand, fNav, fName, fText, fLab, fSub, fLabS;   // telas (telas.inc)
 static const wchar_t* FACE = L"Special Elite";   // unica fonte do app, embutida (fonts/)
-static RECT rList, rDetail, rFooter, rClose, rMin, gFootBtn[5];
-static std::vector<RECT> gRowRects; static RECT gBtn[3]; static int gBtnAct[3]; static int gNBtn = 0;
+static RECT rList, rDetail, rFooter, rClose, rMin;
+static std::vector<RECT> gRowRects;
 static int gRowH, gSecH;
 
 // ============================================================ utilidades
@@ -202,13 +206,34 @@ static void blendBmp(HDC dst, int x, int y, int w, int h, HBITMAP src, int sw, i
     AlphaBlend(dst, x, y, w, h, m, 0, 0, sw, sh, bf);
     SelectObject(m, o); DeleteDC(m);
 }
+// Escurecer ou misturar a janela inteira pelo GDI custava de 3 a 11 ms por quadro. Os bitmaps do app ficam na memoria (32 bits),
+// entao a conta e feita direto neles, 4 pixels por vez. Fora desse caso (outro tipo de DC, recorte que nao e retangulo) o GDI faz.
+static bool pixels(HDC dc, uint32_t*& base, int& stride, int& high) {
+    DIBSECTION ds; if (GetObjectW(GetCurrentObject(dc, OBJ_BITMAP), sizeof ds, &ds) != sizeof ds || !ds.dsBm.bmBits || ds.dsBm.bmBitsPixel != 32) return false;   // todo bitmap do app sai do makeDib: 32 bits, de cima para baixo
+    base = (uint32_t*)ds.dsBm.bmBits; stride = ds.dsBm.bmWidth; high = ds.dsBm.bmHeight; return true;
+}
+static void mixSpan(uint32_t* d, const uint32_t* s, uint32_t color, int n, int a) {   // s nulo: cor unica
+    const __m128i z = _mm_setzero_si128(), half = _mm_set1_epi16(128), va = _mm_set1_epi16((short)a), vi = _mm_set1_epi16((short)(255 - a)), one = _mm_set1_epi32((int)color);
+    auto mix4 = [&](__m128i x, __m128i y) {
+        auto ch = [&](__m128i p, __m128i q) { __m128i t = _mm_add_epi16(_mm_add_epi16(_mm_mullo_epi16(p, vi), _mm_mullo_epi16(q, va)), half); return _mm_srli_epi16(_mm_add_epi16(t, _mm_srli_epi16(t, 8)), 8); };
+        return _mm_packus_epi16(ch(_mm_unpacklo_epi8(x, z), _mm_unpacklo_epi8(y, z)), ch(_mm_unpackhi_epi8(x, z), _mm_unpackhi_epi8(y, z))); };
+    int i = 0; for (; i + 4 <= n; i += 4) _mm_storeu_si128((__m128i*)(d + i), mix4(_mm_loadu_si128((const __m128i*)(d + i)), s ? _mm_loadu_si128((const __m128i*)(s + i)) : one));
+    for (; i < n; ++i) d[i] = (uint32_t)_mm_cvtsi128_si32(mix4(_mm_cvtsi32_si128((int)d[i]), _mm_cvtsi32_si128((int)(s ? s[i] : color))));
+}
+static bool mixArea(HDC dst, RECT r, HDC src, int sx, int sy, uint32_t color, int a) {
+    RECT c; int kind = GetClipBox(dst, &c); if (kind == NULLREGION) return true; if (kind != SIMPLEREGION) return false;
+    uint32_t *d, *s = nullptr; int dw, dh, sw = 0, sh = 0; if (!pixels(dst, d, dw, dh) || (src && !pixels(src, s, sw, sh))) return false;
+    const int ox = sx - r.left, oy = sy - r.top; RECT q; if (!IntersectRect(&q, &r, &c)) return true; POINT o; GetViewportOrgEx(dst, &o);
+    if (q.left + o.x < 0 || q.top + o.y < 0 || q.right + o.x > dw || q.bottom + o.y > dh) return false;
+    if (s && (q.left + ox < 0 || q.top + oy < 0 || q.right + ox > sw || q.bottom + oy > sh)) return false;
+    GdiFlush(); for (int y = q.top; y < q.bottom; ++y) mixSpan(d + (size_t)(y + o.y) * dw + q.left + o.x, s ? s + (size_t)(y + oy) * sw + q.left + ox : nullptr, color, q.right - q.left, a);
+    return true;
+}
 static void fillAlpha(HDC dst, RECT r, COLORREF c, int alpha) {   // retangulo translucido
-    if (alpha <= 0) return;
-    HDC m = CreateCompatibleDC(dst); HGDIOBJ o = SelectObject(m, gWhite1);
-    void* bits = nullptr; DIBSECTION ds; GetObject(gWhite1, sizeof ds, &ds); bits = ds.dsBm.bmBits;
-    ((uint32_t*)bits)[0] = 0xFF000000 | (GetRValue(c) << 16) | (GetGValue(c) << 8) | GetBValue(c);
-    BLENDFUNCTION bf{AC_SRC_OVER, 0, (BYTE)(alpha > 255 ? 255 : alpha), 0};
-    AlphaBlend(dst, r.left, r.top, r.right - r.left, r.bottom - r.top, m, 0, 0, 1, 1, bf);
+    if (alpha <= 0 || r.right <= r.left || r.bottom <= r.top) return; if (alpha > 255) alpha = 255;
+    const uint32_t color = 0xFF000000 | (GetRValue(c) << 16) | (GetGValue(c) << 8) | GetBValue(c); if (mixArea(dst, r, nullptr, 0, 0, color, alpha)) return;
+    HDC m = CreateCompatibleDC(dst); HGDIOBJ o = SelectObject(m, gWhite1); DIBSECTION ds; GetObject(gWhite1, sizeof ds, &ds); GdiFlush(); ((uint32_t*)ds.dsBm.bmBits)[0] = color;
+    BLENDFUNCTION bf{AC_SRC_OVER, 0, (BYTE)alpha, 0}; AlphaBlend(dst, r.left, r.top, r.right - r.left, r.bottom - r.top, m, 0, 0, 1, 1, bf);
     SelectObject(m, o); DeleteDC(m);
 }
 static HFONT mkFont(float size, int weight = FW_NORMAL, bool italic = false) {
@@ -231,9 +256,8 @@ static COLORREF mix(COLORREF a, COLORREF b, float t) {
     return RGB(GetRValue(a) + (GetRValue(b) - GetRValue(a)) * t, GetGValue(a) + (GetGValue(b) - GetGValue(a)) * t, GetBValue(a) + (GetBValue(b) - GetBValue(a)) * t);
 }
 static const COLORREF C_WHITE = RGB(236, 230, 218), C_DIM = RGB(150, 142, 128), C_FAINT = RGB(96, 90, 80), C_RED = RGB(178, 24, 22),
-                      C_REDHI = RGB(220, 52, 44), C_GOLD = RGB(206, 176, 108), C_GREEN = RGB(128, 176, 92), C_BG = RGB(14, 12, 11);
+                      C_REDHI = RGB(220, 52, 44), C_GOLD = RGB(206, 176, 108), C_GREEN = RGB(128, 176, 92);
 
-static const wchar_t* langMark() { static std::wstring s; s = LANG_NAME[gLang]; CharUpperBuffW(&s[0], (DWORD)s.size()); return s.c_str(); }
 // autoteste (--check-header): anota textos que nao cabem no lugar, em qualquer idioma
 static std::vector<std::wstring> gNoFit;
 static void checkFit(const std::wstring& what, int w, int maxW) {
@@ -241,8 +265,6 @@ static void checkFit(const std::wstring& what, int w, int maxW) {
     if (gNoFit.size() < 50 && std::find(gNoFit.begin(), gNoFit.end(), l) == gNoFit.end()) gNoFit.push_back(l);
 }
 
-static const wchar_t* personStatus(int i); static const wchar_t* personMark(int i); static bool personGold(int i); static bool personOnline(int i); static bool findActive();
-static void drawFindField(HDC dc, const RECT& r, int ty, bool sel, int nameW); static int drawPersonHead(HDC m, int i, int y, int w);
 // ============================================================ status dos mods
 // Procura um texto dentro de um arquivo; so rele quando o tamanho ou a data mudam.
 struct MarkCache { std::wstring path; ULONGLONG size = 0; FILETIME ft{}; int result = -1; };
@@ -270,9 +292,28 @@ static int fileHasMarker(int idx, const std::wstring& path, const char* marker) 
     c.path = path; c.size = sz; c.ft = fa.ftLastWriteTime; c.result = res;
     return res;
 }
+static St probeItem(const Item& it, int cache) {   // olha a pasta do jogo; cache = lugar do texto ja procurado (K_MARK)
+    std::wstring g = gGame + L"\\", lml = g + L"lml\\", guarda = g + L"mods_desligados\\"; auto two = [&](const std::wstring& on, const std::wstring& off) { return exists(on) ? ST_ON : exists(off) ? ST_OFF : ST_ABSENT; };
+    switch (it.kind) {
+        case K_ASI: return two(g + it.probe + L".asi", g + it.probe + L".asi.off");
+        case K_LML: return two(lml + it.probe, guarda + it.probe);
+        case K_BASE: return exists(g + it.probe) ? ST_ON : ST_ABSENT;
+        case K_GLOBAL: return two(g + L"dinput8.dll", g + L"dinput8.dll.off");
+        case K_RDO: return two(lml + L"Red Dead Online Improvements", guarda + L"Red Dead Online Improvements");
+        case K_WHY: return two(lml + L"WhyEm's DLC", guarda + L"WhyEm's DLC");
+        case K_CLOTHOFF: return exists(lml + L"Red Dead Online Improvements") || exists(lml + L"WhyEm's DLC") ? ST_ON : ST_OFF;
+        case K_REMOVEALL: return gSavedMode() ? ST_ON : ST_OFF;
+        case K_RESTORE: case K_LANG: case K_ANIM: return ST_ON;
+        case K_DYN: return dynState(it.dyn);
+        case K_PERSON: return personOnline(it.dyn) ? ST_ON : ST_UNKNOWN;
+        case K_PRIVATE: return gPrivate ? ST_ON : ST_OFF;
+        case K_MARK: { int r = fileHasMarker(cache, g + it.probe, it.marker); return r == 1 ? ST_ON : r == 0 ? ST_OFF : ST_ABSENT; }
+        default: return ST_UNKNOWN;
+    }
+}
+static int gModsOn = 0, gModsHave = 0; static bool gModsOff = false; static void countMods();   // ligados; instalados, ligados ou nao; todos desligados
 static void refreshStatus() {
-    std::wstring g = gGame + L"\\", lml = g + L"lml\\", guarda = g + L"mods_desligados\\";
-    gLoaderOn = exists(g + L"dinput8.dll");
+    gLoaderOn = exists(gGame + L"\\dinput8.dll");
     gPrivate = exists(privateFile()); gPrivatePwd.clear();
     if (gPrivate) {   // senha = ultima linha nao vazia depois do fechamento do XML
         FILE* f = _wfopen(privateFile().c_str(), L"rb");
@@ -284,57 +325,19 @@ static void refreshStatus() {
             }
             fclose(f); }
     }
-    for (int i = 0; i < NITEMS; ++i) {
-        const Item& it = ITEMS[i]; St s = ST_UNKNOWN;
-        switch (it.kind) {
-            case K_ASI: s = exists(g + it.probe + L".asi") ? ST_ON : exists(g + it.probe + L".asi.off") ? ST_OFF : ST_ABSENT; break;
-            case K_LML: s = exists(lml + it.probe) ? ST_ON : exists(guarda + it.probe) ? ST_OFF : ST_ABSENT; break;
-            case K_BASE: s = exists(g + it.probe) ? ST_ON : ST_ABSENT; break;
-            case K_GLOBAL: s = gLoaderOn ? ST_ON : exists(g + L"dinput8.dll.off") ? ST_OFF : ST_ABSENT; break;
-            case K_RDO: s = exists(lml + L"Red Dead Online Improvements") ? ST_ON : exists(guarda + L"Red Dead Online Improvements") ? ST_OFF : ST_ABSENT; break;
-            case K_WHY: s = exists(lml + L"WhyEm's DLC") ? ST_ON : exists(guarda + L"WhyEm's DLC") ? ST_OFF : ST_ABSENT; break;
-            case K_CLOTHOFF: s = (exists(lml + L"Red Dead Online Improvements") || exists(lml + L"WhyEm's DLC")) ? ST_ON : ST_OFF; break;
-            case K_REMOVEALL: s = gSavedMode() ? ST_ON : ST_OFF; break;
-            case K_RESTORE: case K_LANG: s = ST_ON; break;
-            case K_DYN: s = dynState(it.dyn); break;
-            case K_PERSON: s = personOnline(it.dyn) ? ST_ON : ST_UNKNOWN; break;
-            case K_PRIVATE: s = gPrivate ? ST_ON : ST_OFF; break;
-            case K_MARK: { int r = fileHasMarker(i, g + it.probe, it.marker); s = r == 1 ? ST_ON : r == 0 ? ST_OFF : ST_ABSENT; break; }
-            default: s = ST_UNKNOWN;
-        }
-        gSt[i] = s;
-    }
-}
-static const wchar_t* statusText(int i) {
-    const Item& it = ITEMS[i];
-    if (it.kind == K_GLOBAL) return gSt[i] == ST_ON ? T(L"CARREGADOR LIGADO") : gSt[i] == ST_OFF ? T(L"CARREGADOR DESLIGADO") : T(L"BASE NÃO INSTALADA");
-    if (it.kind == K_CLOTHOFF) return gSt[i] == ST_ON ? T(L"HÁ UM MOD DE ROUPA LIGADO") : T(L"NENHUM MOD DE ROUPA LIGADO");
-    if (it.kind == K_RDO && (it.acts[0].op[0] == 'O' || it.acts[0].op[0] == 'V')) return gSt[i] == ST_ON ? T(L"RDO LIGADO (VERSÃO NÃO IDENTIFICADA)") : T(L"RDO NÃO ESTÁ LIGADO");
-    if (it.kind == K_DYN) return dynStatusAt(it.dyn);
-    if (it.kind == K_PERSON) return personStatus(it.dyn);
-    if (it.kind == K_LANG || it.kind == K_FIND || it.kind == K_NOTE) return nullptr;   // o idioma atual ja aparece na lista
-    if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gPirateNow()) return T(L"CÓPIA PIRATA: O ONLINE NÃO FUNCIONA");
-    if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gSessionBlockedNow()) return T(L"MODS INSTALADOS: DESINSTALE ANTES DO ONLINE");
-    if (it.kind == K_SESSION || it.kind == K_GUEST) return nullptr;
-    if (it.kind == K_RESTORE) return T(L"MODS GUARDADOS FORA DO JOGO");
-    if (it.kind == K_REMOVEALL) return gSavedMode() ? T(L"MODS GUARDADOS FORA DO JOGO") : nullptr;
-    if (gSavedMode() && (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_GLOBAL || it.kind == K_RDO || it.kind == K_WHY || it.kind == K_MARK || it.kind == K_CLOTHOFF)) return T(L"GUARDADO PARA RESTAURAR");
-    if (it.kind == K_PRIVATE) { static std::wstring s; s = gPrivate ? F(L"SESSÃO PRIVADA · CÓDIGO: {}", {gPrivatePwd.empty() ? std::wstring(T(L"(SEM CÓDIGO)")) : gPrivatePwd}) : std::wstring(T(L"SESSÃO PÚBLICA")); return s.c_str(); }
-    if (it.kind == K_MARK && gSt[i] == ST_ABSENT) return wcsstr(it.probe, L"Red Dead Online") ? T(L"PRECISA DO RDO LIGADO") : T(L"PRECISA DO PED DAMAGE");
-    switch (gSt[i]) { case ST_ON: return T(L"LIGADO"); case ST_OFF: return T(L"DESLIGADO"); case ST_ABSENT: return T(L"NÃO INSTALADO"); default: return nullptr; }
+    for (int i = 0; i < NITEMS; ++i) gSt[i] = probeItem(ITEMS[i], i);
+    countMods(); if (gBack) layout();
 }
 // Botoes visiveis do item (some LIGAR se ja esta ligado, some DESLIGAR se nao esta ligado)
 static int visibleActs(int i, int out[3]) {
     const Item& it = ITEMS[i]; int n = 0; bool saved = gSavedMode();
-    if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gSessionBlockedNow()) {   // so sobra "voltar ao publico", que e inofensivo
-        if (it.kind == K_PRIVATE && gPrivate && !gPirateNow()) { for (int k = 0; k < 3 && it.acts[k].label; ++k) if (!strcmp(it.acts[k].op, "!publica")) { out[n++] = k; } return n; }
-        return 0; }
+    if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gPirateNow()) return 0;
     for (int k = 0; k < 3 && it.acts[k].label; ++k) {
         const char* op = it.acts[k].op;
         if (op[0] == '+' && gSt[i] == ST_ON) continue;
         if (op[0] == '+' && gSt[i] == ST_ABSENT) continue;
         if (op[0] == '-' && it.kind != K_NONE && gSt[i] != ST_ON) continue;
-        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#adicionar") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strncmp(op, "#gente:", 7) && strncmp(op, "#sala:", 6) && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
+        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#adicionar") && strcmp(op, "#idioma") && strcmp(op, "#animacoes") && strcmp(op, "#conta") && strncmp(op, "#gente:", 7) && strncmp(op, "#sala:", 6) && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
         if (!strcmp(op, "!publica") && !gPrivate) continue;
         out[n++] = k;
     }
@@ -342,62 +345,15 @@ static int visibleActs(int i, int out[3]) {
 }
 static std::wstring actLabel(int i, int k) {
     const Item& it = ITEMS[i]; const char* op = it.acts[k].op;
-    if (k == 0 && op[0] != '!' && it.kind == K_ASI && gSt[i] == ST_OFF && !it.acts[1].label) return T(L"LIGAR");
-    if (k == 0 && op[0] != '!' && it.kind == K_ASI && gSt[i] == ST_OFF && it.acts[1].op[0] == '-') return T(L"LIGAR");
-    if (!strcmp(op, "!privada") && gPrivate) return T(L"TROCAR CÓDIGO");
-    if (k == 0 && it.kind == K_MARK && gSt[i] == ST_OFF) return T(L"LIGAR");
-    if (k == 0 && (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_MARK) && gSt[i] == ST_ON) return T(L"REINSTALAR");
+    if (k == 0 && op[0] != '!' && it.kind == K_ASI && gSt[i] == ST_OFF && !it.acts[1].label) return T(L"Ligar");
+    if (k == 0 && op[0] != '!' && it.kind == K_ASI && gSt[i] == ST_OFF && it.acts[1].op[0] == '-') return T(L"Ligar");
+    if (!strcmp(op, "!privada") && gPrivate) return T(L"Trocar código");
+    if (k == 0 && it.kind == K_MARK && gSt[i] == ST_OFF) return T(L"Ligar");
+    if (k == 0 && (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_MARK) && gSt[i] == ST_ON) return T(L"Reinstalar");
     return it.acts[k].label;
 }
 
-// ============================================================ layout
-static void layout() {
-    gRowH = P(34); gSecH = P(46);
-    rList = {P(262), P(HEADER_RULE_Y + 14), P(690), P(636)};
-    rDetail = {P(736), P(HEADER_RULE_Y + 14), P(1232), P(636)};
-    rFooter = {P(48), P(652), P(1232), P(700)};
-    rClose = {W - P(52), P(18), W - P(18), P(52)};
-    rMin = {W - P(92), P(18), W - P(58), P(52)};
-    gRowRects.assign(NITEMS, RECT{});
-    int y = 0;
-    for (int i = 0; i < NITEMS; ++i) {
-        if (ITEMS[i].section) y += gSecH;
-        gRowRects[i] = {0, y, rList.right - rList.left, y + gRowH};
-        y += gRowH;
-    }
-}
-static int contentHeight() { return gRowRects.empty() ? 0 : gRowRects.back().bottom + P(10); }
-static float maxScroll() { int m = contentHeight() - (rList.bottom - rList.top); return m > 0 ? (float)m : 0.f; }
-static void ensureVisible(int i) {
-    float top = (float)gRowRects[i].top - (ITEMS[i].section ? gSecH : 0), bot = (float)gRowRects[i].bottom + P(6);
-    float view = (float)(rList.bottom - rList.top);
-    float t = gScrollTarget;
-    if (top < t) t = top; if (bot > t + view) t = bot - view;
-    if (t < 0) t = 0; if (t > maxScroll()) t = maxScroll();
-    if (t != gScrollTarget) { aScroll.go(aScroll.val(), t, 0.22); gScrollTarget = t; }
-}
-
-// ============================================================ fundo (gerado uma vez)
-static void buildBackground() {
-    if (gBg) { DeleteDC(gBg); DeleteObject(gBgBmp); }
-    gBgBmp = makeDib(W, H, &gBgBits, &gBg);
-    uint32_t* px = (uint32_t*)gBgBits;
-    float cx = W * 0.42f, cy = H * 0.40f, rmax = sqrtf((float)W * W + (float)H * H) * 0.62f;
-    for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) {
-        float blot = vnoise2(x / (W * 0.18f), y / (H * 0.18f), 5) * 0.6f + vnoise2(x / (W * 0.05f), y / (H * 0.05f), 9) * 0.4f;
-        float d = sqrtf((x - cx) * (x - cx) + (y - cy) * (y - cy)) / rmax;
-        float vig = 1.f - 0.62f * smooth(0.25f, 1.05f, d);
-        float grain = (rnd(x + y * 7919, 3) - 0.5f) * 9.f;
-        float r = (17 + blot * 13) * vig + grain, g = (14 + blot * 10) * vig + grain, b = (12 + blot * 8) * vig + grain;
-        if (y < P(HEADER_RULE_Y)) { float k = 1 - (float)y / P(HEADER_RULE_Y); r -= 4 * k; g -= 4 * k; b -= 4 * k; }
-        auto cl = [](float v) { return (uint32_t)(v < 0 ? 0 : v > 255 ? 255 : v); };
-        px[y * W + x] = 0xFF000000 | (cl(r) << 16) | (cl(g) << 8) | cl(b);
-    }
-    // moldura fina
-    HPEN pen = CreatePen(PS_SOLID, 1, RGB(48, 42, 36)); HGDIOBJ op = SelectObject(gBg, pen); HGDIOBJ ob = SelectObject(gBg, GetStockObject(NULL_BRUSH));
-    Rectangle(gBg, 0, 0, W, H); SelectObject(gBg, op); SelectObject(gBg, ob); DeleteObject(pen);
-}
-
+static void buildBackground(); static void drawArt(HDC dc, int id, RECT r, int alpha = 255);   // arte.inc
 static float gForceScale = 0;   // --scale (teste)
 static void createResources() {
     HDC sdc = GetDC(nullptr); int dpi = GetDeviceCaps(sdc, LOGPIXELSY); ReleaseDC(nullptr, sdc);
@@ -409,17 +365,19 @@ static void createResources() {
     W = P(BW); H = P(BH);
     gBackBmp = makeDib(W, H, &gBackBits, &gBack);
     buildBackground();
-    gBrushW = P(530); gBrushH = P(40);
-    gBrushRed = makeBrush(gBrushW, gBrushH, 172, 22, 20, 1234, 0.92f);
+    gRowH = P(34);
     gBrushDark = makeBrush(P(900), P(130), 6, 5, 4, 777, 1.0f);
     gRuleW = P(1184); gRule = makeRule(gRuleW, 2);
     void* b1; gWhite1 = makeDib(1, 1, &b1);
-    fTitle = mkFont(51); fH2 = mkFont(37); fSection = mkFont(17); fToast = mkFont(42); fBtn = mkFont(20); fTab = mkFont(23);
-    fH3 = mkFont(29); fN1 = mkFont(15); fN2 = mkFont(12.6f);   // para o que e comprido demais em algum idioma
+    fTitle = mkFont(51); fH2 = mkFont(37); fSection = mkFont(17); fToast = mkFont(42); fH3 = mkFont(29);
+    fWordOn = mkFont(78); fWordOff = mkFont(46); fBig = mkFont(38); fPlay = mkFont(36); fPlayS = mkFont(23); fPart = mkFont(32); fHead = mkFont(24); fCode = mkFont(26); fWho = mkFont(22);
+    fBrand = mkFont(25); fNav = mkFont(20); fName = mkFont(20); fText = mkFont(18); fLab = mkFont(17); fSub = mkFont(16); fLabS = mkFont(15);
     fItem = mkFont(16.5f); fItemB = mkFont(16.5f, FW_BOLD); fBody = mkFont(15.5f);
     fSmall = mkFont(12.5f); fSmallB = mkFont(12.5f, FW_BOLD); fLog = mkFont(12.5f, FW_NORMAL, true);
     layout();
 }
+
+#include "anima.inc"
 
 // ============================================================ desenho
 // Onde a tinta do texto cai de verdade, em pixels a partir do ponto em que ele e desenhado. O retangulo da fonte tem folga
@@ -481,87 +439,6 @@ static HBITMAP eyeBmp(int w, int h) {   // desenha 8 vezes maior e reduz, para a
         px[y * w + x] = (uint32_t)(255 * (e + m) / t) << 24 | ch(GetRValue(ink), GetRValue(mark)) << 16 | ch(GetGValue(ink), GetGValue(mark)) << 8 | ch(GetBValue(ink), GetBValue(mark)); }
     GdiFlush(); DeleteDC(d); DeleteObject(b); return out;
 }
-static void drawWinButtons(HDC dc);
-static void drawHeader(HDC dc, float open) {
-    int dy = (int)((1 - open) * P(10));
-    Ink cap = inkOf(dc, fTitle, L"D"); int ch = cap.b - cap.t, eh = MulDiv(ch, 6, 5), ew = MulDiv(eh, OLHO_W, OLHO_H), tx = P(48) + ew + P(14);   // o olho e um pouco mais alto que as letras, no meio delas
-    blendBmp(dc, P(48), P(20) + dy + cap.t - (eh - ch) / 2, ew, eh, eyeBmp(ew, eh), ew, eh, 255);
-    text(dc, fTitle, tx, P(20) + dy, L"DEADEYE LAUNCHER", C_WHITE, P(2)); ++gHeaderTitleTexts;
-    drawWinButtons(dc);
-    blendBmp(dc, P(48), P(HEADER_RULE_Y), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
-}
-static void drawWinButtons(HDC dc) {   // minimizar / fechar
-    COLORREF cm = gHoverBtn == 100 ? C_WHITE : C_DIM, cc = gHoverBtn == 101 ? C_REDHI : C_DIM;
-    HPEN pm = CreatePen(PS_SOLID, P(2), cm); HGDIOBJ o1 = SelectObject(dc, pm);
-    MoveToEx(dc, rMin.left + P(10), (rMin.top + rMin.bottom) / 2 + P(4), nullptr); LineTo(dc, rMin.right - P(10), (rMin.top + rMin.bottom) / 2 + P(4));
-    SelectObject(dc, o1); DeleteObject(pm);
-    HPEN pc = CreatePen(PS_SOLID, P(2), cc); o1 = SelectObject(dc, pc);
-    int m = P(11);
-    MoveToEx(dc, rClose.left + m, rClose.top + m, nullptr); LineTo(dc, rClose.right - m, rClose.bottom - m);
-    MoveToEx(dc, rClose.right - m, rClose.top + m, nullptr); LineTo(dc, rClose.left + m, rClose.bottom - m);
-    SelectObject(dc, o1); DeleteObject(pc);
-}
-
-static void drawList(HDC dc, float open) {
-    int scroll = (int)aScroll.val();
-    HRGN clip = CreateRectRgn(rList.left - P(8), rList.top, rList.right + P(8), rList.bottom); SelectClipRgn(dc, clip);
-    int ox = rList.left + (int)((1 - open) * -P(18));
-    // destaque de passagem do mouse
-    if (gHoverRow >= 0 && gHoverRow != gSel && !gModal) {
-        RECT r = gRowRects[gHoverRow]; OffsetRect(&r, ox, rList.top - scroll);
-        fillAlpha(dc, r, C_WHITE, 14);
-    }
-    // pincelada vermelha que desliza ate o item escolhido
-    float sy = aSel.val();
-    int by = rList.top - scroll + (int)sy - (gBrushH - gRowH) / 2;
-    blendBmp(dc, ox - P(14), by, gBrushW, gBrushH, gBrushRed, gBrushW, gBrushH, (int)(255 * open));
-    for (int i = 0; i < NITEMS; ++i) {
-        const Item& it = ITEMS[i];
-        RECT r = gRowRects[i]; OffsetRect(&r, ox, rList.top - scroll);
-        if (r.bottom < rList.top - gSecH || r.top > rList.bottom + gSecH) continue;
-        if (it.section) {
-            textCapsV(dc, fSection, r.left, r.top - gSecH + P(8), gSecH - P(12), it.section, C_DIM, P(3));
-            if (int ms = i == 0 ? modsState() : 0) {   // estado dos mods, na linha do primeiro grupo
-                const wchar_t* t = modsStateText(ms); COLORREF mc = ms == 1 ? C_REDHI : ms == 2 ? C_GOLD : C_GREEN; int x = r.right - P(18) - textW(dc, fSection, t, P(2)) + P(2), top = r.top - gSecH + P(8), h = gSecH - P(12), d = P(9);
-                textCapsV(dc, fSection, x, top, h, t, mc, P(2)); drawRound(dc, x - P(9) - d, top + (h - d) / 2, d, d, d / 2.f, mc);
-                checkFit(L"estado dos mods", textW(dc, fSection, it.section, P(3)) + P(30) + (r.right - x), r.right - r.left); }
-        }
-        bool sel = i == gSel;
-        int ty = r.top + (gRowH - P(21)) / 2;
-        COLORREF c = sel ? RGB(255, 250, 242) : (i == gHoverRow ? C_WHITE : RGB(206, 199, 186));
-        int nameRight = r.right - P(18);   // nome corta com "..." antes do marcador da direita
-        { const wchar_t* mk = it.kind == K_DYN ? dynMarkAt(it.dyn) : (gSt[i] == ST_ON || gSt[i] == ST_OFF) ? T(L"DESLIGADO") : nullptr;
-          if (it.kind == K_PRIVATE && gPrivate) mk = T(L"PRIVADA");
-          if (it.kind == K_LANG) mk = langMark(); if (it.kind == K_PERSON) mk = personMark(it.dyn);
-          if (mk) nameRight -= textW(dc, fSection, mk, P(2)) + P(14); }
-        { RECT nr = {r.left + P(14), ty - P(2), nameRight, ty + P(26)}; HGDIOBJ of = SelectObject(dc, sel ? fItemB : fItem); SetTextColor(dc, c); SetBkMode(dc, TRANSPARENT);
-          DrawTextW(dc, it.name, -1, &nr, DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | DT_TOP); SelectObject(dc, of); }
-        if (it.kind == K_FIND) { int nw = textSize(dc, fItemB, it.name).cx; drawFindField(dc, r, ty, sel, nw); checkFit(L"campo de procurar", nw + P(230), r.right - r.left); continue; }
-        // marcador de estado a direita
-        const wchar_t* mark = nullptr; COLORREF mc = C_FAINT;
-        if (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_RDO || it.kind == K_WHY || it.kind == K_MARK) {
-            if (gSt[i] == ST_ON) { mark = T(L"LIGADO"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
-            else if (gSt[i] == ST_OFF) { mark = T(L"DESLIGADO"); mc = sel ? RGB(240, 220, 214) : C_DIM; }
-        }
-        if (it.kind == K_PRIVATE && gPrivate) { mark = T(L"PRIVADA"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
-        if (it.kind == K_LANG) { mark = langMark(); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
-        if (it.kind == K_PERSON && (mark = personMark(it.dyn))) mc = personGold(it.dyn) ? (sel ? RGB(255, 236, 200) : C_GOLD) : sel ? RGB(240, 220, 214) : C_DIM;
-        if (it.kind == K_DYN) { mark = dynMarkAt(it.dyn); int s2 = gSt[i]; mc = s2 == ST_ON ? (sel ? RGB(255, 236, 200) : C_GOLD) : s2 == ST_OFF ? (sel ? RGB(240, 220, 214) : C_DIM) : dynBad(it.dyn) ? (sel ? RGB(255, 210, 200) : C_REDHI) : (sel ? RGB(255, 236, 200) : C_GOLD); }
-        if (gSavedMode() && mark && (!wcscmp(mark, T(L"LIGADO")) || !wcscmp(mark, T(L"DESLIGADO"))) && it.kind != K_DYN) mark = nullptr;
-        if (mark) { int mw = textW(dc, fSection, mark, P(2)) - P(2); textCapsV(dc, fSection, r.right - mw - P(18), r.top, gRowH, mark, mc, P(2)); }
-    }
-    SelectClipRgn(dc, nullptr); DeleteObject(clip);
-    // barra de rolagem fina
-    float ms = maxScroll();
-    if (ms > 0) {
-        int vh = rList.bottom - rList.top; float frac = vh / (float)(vh + ms);
-        int th = (int)(vh * frac), ty = rList.top + (int)((vh - th) * (aScroll.val() / ms));
-        RECT t = {rList.right + P(16), ty, rList.right + P(19), ty + th};
-        fillAlpha(dc, RECT{rList.right + P(16), rList.top, rList.right + P(19), rList.bottom}, C_WHITE, 18);
-        fillAlpha(dc, t, C_WHITE, 90);
-    }
-}
-
 static void drawWrapped(HDC dc, HFONT f, RECT r, const std::wstring& s, COLORREF c) {
     HGDIOBJ o = SelectObject(dc, f); SetTextColor(dc, c); SetBkMode(dc, TRANSPARENT);
     DrawTextW(dc, s.c_str(), (int)s.size(), &r, DT_WORDBREAK | DT_NOPREFIX | DT_EXPANDTABS);
@@ -572,132 +449,31 @@ static int wrappedHeight(HDC dc, HFONT f, int w, const std::wstring& s) {
     DrawTextW(dc, s.c_str(), (int)s.size(), &r, DT_WORDBREAK | DT_NOPREFIX | DT_CALCRECT); SelectObject(dc, o); return r.bottom;
 }
 
-static void drawDetail(HDC dc, int i, float alpha, int slide) {
-    if (alpha <= 0.01f) return;
-    // desenha num buffer separado e mistura com a opacidade da animacao
-    int w = rDetail.right - rDetail.left, h = rDetail.bottom - rDetail.top;
-    void* bits; HDC m; HBITMAP bmp = makeDib(w, h, &bits, &m);
-    BitBlt(m, 0, 0, w, h, dc, rDetail.left, rDetail.top, SRCCOPY);
-    const Item& it = ITEMS[i];
-    int y = P(2) + slide, x = 0; std::wstring name = it.name;
-    if (it.kind == K_PERSON) y = drawPersonHead(m, it.dyn, y, w);
-    else {
-    if (!name.empty()) CharUpperBuffW(&name[0], (DWORD)name.size());
-    // titulo pode quebrar em 2 linhas
-    int th = wrappedHeight(m, fH2, w, name);
-    drawWrapped(m, fH2, RECT{0, y, w, y + th}, name, C_WHITE);
-    y += th + P(4);
-    const wchar_t* st = statusText(i);
-    if (it.tag) {
-        int tw = textW(m, fSection, it.tag, P(2)) - P(2);
-        RECT tr = {x, y, x + tw + P(18), y + P(24)};
-        HBRUSH b = CreateSolidBrush(C_RED); FillRect(m, &tr, b); DeleteObject(b);
-        textCapsV(m, fSection, x + P(9), tr.top, P(24), it.tag, RGB(255, 244, 236), P(2));
-        x += tw + P(30);
-    }
-    if (st) {
-        COLORREF c = gSt[i] == ST_ON ? C_GOLD : gSt[i] == ST_OFF ? C_DIM : C_FAINT;
-        textCapsV(m, fSection, x, y, P(24), st, c, P(2)); checkFit(L"estado: " + std::wstring(st), x + textW(m, fSection, st, P(2)) - P(2), w);
-    }
-    y += st || it.tag ? P(36) : P(10);   // sem estado: a linha vem logo abaixo do titulo
-    }
-    blendBmp(m, 0, y, w, 2, gRule, gRuleW, 2, 200);
-    y += P(18);
-    bool hasDesc = it.desc && *it.desc; int dh = hasDesc ? wrappedHeight(m, fBody, w - P(10), it.desc) : 0;
-    if (hasDesc) drawWrapped(m, fBody, RECT{0, y, w - P(10), y + dh}, it.desc, RGB(214, 207, 194));
-    y += dh + P(hasDesc ? 26 : 8);
-    // botoes de acao
-    int acts[3]; int n = visibleActs(i, acts); gNBtn = n;
-    int bx = 0;
-    for (int k = 0; k < n; ++k) {
-        std::wstring lab = actLabel(i, acts[k]);
-        int lw = textW(m, fBtn, lab, P(2)) - P(2);
-        int bw = lw + P(44), bh = P(42);
-        if (bx > 0 && bx + bw > w) { bx = 0; y += bh + P(12); }   // nao cabe: proxima linha
-        RECT br = {bx, y, bx + bw, y + bh};
-        float hv = aHover[k].val();
-        bool enabled = !gRunning;
-        if (enabled && hv > 0.01f) blendBmp(m, br.left - P(4), br.top - P(2), bw + P(8), bh + P(4), gBrushRed, gBrushW, gBrushH, (int)(235 * hv));
-        HPEN pen = CreatePen(PS_SOLID, 1, mix(RGB(120, 112, 100), C_WHITE, hv)); HGDIOBJ op = SelectObject(m, pen); HGDIOBJ ob = SelectObject(m, GetStockObject(NULL_BRUSH));
-        if (hv < 0.5f) Rectangle(m, br.left, br.top, br.right, br.bottom);
-        SelectObject(m, op); SelectObject(m, ob); DeleteObject(pen);
-        COLORREF tc = enabled ? mix(RGB(226, 219, 206), RGB(255, 252, 246), hv) : C_FAINT;
-        textCapsV(m, fBtn, br.left + (bw - lw) / 2, br.top, bh, lab, tc, P(2));
-        gBtn[k] = {br.left + rDetail.left, br.top + rDetail.top, br.right + rDetail.left, br.bottom + rDetail.top}; gBtnAct[k] = acts[k];
-        bx += bw + P(14);
-    }
-    y += P(62);
-    if (n) checkFit(L"detalhe: " + name, y - P(20), h);
-    // saida da ultima operacao
-    if (!gLog.empty() || gRunning) {
-        text(m, fSection, 0, y, gRunning ? T(L"EXECUTANDO") : (gLastRc == 0 ? T(L"ÚLTIMA OPERAÇÃO · OK") : T(L"ÚLTIMA OPERAÇÃO · COM ERRO")), gRunning ? C_WHITE : (gLastRc == 0 ? C_GOLD : C_REDHI), P(2));
-        if (gRunning) {   // barra indeterminada, como o carregamento do jogo
-            int lw = w - P(10), ly = y + P(28);
-            fillAlpha(m, RECT{0, ly, lw, ly + P(2)}, C_WHITE, 30);
-            float ph = (float)fmod((now() - gRunStart) * 0.7, 1.0);
-            int seg = lw / 4, sx = (int)(ph * (lw + seg)) - seg;
-            RECT sr = {sx < 0 ? 0 : sx, ly, sx + seg > lw ? lw : sx + seg, ly + P(2)};
-            if (sr.right > sr.left) fillAlpha(m, sr, C_WHITE, 200);
-        }
-        int ly = y + P(38), maxLines = (h - ly) / P(19);
-        int start = (int)gLog.size() - maxLines; if (start < 0) start = 0;
-        for (int k = start; k < (int)gLog.size(); ++k) {
-            const std::wstring& L = gLog[k];
-            auto has = [&](const wchar_t* t) { return L.find(t) != std::wstring::npos; };   // o INSTALAR.bat escreve sempre em portugues
-            COLORREF c = has(L"ERRO") || has(L"FALTA") || has(L"ERRADO") || L.find(T(L"ERRO")) == 1 ? C_REDHI : L.find(L"OK") == 1 || has(L"PRONTO") ? C_GOLD : C_DIM;
-            text(m, fLog, 0, ly, L, c); ly += P(19);
-        }
-    }
-    BLENDFUNCTION bf{AC_SRC_OVER, 0, (BYTE)(alpha * 255), 0};
-    AlphaBlend(dc, rDetail.left, rDetail.top, w, h, m, 0, 0, w, h, bf);
-    DeleteDC(m); DeleteObject(bmp);
-}
-
 // acao "desligar" do item (tecla DEL); -1 se o item nao tem
 static int delAct(int i) {
     if (i < 0) return -1;
     int a[3]; int n = visibleActs(i, a);
-    for (int k = 0; k < n; ++k) { const char* op = ITEMS[i].acts[a[k]].op; if (op[0] == '-' || !strcmp(op, "0") || !strcmp(op, "D") || !strcmp(op, "!publica")) return a[k]; }
+    for (int k = 0; k < n; ++k) { const char* op = ITEMS[i].acts[a[k]].op; if (op[0] == '-' || !strcmp(op, "0") || !strcmp(op, "D") || !strcmp(op, "!publica") || !strncmp(op, "#gente:remover:", 15)) return a[k]; }
     return -1;
 }
-static bool onSettingsTab();
-static void drawFooter(HDC dc, float open) {
-    blendBmp(dc, P(48), rFooter.top - P(4), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
-    int ym = (rFooter.top + rFooter.bottom) / 2 + P(2);
-    std::wstring hint = gRunning ? T(L"Instalando... não feche o jogo nem esta janela.") : T(L"Feche o jogo antes de instalar ou desligar.");
-    if (!onSettingsTab() || gRunning) text(dc, fSmall, rFooter.left, ym - P(8), hint, C_FAINT); else hint.clear();
-    struct { const wchar_t* l; const wchar_t* k; } pr[] = {{findActive() ? T(L"PROCURAR") : T(L"SELECIONAR"), L"ENTER"}, {T(L"DESLIGAR"), L"DEL"}, {T(L"NAVEGAR"), L"UPDN"}, {T(L"ABAS"), findActive() ? L"TAB" : L"Q / E"}, {T(L"SAIR"), L"ESC"}};
-    int x = rFooter.right;
-    int dk = delAct(gSel); bool hasDel = dk >= 0;
-    if (hasDel && !strcmp(ITEMS[gSel].acts[dk].op, "!publica")) pr[1].l = T(L"VOLTAR AO PÚBLICO");
-    for (int k = 4; k >= 0; --k) {
-        if (k == 1 && !hasDel) { gFootBtn[1] = RECT{}; continue; }
-        int pw = promptWidth(dc, pr[k].l, pr[k].k); x -= pw;
-        gFootBtn[k] = {x - P(6), ym - P(15), x + pw + P(6), ym + P(15)};
-        if (gHoverBtn == 200 + k) fillAlpha(dc, gFootBtn[k], C_RED, 190);
-        drawPrompt(dc, x, ym, pr[k].l, pr[k].k, C_WHITE); x -= P(26);
-    }
-    checkFit(L"rodape", rFooter.left + textSize(dc, fSmall, hint).cx, x);
-}
-
 static void drawToast(HDC dc) {
     double t = now() - gToastStart; if (t > 3.2) return;
-    float a = t < 0.25 ? (float)(t / 0.25) : t > 2.7 ? (float)(1 - (t - 2.7) / 0.5) : 1.f;
+    float a = gStill ? 1.f : t < 0.28 ? swift((float)(t / 0.28)) : t > 2.7 ? 1 - swift((float)((t - 2.7) / 0.5)) : 1.f;
     if (a <= 0) return;
-    int bw = P(900), bh = P(130), x = (W - bw) / 2, y = P(240) + (int)((1 - a) * -P(16));
+    int bw = P(900), bh = P(130), x = (W - bw) / 2, y = P(240);
     fillAlpha(dc, RECT{0, 0, W, H}, RGB(0, 0, 0), (int)(150 * a));
-    fillAlpha(dc, RECT{x + P(60), y + P(22), x + bw - P(70), y + bh - P(22)}, RGB(8, 7, 6), (int)(225 * a));
-    blendBmp(dc, x, y, bw, bh, gBrushDark, P(900), P(130), (int)(255 * a));
-    blendBmp(dc, x + P(4), y + P(3), bw - P(8), bh - P(6), gBrushDark, P(900), P(130), (int)(255 * a));
+    Group g(dc, RECT{x, y - P(18), x + bw, y + bh}, a); Shift s(dc, 0, (1 - a) * -P(16));
+    fillAlpha(dc, RECT{x + P(60), y + P(22), x + bw - P(70), y + bh - P(22)}, RGB(8, 7, 6), 225);
+    blendBmp(dc, x, y, bw, bh, gBrushDark, P(900), P(130), 255);
+    blendBmp(dc, x + P(4), y + P(3), bw - P(8), bh - P(6), gBrushDark, P(900), P(130), 255);
     SIZE z = textSize(dc, fToast, gToastTitle);
-    // texto direto com cor misturada ao fundo para simular a opacidade
-    text(dc, fToast, (W - z.cx) / 2, y + P(22), gToastTitle, mix(RGB(10, 9, 8), gToastBad ? C_REDHI : C_WHITE, a), P(3));
+    text(dc, fToast, (W - z.cx) / 2, y + P(22), gToastTitle, gToastBad ? C_REDHI : C_WHITE, P(3));
     SIZE z2 = textSize(dc, fSmall, gToastSub); checkFit(L"aviso: " + gToastTitle, z.cx + P(3) * (int)gToastTitle.size(), bw - P(130)); checkFit(L"aviso: " + gToastSub, z2.cx + (int)gToastSub.size(), bw - P(130));
-    text(dc, fSmall, (W - z2.cx) / 2, y + P(84), gToastSub, mix(RGB(10, 9, 8), C_DIM, a), P(1));
+    text(dc, fSmall, (W - z2.cx) / 2, y + P(84), gToastSub, C_DIM, P(1));
 }
 
 static void drawModal(HDC dc) {
-    float a = aModal.val(); if (gModal == M_NONE && a <= 0.01f) return;
+    static ModalKind shown = M_NONE; float a = aModal.val(); if (gModal != M_NONE) shown = gModal; else if (a <= 0.01f) return;   // fechando: continua igual ate sumir
     fillAlpha(dc, RECT{0, 0, W, H}, RGB(0, 0, 0), (int)(170 * a));
     const COLORREF bg = RGB(16, 14, 12);
     int bw = gMList.empty() && gModalText.size() < 220 ? P(640) : P(800);
@@ -705,10 +481,10 @@ static void drawModal(HDC dc) {
     int tw = bw - P(80);
     int textH = wrappedHeight(dc, fBody, tw, gModalText);
     int rowH = P(28), rows = gMList.empty() ? 0 : (int)std::min<size_t>(gMList.size(), 8);
-    int listH = rows ? rows * rowH + P(16) : 0, pwdH = (gModal == M_PASSWORD || gModal == M_TEXTNAME) ? P(54) : 0;
+    int listH = rows ? rows * rowH + P(16) : 0, pwdH = (shown == M_PASSWORD || shown == M_TEXTNAME) ? P(54) : 0;
     int bh = P(84) + textH + P(14) + listH + pwdH + P(70);
     if (bh > H - P(40)) bh = H - P(40);
-    int x = (W - bw) / 2, y = (H - bh) / 2 + (int)((1 - a) * P(14));
+    int x = (W - bw) / 2, y = (H - bh) / 2; a *= fade(kid(gMTitle, 71), 1, 0.22, 0); Group g(dc, RECT{x, y, x + bw, y + bh + P(16)}, a); Shift s(dc, 0, (1 - a) * P(14)); a = 1;
     fillAlpha(dc, RECT{x, y, x + bw, y + bh}, bg, (int)(250 * a));
     blendBmp(dc, x, y, bw, 2, gRule, gRuleW, 2, (int)(255 * a));
     blendBmp(dc, x, y + bh - 2, bw, 2, gRule, gRuleW, 2, (int)(255 * a));
@@ -723,11 +499,11 @@ static void drawModal(HDC dc) {
     cy = tr.bottom + P(14);
     if (rows) {   // lista (pastas encontradas, variantes, plano)
         if (gMSel < gMScroll) gMScroll = gMSel; if (gMSel >= gMScroll + rows) gMScroll = gMSel - rows + 1;
-        bool pick = gModal != M_PLAN;
+        bool pick = shown != M_PLAN;
+        if (pick) { int ty = cy + (int)glide(kid(L"escolha"), (float)((gMSel - gMScroll) * rowH), 0.14); drawArt(dc, IDR_TINTA, RECT{x + P(26), ty - P(5), x + bw - P(26), ty + rowH + P(5)}); }
         for (int r = 0; r < rows; ++r) {
             int k = gMScroll + r; if (k >= (int)gMList.size()) break;
             int ry = cy + r * rowH;
-            if (pick && k == gMSel) blendBmp(dc, x + P(26), ry - P(5), bw - P(52), rowH + P(10), gBrushRed, gBrushW, gBrushH, (int)(235 * a));
             std::wstring s = gMList[k]; HFONT f = pick ? (k == gMSel ? fItemB : fItem) : fSmall;
             RECT lr = {x + P(44), ry, x + bw - P(44), ry + rowH};
             HGDIOBJ o2 = SelectObject(dc, f); SetTextColor(dc, mix(bg, k == gMSel && pick ? RGB(255, 250, 242) : RGB(206, 199, 186), a));
@@ -736,7 +512,7 @@ static void drawModal(HDC dc) {
         if ((int)gMList.size() > rows) { std::wstring more = F(L"{}-{} de {}", {std::to_wstring(gMScroll + 1), std::to_wstring(std::min<int>(gMScroll + rows, (int)gMList.size())), std::to_wstring(gMList.size())}); SIZE mz = textSize(dc, fSmall, more); text(dc, fSmall, x + bw - P(40) - mz.cx, cy + rows * rowH, more, mix(bg, C_DIM, a)); }
         cy += listH;
     }
-    if (gModal == M_PASSWORD || gModal == M_TEXTNAME) {   // campo de texto
+    if (shown == M_PASSWORD || shown == M_TEXTNAME) {   // campo de texto
         RECT fr = {x + P(160), cy, x + bw - P(160), cy + P(36)};
         fillAlpha(dc, fr, RGB(0, 0, 0), (int)(200 * a));
         HPEN pen = CreatePen(PS_SOLID, 1, mix(bg, C_WHITE, a * 0.6f)); HGDIOBJ op = SelectObject(dc, pen); HGDIOBJ ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
@@ -751,38 +527,21 @@ static void drawModal(HDC dc) {
     int sx = x + (bw - total) / 2;
     for (size_t k = 0; k < gMB.size() && k < 4; ++k) {
         RECT br = {sx - P(10), ym - P(16), sx + ws[k] + P(10), ym + P(16)};
-        if (gModalHover == (int)k) fillAlpha(dc, br, C_RED, (int)(200 * a));
+        fillAlpha(dc, br, C_RED, (int)(200 * fade(kid(L"janela", k), gModalHover == (int)k, 0.14)));
         drawPrompt(dc, sx, ym, gMB[k].label, gMB[k].key, mix(bg, C_WHITE, a)); gMBR[k] = br; sx += ws[k] + gap;
     }
 }
 
-static void drawSidebar(HDC dc, float open); static void drawTip(HDC dc); static void drawPicker(HDC dc, float open); static bool pickerOpen(); static void drawConta(HDC dc, float open); static bool contaOpen();
-static void render() {
-    BitBlt(gBack, 0, 0, W, H, gBg, 0, 0, SRCCOPY);
-    float open = aOpen.val();
-    if (pickerOpen()) { drawPicker(gBack, open); return; }
-    if (contaOpen()) { drawConta(gBack, open); return; }
-    drawHeader(gBack, open);
-    drawSidebar(gBack, open);
-    drawList(gBack, open);
-    float d = aDetail.val();
-    drawDetail(gBack, gSel, d * open, (int)((1 - d) * P(8)));
-    drawFooter(gBack, open);
-    drawToast(gBack);
-    drawModal(gBack);
-    drawTip(gBack);
-}
+enum Place { PL_ROW, PL_FIX, PL_HEAD, PL_LINK };   // linha que rola; lugar fixo na janela; ao lado do titulo; texto sublinhado no pe do detalhe
+static Place placeOf(int i); static void ensureVisible(int i); static void drawWinButtons(HDC dc); static void select(int i); static void select(int i, bool animate); static void requestAct(int item, int act);
+static void drawPicker(HDC dc, float open); static bool pickerOpen(); static void drawConta(HDC dc, float open); static bool contaOpen(); static void render();
 
 // ============================================================ animacao: timer so quando precisa
 static bool contaBusy();
 static bool anyAnim() {
-    bool a = false;
-    for (Anim* x : {&aOpen, &aSel, &aScroll, &aDetail, &aModal, &aTab, &aConta}) a |= x->live();
-    for (auto& h : aHover) a |= h.live();
-    if (now() - gToastStart < 3.3) a = true;
-    if (gRunning || contaBusy()) a = true;
-    return a;
+    return smoothNow() || now() - gToastStart < 3.3 || gRunning || contaBusy();
 }
+static bool gMoved = false;
 static void kick() {
     InvalidateRect(gWnd, nullptr, FALSE);
     if (!gTimer && anyAnim()) { SetTimer(gWnd, 1, 15, nullptr); gTimer = true; }
@@ -830,25 +589,23 @@ static DWORD WINAPI reader(LPVOID p) {
     PostMessageW(gWnd, WM_APP_DONE, rc, 0);
     return 0;
 }
-static void toast(const std::wstring& t, const std::wstring& s, bool bad) { gToastTitle = t; gToastSub = s; gToastBad = bad; gToastStart = now(); kick(); }
+static void toast(const std::wstring& t, const std::wstring& s, bool bad) { gToastTitle = t; gToastSub = s; gToastBad = bad; double old = now() - gToastStart; gToastStart = now() - (old > 0.3 && old < 2.7 ? 0.3 : 0); kick(); }   // se ja havia um aviso, troca sem piscar
 static void startOp(int item, int act);
 #include "manager.inc"
 #include "jogar.inc"
 #include "tabs.inc"
 #include "idioma.inc"
 #include "nuvem.inc"
+#include "arte.inc"
 #include "conta.inc"
 #include "amigos.inc"
 #include "convites.inc"
-static bool inFriendsTab();
+#include "telas.inc"
+#include "teste.inc"
 static bool pickerOpen() { return gPick; }
-static bool onSettingsTab() { return gTab == TAB_AJUSTES || inFriendsTab(); }   // abas que nao mexem no jogo
 static bool gPirateNow() { return gPirate.pirate; }
-static bool gSessionBlockedNow() { return sessionBlocked(); }
 static bool gSavedMode() { return gS.mode == "guardado"; }
 static St dynState(int n) { if (n < 0 || n >= (int)gDyn.size()) return ST_UNKNOWN; auto s = gDyn[n].ev.st; return s == mm::St::Installed ? ST_ON : s == mm::St::Off ? ST_OFF : ST_ABSENT; }
-static const wchar_t* dynStatusAt(int n) { return n >= 0 && n < (int)gDyn.size() ? dynStatus(gDyn[n]) : nullptr; }
-static const wchar_t* dynMarkAt(int n) { return n >= 0 && n < (int)gDyn.size() ? dynMark(gDyn[n]) : nullptr; }
 static bool dynBad(int n) { if (n < 0 || n >= (int)gDyn.size()) return false; auto s = gDyn[n].ev.st; return s == mm::St::Conflict || s == mm::St::MissingDep || s == mm::St::Review || s == mm::St::Unsupported; }
 static void writePrivateSession();
 static void askCode() {
@@ -863,14 +620,14 @@ static void startOp(int item, int act) {
         ShellExecuteW(gWnd, L"open", path.c_str(), nullptr, nullptr, SW_SHOWNORMAL); return;
     }
     if (!strcmp(op, "!privada") || !strcmp(op, "!publica")) {
-        if (gSessionBlockedNow() && !(!strcmp(op, "!publica") && !gPirateNow())) { info(gPirateNow() ? T(L"CÓPIA PIRATA") : T(L"MODS INSTALADOS"), blockText()); return; }
+        if (gPirateNow()) { info(T(L"CÓPIA PIRATA"), pirateText()); return; }
         if (gameRunning()) { info(T(L"O JOGO ESTÁ ABERTO"), T(L"Feche o Red Dead Redemption 2 antes de mudar a sessão do Online.")); return; }
         if (!ensureGameWritable()) return;
         if (!strcmp(op, "!publica")) {
             bool ok = DeleteFileW(privateFile().c_str()) || !exists(privateFile());
             refreshStatus();
             gLog.clear(); gLog.push_back(ok ? T(L" OK    startup.meta apagado: o Online volta para as sessões públicas.") : T(L" ERRO  não consegui apagar o startup.meta."));
-            gLastRc = ok ? 0 : 1; toast(ok ? T(L"SESSÃO PÚBLICA") : T(L"ALGO DEU ERRADO"), ok ? T(L"O arquivo da sessão privada foi apagado") : T(L"Veja a linha em vermelho"), !ok); if (ok) roomTouched();
+            gLastRc = ok ? 0 : 1; rebuildAll(); if (ok) { toast(T(L"SESSÃO PÚBLICA"), T(L"O arquivo da sessão privada foi apagado"), false); roomTouched(); } else showFail();
             return;
         }
         gPwdInput = gPrivatePwd; gModalItem = item; gModalAct = act; askCode();
@@ -942,39 +699,24 @@ static bool writeStartup(const std::string& pwd) {
 }
 static void writePrivateSession() {
     std::string pwd; for (wchar_t c : gPwdInput) pwd.push_back((char)c);
-    bool ok = writeStartup(pwd); DWORD err = GetLastError(); refreshStatus();
+    bool ok = writeStartup(pwd); DWORD err = GetLastError(); rebuildAll();
     gLog.clear();
     if (ok) { gLog.push_back(F(L" OK    Sessão privada criada: {}", {privateFile()})); gLog.push_back(F(L"       Código: {}", {gPwdInput})); }
     else gLog.push_back(F(L" ERRO  não consegui gravar {} (erro {})", {privateFile(), std::to_wstring(err)}));
     gLastRc = ok ? 0 : 1;
-    toast(ok ? T(L"SESSÃO PRIVADA") : T(L"ALGO DEU ERRADO"), ok ? F(L"Código: {}", {gPwdInput}) : T(L"Veja a linha em vermelho"), !ok);
+    if (ok) toast(T(L"SESSÃO PRIVADA"), F(L"Código: {}", {gPwdInput}), false); else showFail();
 }
 
 // ============================================================ selecao e entrada
 static void select(int i) { select(i, true); }
 static void select(int i, bool animate) {
-    if (i < 0) i = 0; if (i >= NITEMS) i = NITEMS - 1;
-    if (i == gSel) return;
-    gPrevSel = gSel; gSel = i;
-    float from = aSel.val();
-    if (animate) aSel.go(from, (float)gRowRects[i].top, 0.17); else aSel.go((float)gRowRects[i].top, (float)gRowRects[i].top, 0.001);
-    aDetail.go(0, 1, 0.20);
-    for (auto& h : aHover) h.go(0, 0, 0.001);
-    gHoverBtn = -1;
-    ensureVisible(i); kick();
+    if (i < 0) i = 0; if (i >= NITEMS) i = NITEMS - 1; if (i < 0 || i == gSel) return;
+    gSel = i; if (ITEMS[i].kind == K_MODE) setMode(i); ensureVisible(i); if (!animate) aScroll.go(gScrollTarget, gScrollTarget, 0.001); kick();
 }
-static int rowAt(int x, int y) {
-    if (x < rList.left - P(8) || x > rList.right || y < rList.top || y > rList.bottom) return -1;
-    int cy = y - rList.top + (int)aScroll.val(), cx = x - rList.left;
-    for (int i = 0; i < NITEMS; ++i) { const RECT& r = gRowRects[i]; if (cy >= r.top && cy < r.bottom && cx >= -P(8) && cx <= r.right) return i; }
-    return -1;
+static void step(int d) {   // setas: pula o que nao esta na tela
+    int n = gSel, last = gSel; for (int left = abs(d), s = d < 0 ? -1 : 1; left;) { n += s; if (n < 0 || n >= NITEMS) break; if (hiddenRow(n)) continue; last = n; --left; } select(last);
 }
-static int btnAt(int x, int y) { POINT p{x, y}; for (int k = 0; k < gNBtn; ++k) if (PtInRect(&gBtn[k], p)) return k; return -1; }
-static void setHoverBtn(int k) {
-    if (k == gHoverBtn) return;
-    for (int j = 0; j < 3; ++j) { float v = aHover[j].val(); aHover[j].go(v, j == k ? 1.f : 0.f, 0.12); }
-    gHoverBtn = k; kick();
-}
+static void doPrimary() { if (gTab == TAB_INICIO) { playGame(); return; } int a = primaryAct(gSel); if (a == ACT_WHY) whyNot(ITEMS[gSel].dyn); else if (a >= 0) requestAct(gSel, a); }
 
 // ------------------------------------------------------------ copiar e colar nas caixas de texto
 static std::wstring codeChars(const std::wstring& t) {   // so o que o codigo de sessao aceita; minusculas, porque a fonte do titulo mostra tudo em maiusculas
@@ -1004,6 +746,7 @@ static bool modalClip(WPARAM key) {   // Ctrl+C, Ctrl+X e Ctrl+V; true = tratado
 }
 
 // ============================================================ janela
+static void fadeOut();
 static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (gPick && pickInput(msg, wp, lp)) return 0;
     if (!gPick && contaOpen() && contaInput(msg, wp, lp)) return 0;
@@ -1011,64 +754,56 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_NCHITTEST: {
         POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)}; ScreenToClient(h, &p);
         if (PtInRect(&rClose, p) || PtInRect(&rMin, p)) return HTCLIENT;
-        if (p.y < P(HEADER_RULE_Y) && !gModal) return HTCAPTION;
+        if (p.y < P(TOP_H) && !gModal && !btnUnder(p)) return HTCAPTION;
         return HTCLIENT;
     }
     case WM_PAINT: {
         PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps);
-        render(); BitBlt(dc, 0, 0, W, H, gBack, 0, 0, SRCCOPY);
-        EndPaint(h, &ps); return 0;
+        render(); BitBlt(dc, 0, 0, W, H, gBack, 0, 0, SRCCOPY); gPainted = now();
+        EndPaint(h, &ps); if (!gTimer && anyAnim()) { SetTimer(h, 1, 15, nullptr); gTimer = true; }   // o proprio desenho comeca animacoes
+        return 0;
     }
     case WM_ERASEBKGND: return 1;
-    case WM_MOUSELEAVE: gHoverRow = -1; gTabHover = -1; gTip.clear(); setHoverBtn(-1); kick(); return 0;
+    case WM_MOUSELEAVE: gHoverRow = -1; gHoverBtn = -1; gHot = NO_BTN; kick(); return 0;
     case WM_TIMER: {
-        if (wp == TIMER_GAME) { if (!IsIconic(h)) gameLook(); return 0; } if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
+        if (wp == TIMER_GAME) { static int skip = 0; if (!IsIconic(h) || (gAway && ++skip % 3 == 0)) gameLook(); return 0; }   // minimizada, so olha se ha mods esperando para voltar
+        if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
         if (!anyAnim()) { KillTimer(h, 1); gTimer = false; }
         if (aOpen.val() >= 1.f && (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED)) SetWindowLongW(h, GWL_EXSTYLE, GetWindowLongW(h, GWL_EXSTYLE) & ~WS_EX_LAYERED);
         else if (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED) SetLayeredWindowAttributes(h, 0, (BYTE)(255 * aOpen.val()), LWA_ALPHA);
-        InvalidateRect(h, nullptr, FALSE); return 0;
+        bool mv = smoothNow() || gRunning || contaBusy(); if ((mv && now() - gPainted > 0.012) || (!mv && gMoved)) InvalidateRect(h, nullptr, FALSE); gMoved = mv; return 0;   // aviso parado na tela nao precisa de quadro novo
     }
     case WM_MOUSEMOVE: {
-        int x = GET_X_LPARAM(lp), y = GET_Y_LPARAM(lp); POINT p{x, y};
+        POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
         TRACKMOUSEEVENT tme{sizeof tme, TME_LEAVE, h, 0}; TrackMouseEvent(&tme);
         if (gModal) { int mh = -1; for (int k = 0; k < (int)gMB.size() && k < 4; ++k) if (PtInRect(&gMBR[k], p)) mh = k; if (mh != gModalHover) { gModalHover = mh; kick(); } SetCursor(LoadCursor(nullptr, mh >= 0 ? IDC_HAND : IDC_ARROW)); return 0; }
-        int r = rowAt(x, y); if (r != gHoverRow) { gHoverRow = r; kick(); }
-        int b = PtInRect(&rMin, p) ? 100 : PtInRect(&rClose, p) ? 101 : btnAt(x, y);
-        for (int k = 0; k < 5 && b < 0; ++k) if (PtInRect(&gFootBtn[k], p)) b = 200 + k;
-        int th = -1; for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) th = k; if (PtInRect(&gProfRect, p)) th = PROF_HOVER; RECT pr = playRect(); if (PtInRect(&pr, p) && !gGameOpen && !gRunning) th = PLAY_HOVER;
-        if (th != gTabHover) { gTabHover = th; kick(); }
-        std::wstring tip = gSessionBlockedNow() && (th == TAB_SESSAO || (gTab == TAB_SESSAO && PtInRect(&rDetail, p))) ? blockText() : L"";
-        if (tip != gTip || (!tip.empty() && (abs(p.x - gTipAt.x) > 2 || abs(p.y - gTipAt.y) > 2))) { gTip = tip; gTipAt = p; kick(); }
-        if (th >= 0) { SetCursor(LoadCursor(nullptr, IDC_HAND)); }
-        if (b >= 100) { if (gHoverBtn != b) { gHoverBtn = b; for (auto& a : aHover) a.go(a.val(), 0, .12); kick(); } }
-        else setHoverBtn(gRunning ? -1 : b);
-        SetCursor(LoadCursor(nullptr, (b >= 0 || r >= 0) ? IDC_HAND : IDC_ARROW));
+        int b = PtInRect(&rMin, p) ? 100 : PtInRect(&rClose, p) ? 101 : -1; if (b != gHoverBtn) { gHoverBtn = b; kick(); }
+        const Btn* q = btnUnder(p); Btn hot = q ? *q : NO_BTN; if (!sameBtn(hot, gHot)) { gHot = hot; kick(); }
+        bool on = q && q->cmd != C_ROOMTAB; int r = q && !on ? rowAt(p) : gTab == TAB_SESSAO && !q ? -1 : rowAt(p); if (r != gHoverRow) { gHoverRow = r; kick(); }
+        SetCursor(LoadCursor(nullptr, b >= 0 || on || r >= 0 ? IDC_HAND : IDC_ARROW));
         return 0;
     }
     case WM_SETCURSOR: if (LOWORD(lp) == HTCLIENT) return TRUE; break;
     case WM_LBUTTONDOWN: {
-        int x = GET_X_LPARAM(lp), y = GET_Y_LPARAM(lp); POINT p{x, y};
+        POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)};
         if (gModal) { for (int k = 0; k < (int)gMB.size() && k < 4; ++k) if (PtInRect(&gMBR[k], p)) { modalButton(gMB[k].id); break; } return 0; }
         if (PtInRect(&rClose, p)) { PostMessageW(h, WM_CLOSE, 0, 0); return 0; }
         if (PtInRect(&rMin, p)) { ShowWindow(h, SW_MINIMIZE); return 0; }
-        int b = btnAt(x, y); if (b >= 0) { requestAct(gSel, gBtnAct[b]); return 0; }
-        static const WPARAM footKeys[5] = {VK_RETURN, VK_DELETE, VK_DOWN, 'E', VK_ESCAPE};
-        for (int k = 0; k < 5; ++k) if (PtInRect(&gFootBtn[k], p)) { SendMessageW(h, WM_KEYDOWN, footKeys[k], 0); return 0; }
-        if (PtInRect(&gProfRect, p)) { openConta(false); return 0; } RECT pr = playRect(); if (PtInRect(&pr, p)) { playGame(); return 0; }
-        for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) { switchTab(k); return 0; }
-        int r = rowAt(x, y); if (r >= 0) select(r);
+        const Btn* q = btnUnder(p); if (q && q->cmd != C_ROOMTAB) { gPressed = *q; aPress.go(1, 0, 0.24); doCmd(Btn(*q)); return 0; }
+        if (gTab == TAB_SESSAO && !q) { if (p.y > P(TOP_H) && p.y < P(BAR_Y)) switchTab(TAB_INICIO); return 0; }   // clicou fora do painel
+        int r = rowAt(p); if (r >= 0) select(r);
         return 0;
     }
     case WM_LBUTTONDBLCLK: {
-        int r = rowAt(GET_X_LPARAM(lp), GET_Y_LPARAM(lp));
-        if (r >= 0 && !gModal) { select(r); int a[3]; if (visibleActs(r, a)) requestAct(r, a[0]); }
+        POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)}; const Btn* q = btnUnder(p); int r = gModal || (q && q->cmd != C_ROOMTAB) ? -1 : rowAt(p);
+        if (r >= 0) { select(r); doPrimary(); }
         return 0;
     }
     case WM_MOUSEWHEEL: {
         if (gModal) return 0;
-        float d = -GET_WHEEL_DELTA_WPARAM(wp) / 120.f * gRowH * 3;
+        float d = -GET_WHEEL_DELTA_WPARAM(wp) / 120.f * P(100);
         float t = gScrollTarget + d; if (t < 0) t = 0; if (t > maxScroll()) t = maxScroll();
-        gScrollTarget = t; aScroll.go(aScroll.val(), t, 0.18); kick(); return 0;
+        gScrollTarget = t; aScroll.go(aScroll.val(), t, 0.26); kick(); return 0;
     }
     case WM_KEYDOWN: {
         if (gModal) {
@@ -1085,25 +820,17 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
             return 0;
         }
         if (findActive() && findKey(wp)) return 0;
-        if (wp == 'C' && GetKeyState(VK_CONTROL) < 0) {   // com "Sessão privada" escolhida, Ctrl+C copia o codigo dela
-            if (gSel >= 0 && gSel < NITEMS && ITEMS[gSel].kind == K_PRIVATE && !gPrivatePwd.empty() && copyText(gPrivatePwd)) toast(T(L"CÓDIGO COPIADO"), F(L"Código: {}", {gPrivatePwd}), false);
+        if (wp == 'C' && GetKeyState(VK_CONTROL) < 0) {   // no Inicio, com o Online escolhido, Ctrl+C copia o codigo da sessao
+            if (gMode == MODE_ONLINE && (gTab == TAB_INICIO || gTab == TAB_SESSAO) && !gPrivatePwd.empty()) copyCode();
             return 0; }
         switch (wp) {
             case 'P': openConta(false); break;
-            case VK_UP: select(gSel - 1); break;
-            case VK_DOWN: select(gSel + 1); break;
-            case VK_PRIOR: select(gSel - 8); break;
-            case VK_NEXT: select(gSel + 8); break;
-            case 'Q': switchTab(((int)gTab + TAB_N - 1) % TAB_N); break;
-            case 'E': case VK_TAB: switchTab(((int)gTab + 1) % TAB_N); break;
-            case VK_HOME: select(0); break;
-            case VK_END: select(NITEMS - 1); break;
-            case VK_RETURN: case VK_SPACE: { int a[3]; if (visibleActs(gSel, a)) requestAct(gSel, a[0]); break; }
-            case VK_DELETE: case VK_BACK: {
-                int k = delAct(gSel); if (k >= 0) requestAct(gSel, k);
-                break;
-            }
-            case VK_ESCAPE: PostMessageW(h, WM_CLOSE, 0, 0); break;
+            case 'S': if (gMode == MODE_ONLINE) switchTab(gTab == TAB_SESSAO ? TAB_INICIO : TAB_SESSAO); break;
+            case VK_UP: step(-1); break; case VK_DOWN: step(1); break; case VK_PRIOR: step(-7); break; case VK_NEXT: step(7); break; case VK_HOME: step(-NITEMS); break; case VK_END: step(NITEMS); break;
+            case 'Q': nextTab(-1); break; case 'E': case VK_TAB: nextTab(1); break;
+            case VK_RETURN: case VK_SPACE: doPrimary(); break;
+            case VK_DELETE: case VK_BACK: { int k = delAct(gSel); if (k >= 0) requestAct(gSel, k); break; }
+            case VK_ESCAPE: if (gTab == TAB_INICIO) PostMessageW(h, WM_CLOSE, 0, 0); else switchTab(TAB_INICIO); break;
         }
         return 0;
     }
@@ -1126,20 +853,25 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (!gRunning) mm::loadState(gL, gS);
         rebuildAll(); showAdded(); kick(); return 0; }
     case WM_APP_DONE: {
-        gRunning = false; gLastRc = (int)wp; updateSessionBlock(); refreshStatus();
-        if (gLastRc == 0) toast(T(L"PRONTO"), gRunLabel, false); else toast(T(L"ALGO DEU ERRADO"), T(L"Veja as linhas em vermelho"), true);
+        gRunning = false; gLastRc = (int)wp; rebuildAll();
+        if (gLastRc == 0) toast(T(L"PRONTO"), gRunLabel, false); else showFail();
         kick(); return 0;
     }
     case WM_ACTIVATEAPP: if (wp) { dropNotices(); gameLook(); } if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
     case WM_CLOSE:
         if (gRunning) { toast(T(L"AGUARDE"), T(L"Espere a operação terminar antes de fechar"), true); return 0; }
-        DestroyWindow(h); return 0;
+        fadeOut(); DestroyWindow(h); return 0;
     case WM_APP_NOTICE: noticeMsg(lp); return 0;
     case WM_DESTROY: dropNotices(); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(h, msg, wp, lp);
 }
 
+static void fadeOut() {   // a janela some em vez de sumir de uma vez (AnimateWindow treme em janela com sombra)
+    if (gStill) return;
+    if (gShotMode || IsIconic(gWnd) || !IsWindowVisible(gWnd)) return; SetWindowLongW(gWnd, GWL_EXSTYLE, GetWindowLongW(gWnd, GWL_EXSTYLE) | WS_EX_LAYERED); SetLayeredWindowAttributes(gWnd, 0, 255, LWA_ALPHA); RedrawWindow(gWnd, nullptr, nullptr, RDW_INVALIDATE | RDW_UPDATENOW);
+    for (double t0 = now(), k = 0; k < 1;) { k = std::min(1.0, (now() - t0) / 0.13); SetLayeredWindowAttributes(gWnd, 0, (BYTE)(255 * (1 - k)), LWA_ALPHA); if (FAILED(DwmFlush())) Sleep(8); }
+}
 static void loadFonts() {
     HRSRC r = FindResourceW(nullptr, MAKEINTRESOURCEW(IDR_FONT), RT_RCDATA); if (!r) return;
     DWORD n = 0; AddFontMemResourceEx(LockResource(LoadResource(nullptr, r)), SizeofResource(nullptr, r), nullptr, &n);
@@ -1180,14 +912,14 @@ static void initLog() {   // avisos da abertura, no idioma atual
     if (!gMoveErr.empty()) gLog.push_back(F(L" AVISO  {}", {C8(gMoveErr)}));
 }
 static void firstRun() {   // depois do idioma: acha a pasta do jogo, ou avisa que ela sumiu
-    if (gAskFolder) { gLog.clear(); gLog.push_back(T(L" Procurando o jogo...")); HANDLE th = CreateThread(nullptr, 0, discoverThread, nullptr, 0, nullptr); if (th) CloseHandle(th); }
-    else if (!gMissingGame.empty()) ensureGameWritable();
+    if (gAskFolder) { gSearching = true; gLog.clear(); gLog.push_back(T(L" Procurando o jogo...")); HANDLE th = CreateThread(nullptr, 0, discoverThread, nullptr, 0, nullptr); if (th) CloseHandle(th); }
+    else if (!gMissingGame.empty()) ensureGameWritable(); else if (gLastRc == 1) showFail();
 }
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     QueryPerformanceFrequency(&gFreq);
     int argc; LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     const wchar_t* shot = nullptr; int shotSel = -1; const wchar_t* autoOp = nullptr; bool shotModal = false, shotToast = false, shotModalPwd = false, checkHeader = false; const wchar_t* senhaArg = nullptr;
-    const wchar_t* appArg = nullptr; const wchar_t* baseArg = nullptr; const wchar_t* langArg = nullptr; bool shotPick = false; const wchar_t* selName = nullptr; bool meioTroca = false; std::vector<std::wstring> coreOps, contaSteps; bool testCloud = false;
+    const wchar_t* appArg = nullptr; const wchar_t* baseArg = nullptr; const wchar_t* langArg = nullptr; bool shotPick = false; const wchar_t* selName = nullptr; std::vector<std::wstring> coreOps, contaSteps; bool testCloud = false; std::wstring abaArg = L"mods";
     for (int i = 1; i < argc; ++i) {   // opcoes de teste (nao aparecem para o usuario)
         if (!wcscmp(argv[i], L"--shot") && i + 1 < argc) shot = argv[++i];
         else if (!wcscmp(argv[i], L"--sel") && i + 1 < argc) shotSel = _wtoi(argv[++i]);
@@ -1202,15 +934,14 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--check-header")) checkHeader = true;
         else if (!wcscmp(argv[i], L"--senha") && i + 1 < argc) senhaArg = argv[++i];
         else if (!wcscmp(argv[i], L"--toast")) shotToast = true;
-        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : a == L"amigos" ? TAB_AMIGOS : a == L"pedidos" ? TAB_PEDIDOS : a == L"convites" ? TAB_CONVITES : TAB_MODS; }
+        else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; abaArg = a; }
         else if (!wcscmp(argv[i], L"--lang") && i + 1 < argc) langArg = argv[++i];
         else if (!wcscmp(argv[i], L"--tela-idioma")) shotPick = true;
         else if (!wcscmp(argv[i], L"--conta") && i + 1 < argc) contaSteps.push_back(argv[++i]);
         else if (!wcscmp(argv[i], L"--nuvem") && i + 1 < argc) testCloud = cloudTestServer(argv[++i]);   // teste: servidor falso neste PC
-        else if (!wcscmp(argv[i], L"--tip-pirata")) { gTip = L"#"; }
-        else if (!wcscmp(argv[i], L"--meio-troca")) { meioTroca = true; }
     }
-    gShotMode = gTestPlay = shot != nullptr; gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
+    gShotMode = gTestPlay = shot != nullptr; if (shot) gTab = tabByName(abaArg);
+    gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
     int other = takeInstance();
     if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0; }
     if (!shot && other == 2) { MessageBoxW(nullptr, L"O app antigo, Mods do RDR2, está aberto. Feche-o e abra o DeadEye Launcher de novo." /* o app antigo so existe em portugues */, L"DeadEye Launcher", MB_OK | MB_ICONINFORMATION); return 0; }
@@ -1231,7 +962,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     setupTools(); setupProgress();
     gCur.build(fs::path(gDir) / L"arquivos");
     { fs::path g; if (mm::loadConfig(gL.app, g)) { std::string why; if (mm::isGameRoot(g, &why)) bindGame(g); else { gMissingGame = g.wstring(); gMissingWhy = W8(why); } } else gAskFolder = true; }
-    gLog.clear(); initLog();
+    loadMode(); if (gTab == TAB_SESSAO) gMode = MODE_ONLINE; gLog.clear(); initLog();
     if (gShotMode) scanInboxNow();
     loadFonts();
     buildDyn(); buildItems();
@@ -1240,10 +971,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     refreshStatus();
     rebuildAll();   // de novo, agora com o estado lido (sessao privada, mods no jogo)
     if (selName) selectByName(selName);
-    if (!gHasLauncher && !selName) gSel = 0;   // so com mods baixados a lista ainda vai crescer: comeca no topo
-    if (gSel < 0 || gSel >= NITEMS) gSel = 0;
-    aSel.go((float)gRowRects[gSel].top, (float)gRowRects[gSel].top, 0.001);
-    aDetail.go(1, 1, 0.001); aScroll.go(0, 0, 0.001); aModal.go(0, 0, 0.001);
+    if (gSel < 0 || gSel >= NITEMS || hiddenRow(gSel) || (!selName && gTab != TAB_INICIO && placeOf(gSel) != PL_ROW)) gSel = firstRow();
+    aScroll.go(0, 0, 0.001); aModal.go(0, 0, 0.001); loadMotion(); gStill = shot || !gMotion;
 
     WNDCLASSEXW wc{sizeof wc}; wc.style = CS_DBLCLKS | CS_DROPSHADOW; wc.lpfnWndProc = wndProc; wc.hInstance = hi;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW); wc.lpszClassName = WND_CLASS;
@@ -1258,34 +987,29 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         if (!coreOps.empty()) gToastStart = now() - 10;
         if (selName) selectByName(selName);
         if (shotSel < 0 && (selName || !coreOps.empty())) shotSel = gSel;
-        if (shotSel >= 0) { gSel = shotSel; aSel.go((float)gRowRects[gSel].top, (float)gRowRects[gSel].top, 0.001); ensureVisible(gSel); aScroll.go(gScrollTarget, gScrollTarget, 0.001); }
+        if (shotSel >= 0) { gSel = shotSel; ensureVisible(gSel); aScroll.go(gScrollTarget, gScrollTarget, 0.001); }
         if (autoOp) {   // executa uma opcao de verdade e espera terminar
             for (int i = 0; i < NITEMS; ++i) for (int k = 0; k < 3 && ITEMS[i].acts[k].label; ++k)
-                if (widen(ITEMS[i].acts[k].op) == autoOp) { gSel = i; aSel.go((float)gRowRects[i].top, (float)gRowRects[i].top, 0.001); ensureVisible(i); aScroll.go(gScrollTarget, gScrollTarget, 0.001); startOp(i, k); }
+                if (widen(ITEMS[i].acts[k].op) == autoOp) { gSel = i; ensureVisible(i); aScroll.go(gScrollTarget, gScrollTarget, 0.001); startOp(i, k); }
             MSG m; double t0 = now();
             while ((gRunning || now() - gToastStart < 0.6) && now() - t0 < 120) { while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&m); Sleep(20); }
             gToastStart = now() - 1.0;
         }
         if (shotToast) { gToastTitle = T(L"PRONTO"); gToastSub = L"No Wanted in Blackwater"; gToastStart = now() - 1.0; }
         if (shotModal) openModal(M_CLOTH, T(L"TROCAR O MOD DE ROUPA"), T(L"Antes de trocar o mod de roupa: no jogo, vista uma roupa ORIGINAL do jogo e salve. Se ainda não usou nenhuma roupa de mod, pode seguir."), {{T(L"CONTINUAR"), L"ENTER", B_CONTINUE}, {T(L"CANCELAR"), L"ESC", B_CANCEL}});
-        if (senhaArg) { for (int i = 0; i < NITEMS; ++i) if (ITEMS[i].kind == K_PRIVATE) { gSel = i; aSel.go((float)gRowRects[i].top, (float)gRowRects[i].top, 0.001); ensureVisible(i); aScroll.go(gScrollTarget, gScrollTarget, 0.001); } gPwdInput = senhaArg; writePrivateSession(); gToastStart = now() - 1.0; }
+        if (senhaArg) { for (int i = 0; i < NITEMS; ++i) if (ITEMS[i].kind == K_PRIVATE) { gSel = i; ensureVisible(i); aScroll.go(gScrollTarget, gScrollTarget, 0.001); } gPwdInput = senhaArg; writePrivateSession(); gToastStart = now() - 1.0; }
         if (shotModalPwd) { int k = -1; for (int i = 0; i < NITEMS; ++i) if (ITEMS[i].kind == K_PRIVATE) k = i; if (k >= 0) { gSel = k; startOp(k, 0); } genPassword(); }
         if (gModal) aModal.go(1, 1, 0.001);
-        if (meioTroca) { switchTab(TAB_SESSAO); Sleep(90); aDetail.go(1, 1, 0.001); }
-        if (gTip == L"#") { gTip = blockText(); gTipAt = {gTabRect[TAB_SESSAO].left + P(60), gTabRect[TAB_SESSAO].top + P(20)}; }
         if (testCloud) contaResume();
         for (auto& st : contaSteps) contaTest(st, shot);
         if (shotPick) { openPicker(true); aOpen.go(1, 1, 0.001); }
         gHoverBtn = -1;
         gHeaderTitleTexts = 0; gNoFit.clear();
         render();
-        if (checkHeader) {   // autoteste do cabecalho: um titulo so, nada escrito entre o titulo e a linha, lista logo abaixo
-            int titles = gHeaderTitleTexts;
-            TEXTMETRICW tm; HGDIOBJ of = SelectObject(gBack, fTitle); GetTextMetricsW(gBack, &tm); SelectObject(gBack, of);
-            int titleBottom = P(20) + tm.tmAscent, rule = P(HEADER_RULE_Y);   // linha de base das maiusculas
-            bool ok = titles == 1 && titleBottom <= rule + P(4) && rList.top > rule && rList.top - rule <= P(20) && rDetail.top == rList.top;
+        if (checkHeader) {   // autoteste do cabecalho: um titulo so por tela
+            int titles = gHeaderTitleTexts, want = !pickerOpen() && !contaOpen() && gTab == TAB_INICIO ? 0 : 1;   // o Inicio tem so as duas palavras
             FILE* f = _wfopen((std::wstring(shot) + L".header.txt").c_str(), L"w");
-            if (f) { fwprintf(f, L"%ls titulos=%d titulo_fim=%d linha=%d lista=%d detalhe=%d escala=%.2f W=%d H=%d\n", ok ? L"PASS" : L"FAIL", titles, titleBottom, rule, (int)rList.top, (int)rDetail.top, S, W, H); for (auto& l : gNoFit) fprintf(f, "NAO CABE %s\n", N8(l).c_str()); fclose(f); }
+            if (f) { fwprintf(f, L"%ls titulos=%d escala=%.2f W=%d H=%d\n", titles == want ? L"PASS" : L"FAIL", titles, S, W, H); for (auto& l : gNoFit) fprintf(f, "NAO CABE %s\n", N8(l).c_str()); fclose(f); }
         }
         render();
         saveShot(shot);
@@ -1300,7 +1024,11 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     startInbox(); contaResume();
     if (!askLang && !askConta) firstRun();
     MSG m;
-    while (GetMessageW(&m, nullptr, 0, 0)) { TranslateMessage(&m); DispatchMessageW(&m); }
+    for (bool on = true; on;) {
+        if (!gTimer || !smoothNow() || IsIconic(gWnd)) { if (GetMessageW(&m, nullptr, 0, 0) <= 0) break; TranslateMessage(&m); DispatchMessageW(&m); continue; }
+        while (on && PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE | PM_QS_INPUT | PM_QS_POSTMESSAGE | PM_QS_SENDMESSAGE)) { if (m.message == WM_QUIT) on = false; else { TranslateMessage(&m); DispatchMessageW(&m); } }
+        if (!on) break; InvalidateRect(gWnd, nullptr, FALSE); UpdateWindow(gWnd); gMoved = true; if (FAILED(DwmFlush())) Sleep(8);   // um quadro por atualizacao do monitor
+    }
     releaseInstance();
     return 0;
 }

@@ -2,6 +2,43 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.6.0
+
+A new design for the whole app, and Online without the manual steps: **Play** stores your mods before the game opens and brings them back after you close it.
+
+Storing and bringing back mods automatically passed the automated tests with a fake copy of the game. It has not been tried with the real game yet.
+
+### New design
+
+- **Home** is the first screen. Choose **Story** or **Online**, and click **Play**. The app remembers your choice.
+- The tabs moved to the top: **Home**, **Mods** and **Friends**. Your profile and **Settings** are on the right.
+- The bar at the bottom stays on every screen. It has the **Play** button, says what will happen when you click it, and shows which friends are online.
+- **Mods** has a switch on each mod to turn it on or off. When a mod cannot be installed, **Fix** explains why.
+- **Friends** now has everything in one place: friends, search, friend requests and session invites. The separate Requests and Invites tabs are gone.
+- The private session opens in a panel over **Home**, with the code, a **Copy** button and the people who have it.
+
+### Animations
+
+- Screens, tabs, lists, switches, buttons, the session panel, dialogs and messages now move smoothly. On **Home**, the photo and the brush stroke change together when you switch between Story and Online.
+- Each animation follows the refresh rate of your monitor and can be interrupted, so clicking fast never makes you wait. When nothing moves, the app uses no CPU, as before.
+- To turn them off, use the **Animations** switch in **Settings**. The app does not follow the animation setting of Windows.
+- Turning a mod on or off no longer covers the window with a message. The switch itself shows the result, and errors still open a message.
+
+### Online
+
+- With **Online** selected, **Play** stores your mods, checks that none are left in the game folder, and only then opens the game. If something goes wrong, the game does not open and the app says why.
+- One minute after you close the game, your mods come back by themselves. Keep DeadEye open or minimized for that. If you closed it, they come back the next time you open it.
+- If you go back to **Story** first, **Play** restores the mods before the game opens.
+- Mods that you stored yourself with **Uninstall all** stay stored until you restore them.
+- You can now create a session or accept an invite with mods installed. They only leave the game folder when you click **Play**.
+
+Always start Online with **Play**. If you open the game another way after your mods come back, it opens with them.
+
+### Keyboard
+
+- <kbd>S</kbd> opens and closes the private session panel when **Online** is selected.
+- On **Home**, the arrow keys choose between Story and Online, and <kbd>Enter</kbd> plays.
+
 ## 0.5.1
 
 The **Play** button now works with games from the Rockstar Games Launcher. Update if you use 0.5.0.

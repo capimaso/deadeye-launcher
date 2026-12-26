@@ -1,4 +1,4 @@
-// ============================================================ tela de idioma (primeira vez e aba AJUSTES)
+// ============================================================ tela de idioma (primeira vez e tela AJUSTES)
 // Incluido depois do tabs.inc. As bandeiras sao desenhadas com GDI, sem imagens.
 static bool gPick = false, gPickFirst = false; static int gPickSel = LANG_EN;
 static RECT gPickR[LANG_N], gPickFoot[3];
@@ -11,6 +11,15 @@ static bool loadLang() {
     return false;
 }
 static void saveLang() { std::ofstream f(langFile(), std::ios::binary | std::ios::trunc); f << LANG_CODE[gLang] << "\r\n"; }
+
+// Animacoes: ligadas, a nao ser que a pessoa desligue em AJUSTES. O app nao segue o "Mostrar animacoes no Windows": muita gente
+// desliga aquilo so para o Windows ficar mais leve, e aqui a escolha fica a vista.
+static fs::path motionFile() { return gL.app / "animacoes.txt"; }
+static void loadMotion() { std::ifstream f(motionFile(), std::ios::binary); std::string s; f >> s; gMotion = s != "nao"; }
+static void setMotion(bool on) {
+    gMotion = on; std::error_code ec; if (on) fs::remove(motionFile(), ec); else { std::ofstream f(motionFile(), std::ios::binary | std::ios::trunc); f << "nao\r\n"; }
+    gTw.clear(); if (!gShotMode || gClock) gStill = !on; kick();
+}
 
 static void fillPoly(HDC dc, const std::vector<POINT>& p, COLORREF c) {
     HBRUSH b = CreateSolidBrush(c); HGDIOBJ ob = SelectObject(dc, b), op = SelectObject(dc, GetStockObject(NULL_PEN));
@@ -55,30 +64,28 @@ static void buildFlags() {
     }
 }
 
-static void openPicker(bool first) { gPick = true; gPickFirst = first; gPickSel = gLang; gHoverBtn = -1; gHoverRow = -1; gTip.clear(); kick(); }
+static void openPicker(bool first) { gPick = true; gPickFirst = first; gPickSel = gLang; gHoverBtn = -1; gHoverRow = -1; kick(); }
 static void drawPicker(HDC dc, float open) {
     Lang l = (Lang)gPickSel;   // o titulo e os atalhos ja aparecem no idioma destacado
     drawWinButtons(dc);
     std::wstring title = TL(l, L"ESCOLHA O IDIOMA"); int tw = textW(dc, fTitle, title, P(2)) - P(2); ++gHeaderTitleTexts;
     text(dc, fTitle, (W - tw) / 2, P(186) + (int)((1 - open) * P(10)), title, C_WHITE, P(2));
     checkFit(L"titulo da tela de idioma", tw, W - P(96));
-    blendBmp(dc, P(48), P(270), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
     int cell = P(228), x0 = (W - cell * LANG_N) / 2, y = P(324);
+    { int cx = (int)lroundf(glide(kid(L"pincelada da bandeira"), (float)(x0 + cell * gPickSel + cell / 2), 0.26)); drawArt(dc, IDR_TINTA, RECT{cx - P(108), y + gFlagH + P(12), cx + P(108), y + gFlagH + P(56)}, (int)(255 * open)); }   // a pincelada desliza
     for (int k = 0; k < LANG_N; ++k) {
-        bool sel = k == gPickSel; int cx = x0 + cell * k + cell / 2, fx = cx - gFlagW / 2;
+        bool sel = k == gPickSel; float on = fade(kid(L"bandeira", k), sel, 0.2); int cx = x0 + cell * k + cell / 2, fx = cx - gFlagW / 2;
         gPickR[k] = {x0 + cell * k + P(8), y - P(14), x0 + cell * (k + 1) - P(8), y + gFlagH + P(66)};
-        if (sel) blendBmp(dc, cx - P(108), y + gFlagH + P(12), P(216), P(44), gBrushRed, gBrushW, gBrushH, (int)(255 * open));
-        blendBmp(dc, fx, y, gFlagW, gFlagH, gFlag[k], gFlagW, gFlagH, (int)((sel ? 255 : 165) * open));
-        HPEN pen = CreatePen(PS_SOLID | PS_INSIDEFRAME, sel ? P(2) : 1, sel ? C_WHITE : RGB(84, 78, 70)); HGDIOBJ op = SelectObject(dc, pen), ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
-        int g = sel ? P(5) : 0; Rectangle(dc, fx - g, y - g, fx + gFlagW + g, y + gFlagH + g); SelectObject(dc, op); SelectObject(dc, ob); DeleteObject(pen);
+        blendBmp(dc, fx, y, gFlagW, gFlagH, gFlag[k], gFlagW, gFlagH, (int)((165 + 90 * on) * open));
+        HPEN pen = CreatePen(PS_SOLID | PS_INSIDEFRAME, sel ? P(2) : 1, mix(RGB(84, 78, 70), C_WHITE, on)); HGDIOBJ op = SelectObject(dc, pen), ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
+        int g = (int)lroundf(P(5) * on); Rectangle(dc, fx - g, y - g, fx + gFlagW + g, y + gFlagH + g); SelectObject(dc, op); SelectObject(dc, ob); DeleteObject(pen);
         SIZE z = textSize(dc, sel ? fItemB : fItem, LANG_NAME[k]);
-        text(dc, sel ? fItemB : fItem, cx - z.cx / 2, y + gFlagH + P(34) - z.cy / 2, LANG_NAME[k], sel ? RGB(255, 250, 242) : RGB(206, 199, 186));
+        text(dc, sel ? fItemB : fItem, cx - z.cx / 2, y + gFlagH + P(34) - z.cy / 2, LANG_NAME[k], mix(RGB(206, 199, 186), RGB(255, 250, 242), on));
     }
-    blendBmp(dc, P(48), rFooter.top - P(4), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
     int ym = (rFooter.top + rFooter.bottom) / 2 + P(2), x = rFooter.right;
     const wchar_t* lab[3] = {TL(l, L"SELECIONAR"), TL(l, L"NAVEGAR"), TL(l, gPickFirst ? L"SAIR" : L"CANCELAR")}; const wchar_t* key[3] = {L"ENTER", L"LFRT", L"ESC"};
     for (int k = 2; k >= 0; --k) { int pw = promptWidth(dc, lab[k], key[k]); x -= pw; gPickFoot[k] = {x - P(6), ym - P(15), x + pw + P(6), ym + P(15)};
-        if (gHoverBtn == 300 + k) fillAlpha(dc, gPickFoot[k], C_RED, 190); drawPrompt(dc, x, ym, lab[k], key[k], C_WHITE); x -= P(26); }
+        fillAlpha(dc, gPickFoot[k], C_RED, (int)(190 * fade(kid(L"idioma pe", k), gHoverBtn == 300 + k, 0.14))); drawPrompt(dc, x, ym, lab[k], key[k], C_WHITE); x -= P(26); }
 }
 static void firstRun(); static void initLog(); static void openConta(bool first); static void contaLang();
 static void pickLang(int l) {
@@ -112,7 +119,8 @@ static bool pickInput(UINT msg, WPARAM wp, LPARAM lp) {
     return msg == WM_LBUTTONDBLCLK || msg == WM_MOUSEWHEEL || msg == WM_CHAR;
 }
 static void buildSettingsItems() {
-    gItems.push_back(Item{T(L"GERAL"), T(L"Idioma"), L"", K_LANG, nullptr, {{T(L"TROCAR IDIOMA"), "#idioma"}}, false, nullptr});
+    gItems.push_back(Item{T(L"GERAL"), T(L"Idioma"), L"", K_LANG, nullptr, {{T(L"Trocar idioma"), "#idioma"}}, false, nullptr});
+    gItems.push_back(Item{nullptr, T(L"Animações"), L"", K_ANIM, nullptr, {{T(L"Animações"), "#animacoes"}}, false, nullptr});
     bool first = true;   // as opcoes de pasta so aparecem aqui
     for (auto& c : CURATED) { if (c.kind != K_FOLDER || (!gHasLauncher && !strcmp(c.acts[0].op, "!mods"))) continue;
         Item x = c; x.section = first ? T(L"PASTAS") : nullptr; x.name = T(c.name); x.desc = T(c.desc); for (auto& a : x.acts) a.label = T(a.label); gItems.push_back(x); first = false; }

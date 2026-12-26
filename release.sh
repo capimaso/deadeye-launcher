@@ -37,6 +37,7 @@ with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(exe, "DeadEye Launcher.exe"); z.write("LICENSE", "LICENSE.txt"); z.write("CHANGELOG.md", "CHANGELOG.md")
     z.write("core/LICENSE-miniz.txt", "licenses/miniz.txt")
     z.write("fonts/LICENSE-special-elite.txt", "licenses/special-elite.txt")
+    z.write("art/README.md", "licenses/art.txt")
 sums = "".join(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {os.path.basename(p)}\n" for p in (exe, zp))
 open(out + "/SHA256SUMS.txt", "w", newline="\n").write(sums); print(sums, end="")
 PY
