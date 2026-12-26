@@ -1,0 +1,2463 @@
+# Traducoes do DeadEye Launcher (UTF-8). Um bloco por frase:
+#   = texto em portugues, igual ao do codigo
+#   en / es / fr / de  a traducao
+# \n e \r sao quebras de linha; {} e uma parte variavel (use {1}, {2}... se a ordem mudar).
+# Espacos no comeco contam. Confira com: python tests/check_lang.py
+
+# ------------------------------------------------------------ geral
+= SESSÃO
+en SESSION
+es SESIÓN
+fr SESSION
+de SITZUNG
+
+= MODS
+en MODS
+es MODS
+fr MODS
+de MODS
+
+= AJUSTES
+en SETTINGS
+es AJUSTES
+fr OPTIONS
+de OPTIONEN
+
+= GERAL
+en GENERAL
+es GENERAL
+fr GÉNÉRAL
+de ALLGEMEIN
+
+= PASTAS
+en FOLDERS
+es CARPETAS
+fr DOSSIERS
+de ORDNER
+
+= MODS BAIXADOS
+en DOWNLOADED MODS
+es MODS DESCARGADOS
+fr MODS TÉLÉCHARGÉS
+de HERUNTERGELADENE MODS
+
+= MODS PRINCIPAIS
+en MAIN MODS
+es MODS PRINCIPALES
+fr MODS PRINCIPAUX
+de WICHTIGSTE MODS
+
+= ROUPAS · UM POR VEZ
+en CLOTHES · ONE AT A TIME
+es ROPA · UNO A LA VEZ
+fr TENUES · UN SEUL À LA FOIS
+de KLEIDUNG · NUR EINER
+
+= AJUSTES E EXTRAS
+en TWEAKS AND EXTRAS
+es RETOQUES Y EXTRAS
+fr RÉGLAGES ET EXTRAS
+de ANPASSUNGEN UND EXTRAS
+
+= ESCOLHA O IDIOMA
+en CHOOSE YOUR LANGUAGE
+es ELIGE TU IDIOMA
+fr CHOISISSEZ LA LANGUE
+de SPRACHE WÄHLEN
+
+= Idioma
+en Language
+es Idioma
+fr Langue
+de Sprache
+
+= TROCAR IDIOMA
+en CHANGE LANGUAGE
+es CAMBIAR IDIOMA
+fr CHANGER DE LANGUE
+de SPRACHE ÄNDERN
+
+= SELECIONAR
+en SELECT
+es SELECCIONAR
+fr SÉLECTIONNER
+de AUSWÄHLEN
+
+= NAVEGAR
+en NAVIGATE
+es NAVEGAR
+fr NAVIGUER
+de NAVIGIEREN
+
+= ABAS
+en TABS
+es PESTAÑAS
+fr ONGLETS
+de TABS
+
+= SAIR
+en EXIT
+es SALIR
+fr QUITTER
+de BEENDEN
+
+= CANCELAR
+en CANCEL
+es CANCELAR
+fr ANNULER
+de ABBRECHEN
+
+= CONTINUAR
+en CONTINUE
+es CONTINUAR
+fr CONTINUER
+de WEITER
+
+= FECHAR
+en CLOSE
+es CERRAR
+fr FERMER
+de SCHLIESSEN
+
+= ENTENDI
+en GOT IT
+es ENTENDIDO
+fr COMPRIS
+de VERSTANDEN
+
+= ABRIR
+en OPEN
+es ABRIR
+fr OUVRIR
+de ÖFFNEN
+
+= ALTERAR
+en CHANGE
+es CAMBIAR
+fr CHANGER
+de ÄNDERN
+
+= TENTAR DE NOVO
+en TRY AGAIN
+es REINTENTAR
+fr RÉESSAYER
+de ERNEUT VERSUCHEN
+
+= AGUARDE
+en PLEASE WAIT
+es ESPERA
+fr PATIENTEZ
+de BITTE WARTEN
+
+= ATENÇÃO
+en ATTENTION
+es ATENCIÓN
+fr ATTENTION
+de ACHTUNG
+
+= PRONTO
+en DONE
+es LISTO
+fr TERMINÉ
+de FERTIG
+
+= ALGO DEU ERRADO
+en SOMETHING WENT WRONG
+es ALGO SALIÓ MAL
+fr UN PROBLÈME EST SURVENU
+de ETWAS IST SCHIEFGELAUFEN
+
+= Veja a linha em vermelho
+en See the line in red
+es Mira la línea en rojo
+fr Voir la ligne en rouge
+de Siehe die rote Zeile
+
+= Veja as linhas em vermelho
+en See the lines in red
+es Mira las líneas en rojo
+fr Voir les lignes en rouge
+de Siehe die roten Zeilen
+
+= Espere a operação terminar antes de fechar
+en Wait for the operation to finish before closing
+es Espera a que termine la operación antes de cerrar
+fr Attendez la fin de l'opération avant de fermer
+de Warte vor dem Schließen, bis der Vorgang fertig ist
+
+= Instalando... não feche o jogo nem esta janela.
+en Working... do not close this window.
+es Trabajando... no cierres esta ventana.
+fr En cours... ne fermez pas cette fenêtre.
+de Läuft... dieses Fenster nicht schließen.
+
+= Feche o jogo antes de instalar ou desligar.
+en Close the game before changing mods.
+es Cierra el juego antes de cambiar mods.
+fr Fermez le jeu avant de changer les mods.
+de Schließe das Spiel, bevor du Mods änderst.
+
+= EXECUTANDO
+en RUNNING
+es EN CURSO
+fr EN COURS
+de LÄUFT
+
+= ÚLTIMA OPERAÇÃO · OK
+en LAST OPERATION · OK
+es ÚLTIMA OPERACIÓN · OK
+fr DERNIÈRE OPÉRATION · OK
+de LETZTER VORGANG · OK
+
+= ÚLTIMA OPERAÇÃO · COM ERRO
+en LAST OPERATION · FAILED
+es ÚLTIMA OPERACIÓN · CON ERROR
+fr DERNIÈRE OPÉRATION · ÉCHEC
+de LETZTER VORGANG · FEHLER
+
+= ERRO
+en ERROR
+es ERROR
+fr ERREUR
+de FEHLER
+
+=  ERRO  {}
+en  ERROR  {}
+es  ERROR  {}
+fr  ERREUR  {}
+de  FEHLER  {}
+
+=  AVISO  {}
+en  NOTICE  {}
+es  AVISO  {}
+fr  AVIS  {}
+de  HINWEIS  {}
+
+=        {} arquivo(s)...
+en        {} file(s)...
+es        {} archivo(s)...
+fr        {} fichier(s)...
+de        {} Datei(en)...
+
+= {}-{} de {}
+en {}-{} of {}
+es {}-{} de {}
+fr {}-{} sur {}
+de {}-{} von {}
+
+# ------------------------------------------------------------ estado dos mods
+= MODS LIGADOS
+en MODS ON
+es MODS ACTIVADOS
+fr MODS ACTIVÉS
+de MODS AN
+
+= MODS DESLIGADOS
+en MODS OFF
+es MODS DESACTIVADOS
+fr MODS DÉSACTIVÉS
+de MODS AUS
+
+= MODS GUARDADOS
+en MODS STORED
+es MODS GUARDADOS
+fr MODS SAUVEGARDÉS
+de MODS GESICHERT
+
+= GUARDADOS
+en STORED
+es GUARDADOS
+fr SAUVEGARDÉS
+de GESICHERT
+
+= MODS GUARDADOS FORA DO JOGO
+en MODS STORED OUTSIDE THE GAME
+es MODS GUARDADOS FUERA DEL JUEGO
+fr MODS SAUVEGARDÉS HORS DU JEU
+de MODS AUSSERHALB DES SPIELS GESICHERT
+
+= GUARDADO PARA RESTAURAR
+en STORED, READY TO RESTORE
+es GUARDADO PARA RESTAURAR
+fr SAUVEGARDÉ, À RESTAURER
+de GESICHERT ZUM WIEDERHERSTELLEN
+
+= LIGADO
+en ON
+es ACTIVADO
+fr ACTIVÉ
+de AN
+
+= DESLIGADO
+en OFF
+es DESACTIVADO
+fr DÉSACTIVÉ
+de AUS
+
+= NÃO INSTALADO
+en NOT INSTALLED
+es NO INSTALADO
+fr NON INSTALLÉ
+de NICHT INSTALLIERT
+
+= CARREGADOR LIGADO
+en LOADER ON
+es CARGADOR ACTIVADO
+fr CHARGEUR ACTIVÉ
+de LOADER AN
+
+= CARREGADOR DESLIGADO
+en LOADER OFF
+es CARGADOR DESACTIVADO
+fr CHARGEUR DÉSACTIVÉ
+de LOADER AUS
+
+= BASE NÃO INSTALADA
+en BASE NOT INSTALLED
+es BASE NO INSTALADA
+fr BASE NON INSTALLÉE
+de BASIS NICHT INSTALLIERT
+
+= HÁ UM MOD DE ROUPA LIGADO
+en A CLOTHES MOD IS ON
+es HAY UN MOD DE ROPA ACTIVADO
+fr UN MOD DE TENUES EST ACTIVÉ
+de EIN KLEIDUNGS-MOD IST AN
+
+= NENHUM MOD DE ROUPA LIGADO
+en NO CLOTHES MOD IS ON
+es NINGÚN MOD DE ROPA ACTIVADO
+fr AUCUN MOD DE TENUES ACTIVÉ
+de KEIN KLEIDUNGS-MOD AN
+
+= RDO LIGADO (VERSÃO NÃO IDENTIFICADA)
+en RDO ON (UNKNOWN VERSION)
+es RDO ACTIVADO (VERSIÓN DESCONOCIDA)
+fr RDO ACTIVÉ (VERSION INCONNUE)
+de RDO AN (UNBEKANNTE VERSION)
+
+= RDO NÃO ESTÁ LIGADO
+en RDO IS NOT ON
+es RDO NO ESTÁ ACTIVADO
+fr RDO N'EST PAS ACTIVÉ
+de RDO IST NICHT AN
+
+= PRECISA DO RDO LIGADO
+en NEEDS RDO TO BE ON
+es NECESITA RDO ACTIVADO
+fr RDO DOIT ÊTRE ACTIVÉ
+de RDO MUSS AN SEIN
+
+= PRECISA DO PED DAMAGE
+en NEEDS PED DAMAGE
+es NECESITA PED DAMAGE
+fr PED DAMAGE REQUIS
+de PED DAMAGE NÖTIG
+
+= PRONTO PARA INSTALAR
+en READY TO INSTALL
+es LISTO PARA INSTALAR
+fr PRÊT À INSTALLER
+de BEREIT ZUR INSTALLATION
+
+= mod|PRONTO
+en READY
+es LISTO
+fr PRÊT
+de BEREIT
+
+= FALTA DEPENDÊNCIA
+en MISSING DEPENDENCY
+es FALTA UNA DEPENDENCIA
+fr DÉPENDANCE MANQUANTE
+de ABHÄNGIGKEIT FEHLT
+
+= FALTA DEP.
+en MISSING DEP.
+es FALTA DEP.
+fr DÉP. MANQUANTE
+de ABH. FEHLT
+
+= CONFLITO
+en CONFLICT
+es CONFLICTO
+fr CONFLIT
+de KONFLIKT
+
+= REQUER REVISÃO
+en NEEDS REVIEW
+es REQUIERE REVISIÓN
+fr À VÉRIFIER
+de PRÜFUNG NÖTIG
+
+= REVISAR
+en REVIEW
+es REVISAR
+fr VÉRIFIER
+de PRÜFEN
+
+= FORMATO SEM SUPORTE
+en UNSUPPORTED FORMAT
+es FORMATO NO COMPATIBLE
+fr FORMAT NON PRIS EN CHARGE
+de FORMAT NICHT UNTERSTÜTZT
+
+= VERSÃO NOVA
+en NEW VERSION
+es VERSIÓN NUEVA
+fr NOUVELLE VERSION
+de NEUE VERSION
+
+= NOVA VERSÃO
+en NEW VERSION
+es NUEVA VERSIÓN
+fr NOUVELLE VERSION
+de NEUE VERSION
+
+= AGUARDANDO O ARQUIVO
+en WAITING FOR THE FILE
+es ESPERANDO EL ARCHIVO
+fr EN ATTENTE DU FICHIER
+de WARTET AUF DIE DATEI
+
+= AGUARDANDO
+en WAITING
+es ESPERANDO
+fr EN ATTENTE
+de WARTET
+
+# ------------------------------------------------------------ botoes dos mods
+= INSTALAR
+en INSTALL
+es INSTALAR
+fr INSTALLER
+de INSTALLIEREN
+
+= REINSTALAR
+en REINSTALL
+es REINSTALAR
+fr RÉINSTALLER
+de NEU INSTALLIEREN
+
+= ATUALIZAR
+en UPDATE
+es ACTUALIZAR
+fr METTRE À JOUR
+de AKTUALISIEREN
+
+= DESINSTALAR
+en UNINSTALL
+es DESINSTALAR
+fr DÉSINSTALLER
+de DEINSTALLIEREN
+
+= LIGAR
+en TURN ON
+es ACTIVAR
+fr ACTIVER
+de EINSCHALTEN
+
+= DESLIGAR
+en TURN OFF
+es DESACTIVAR
+fr DÉSACTIVER
+de AUSSCHALTEN
+
+= ESCOLHER VARIANTE
+en CHOOSE VARIANT
+es ELEGIR VARIANTE
+fr CHOISIR LA VARIANTE
+de VARIANTE WÄHLEN
+
+= TROCAR VARIANTE
+en CHANGE VARIANT
+es CAMBIAR VARIANTE
+fr CHANGER DE VARIANTE
+de VARIANTE ÄNDERN
+
+= VER PLANO
+en VIEW PLAN
+es VER PLAN
+fr VOIR LE PLAN
+de PLAN ANSEHEN
+
+= ABRIR PASTA DE MODS
+en OPEN MODS FOLDER
+es ABRIR CARPETA DE MODS
+fr OUVRIR LE DOSSIER DES MODS
+de MOD-ORDNER ÖFFNEN
+
+= DESLIGAR TODOS
+en TURN ALL OFF
+es DESACTIVAR TODO
+fr TOUT DÉSACTIVER
+de ALLE AUSSCHALTEN
+
+= LIGAR TODOS
+en TURN ALL ON
+es ACTIVAR TODO
+fr TOUT ACTIVER
+de ALLE EINSCHALTEN
+
+= INSTALAR TODOS
+en INSTALL ALL
+es INSTALAR TODO
+fr TOUT INSTALLER
+de ALLE INSTALLIEREN
+
+= DESLIGAR ROUPAS
+en TURN CLOTHES OFF
+es DESACTIVAR ROPA
+fr DÉSACTIVER LES TENUES
+de KLEIDUNG AUSSCHALTEN
+
+= VOLTAR AO ORIGINAL
+en BACK TO ORIGINAL
+es VOLVER AL ORIGINAL
+fr REVENIR À L'ORIGINAL
+de ZURÜCK ZUM ORIGINAL
+
+= OBRIGATÓRIO
+en REQUIRED
+es OBLIGATORIO
+fr OBLIGATOIRE
+de ERFORDERLICH
+
+= RESERVA
+en BACKUP
+es RESERVA
+fr DE SECOURS
+de RESERVE
+
+= TESTE
+en TEST
+es PRUEBA
+fr TEST
+de TEST
+
+= ONLINE
+en ONLINE
+es ONLINE
+fr ONLINE
+de ONLINE
+
+# ------------------------------------------------------------ itens da aba MODS
+= Desligar todos os mods
+en Turn all mods off
+es Desactivar todos los mods
+fr Désactiver tous les mods
+de Alle Mods ausschalten
+
+= Ligar todos de novo
+en Turn all back on
+es Volver a activar todo
+fr Tout réactiver
+de Alle wieder einschalten
+
+= Instalar todos
+en Install all
+es Instalar todo
+fr Tout installer
+de Alle installieren
+
+= Desinstalar todos
+en Uninstall all
+es Desinstalar todo
+fr Tout désinstaller
+de Alle deinstallieren
+
+= Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Arquivos que não são do gerenciador ficam e aparecem na lista do que sobrou.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para "Restaurar mods" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.
+en Takes the managed mods out of the game folder: the listed ones, the downloaded ones, ScriptHook and the loaders. Files this app did not install stay there and are listed afterwards.\n\nSave data and uninstall: keeps an exact copy (versions, settings, which ones were off) so you can use "Restore mods" later, for example after playing Red Dead Online.\nUninstall permanently: deletes the mods and their settings.
+es Saca de la carpeta del juego los mods gestionados: los de la lista, los descargados, ScriptHook y los cargadores. Los archivos que no instaló esta app se quedan y aparecen en la lista de lo que quedó.\n\nGuardar datos y desinstalar: guarda una copia exacta (versiones, ajustes, cuáles estaban desactivados) para usar "Restaurar mods" después, por ejemplo tras jugar a Red Dead Online.\nDesinstalar para siempre: borra los mods y sus ajustes.
+fr Retire du dossier du jeu les mods gérés : ceux de la liste, ceux téléchargés, ScriptHook et les chargeurs. Les fichiers que l'application n'a pas installés restent en place et sont listés ensuite.\n\nSauvegarder et désinstaller : garde une copie exacte (versions, réglages, mods désactivés) pour "Restaurer les mods" plus tard, par exemple après une partie de Red Dead Online.\nDésinstaller définitivement : supprime les mods et leurs réglages.
+de Entfernt die verwalteten Mods aus dem Spielordner: die aus der Liste, die heruntergeladenen, ScriptHook und die Loader. Dateien, die diese App nicht installiert hat, bleiben liegen und werden danach aufgelistet.\n\nDaten sichern und deinstallieren: bewahrt eine exakte Kopie auf (Versionen, Einstellungen, was aus war), damit du später "Mods wiederherstellen" nutzen kannst, zum Beispiel nach Red Dead Online.\nEndgültig deinstallieren: löscht die Mods und ihre Einstellungen.
+
+= Restaurar mods
+en Restore mods
+es Restaurar mods
+fr Restaurer les mods
+de Mods wiederherstellen
+
+= RESTAURAR MODS
+en RESTORE MODS
+es RESTAURAR MODS
+fr RESTAURER LES MODS
+de MODS WIEDERHERSTELLEN
+
+= Põe de volta exatamente o que estava instalado antes de "Salvar dados e desinstalar": as mesmas versões, as configurações e quais mods estavam desligados. Funciona sem internet e sem os arquivos originais.\n\nGuardados em {}. Feche o jogo antes.
+en Puts back exactly what was installed before "Save data and uninstall": the same versions, the settings and which mods were off. Works offline and without the original files.\n\nStored on {}. Close the game first.
+es Vuelve a poner exactamente lo que estaba instalado antes de "Guardar datos y desinstalar": las mismas versiones, los ajustes y qué mods estaban desactivados. Funciona sin internet y sin los archivos originales.\n\nGuardados el {}. Cierra antes el juego.
+fr Remet exactement ce qui était installé avant "Sauvegarder et désinstaller" : les mêmes versions, les réglages et les mods désactivés. Fonctionne sans internet et sans les fichiers d'origine.\n\nSauvegardés le {}. Fermez d'abord le jeu.
+de Stellt genau das wieder her, was vor "Daten sichern und deinstallieren" installiert war: dieselben Versionen, die Einstellungen und welche Mods aus waren. Funktioniert ohne Internet und ohne die Originaldateien.\n\nGesichert am {}. Schließe vorher das Spiel.
+
+= Copiando para a Pasta de mods...
+en Copying to the Mods folder...
+es Copiando a la Carpeta de mods...
+fr Copie vers le Dossier des mods...
+de Wird in den Mod-Ordner kopiert...
+
+= Nenhum mod na Pasta de mods
+en No mods in the Mods folder
+es No hay mods en la Carpeta de mods
+fr Aucun mod dans le Dossier des mods
+de Keine Mods im Mod-Ordner
+
+= Solte na Pasta de mods um mod baixado (.zip, .7z, .rar, a pasta extraída ou o .asi com o .ini). Ele aparece aqui sozinho, sem reiniciar.\n\nPasta: {}
+en Drop a downloaded mod into the Mods folder (.zip, .7z, .rar, the extracted folder, or the .asi with its .ini). It shows up here by itself, no restart needed.\n\nFolder: {}
+es Suelta un mod descargado en la Carpeta de mods (.zip, .7z, .rar, la carpeta extraída o el .asi con su .ini). Aparece aquí solo, sin reiniciar.\n\nCarpeta: {}
+fr Déposez un mod téléchargé dans le Dossier des mods (.zip, .7z, .rar, le dossier extrait ou le .asi avec son .ini). Il apparaît ici tout seul, sans redémarrer.\n\nDossier : {}
+de Lege einen heruntergeladenen Mod in den Mod-Ordner (.zip, .7z, .rar, den entpackten Ordner oder die .asi mit ihrer .ini). Er erscheint hier von selbst, ohne Neustart.\n\nOrdner: {}
+
+= Pasta de mods
+en Mods folder
+es Carpeta de mods
+fr Dossier des mods
+de Mod-Ordner
+
+= Solte aqui os mods baixados: .zip, .7z, .rar, a pasta extraída ou o .asi com o .ini. Eles aparecem sozinhos em MODS BAIXADOS. Nada é instalado até você clicar em INSTALAR.
+en Drop downloaded mods here: .zip, .7z, .rar, the extracted folder, or the .asi with its .ini. They show up under DOWNLOADED MODS by themselves. Nothing is installed until you click INSTALL.
+es Suelta aquí los mods descargados: .zip, .7z, .rar, la carpeta extraída o el .asi con su .ini. Aparecen solos en MODS DESCARGADOS. No se instala nada hasta que pulses INSTALAR.
+fr Déposez ici les mods téléchargés : .zip, .7z, .rar, le dossier extrait ou le .asi avec son .ini. Ils apparaissent tout seuls dans MODS TÉLÉCHARGÉS. Rien n'est installé tant que vous ne cliquez pas sur INSTALLER.
+de Lege heruntergeladene Mods hier ab: .zip, .7z, .rar, den entpackten Ordner oder die .asi mit ihrer .ini. Sie erscheinen von selbst unter HERUNTERGELADENE MODS. Nichts wird installiert, bis du auf INSTALLIEREN klickst.
+
+= Abrir a pasta do jogo
+en Open the game folder
+es Abrir la carpeta del juego
+fr Ouvrir le dossier du jeu
+de Spielordner öffnen
+
+= Abre a pasta do Red Dead Redemption 2 no Explorador.
+en Opens the Red Dead Redemption 2 folder in File Explorer.
+es Abre la carpeta de Red Dead Redemption 2 en el Explorador.
+fr Ouvre le dossier de Red Dead Redemption 2 dans l'Explorateur.
+de Öffnet den Ordner von Red Dead Redemption 2 im Explorer.
+
+= Abrir a pasta do launcher
+en Open the launcher folder
+es Abrir la carpeta del launcher
+fr Ouvrir le dossier du launcher
+de Launcher-Ordner öffnen
+
+= Alterar pasta do jogo
+en Change game folder
+es Cambiar la carpeta del juego
+fr Changer le dossier du jeu
+de Spielordner ändern
+
+= Procura o jogo no Steam, na Epic, no Rockstar Games Launcher e nos lugares comuns, ou deixa você escolher a pasta. Cada instalação tem seus próprios mods guardados.
+en Looks for the game on Steam, Epic, the Rockstar Games Launcher and in the usual places, or lets you pick the folder. Each installation keeps its own stored mods.
+es Busca el juego en Steam, Epic, Rockstar Games Launcher y los lugares habituales, o te deja elegir la carpeta. Cada instalación tiene sus propios mods guardados.
+fr Cherche le jeu sur Steam, Epic, le Rockstar Games Launcher et aux emplacements habituels, ou vous laisse choisir le dossier. Chaque installation garde ses propres mods sauvegardés.
+de Sucht das Spiel bei Steam, Epic, im Rockstar Games Launcher und an den üblichen Orten oder lässt dich den Ordner wählen. Jede Installation hat ihre eigenen gesicherten Mods.
+
+# ------------------------------------------------------------ descricao de um mod baixado
+=  · versão {}
+en  · version {}
+es  · versión {}
+fr  · version {}
+de  · Version {}
+
+= \nArquivo: {}
+en \nFile: {}
+es \nArchivo: {}
+fr \nFichier : {}
+de \nDatei: {}
+
+=  (o original não está mais na Pasta de mods)
+en  (the original is no longer in the Mods folder)
+es  (el original ya no está en la Carpeta de mods)
+fr  (l'original n'est plus dans le Dossier des mods)
+de  (das Original ist nicht mehr im Mod-Ordner)
+
+= \nCópia igual: {}
+en \nIdentical copy: {}
+es \nCopia idéntica: {}
+fr \nCopie identique : {}
+de \nIdentische Kopie: {}
+
+= \nVariante escolhida: {}
+en \nChosen variant: {}
+es \nVariante elegida: {}
+fr \nVariante choisie : {}
+de \nGewählte Variante: {}
+
+= \nVariantes: {}
+en \nVariants: {}
+es \nVariantes: {}
+fr \nVariantes : {}
+de \nVarianten: {}
+
+= \n\nInstalado: {} arquivo(s){}.
+en \n\nInstalled: {} file(s){}.
+es \n\nInstalado: {} archivo(s){}.
+fr \n\nInstallé : {} fichier(s){}.
+de \n\nInstalliert: {} Datei(en){}.
+
+=  (variante {})
+en  (variant {})
+es  (variante {})
+fr  (variante {})
+de  (Variante {})
+
+=  Desligado: os arquivos ficam guardados fora do jogo, com as configurações.
+en  Off: the files are kept outside the game, with their settings.
+es  Desactivado: los archivos se guardan fuera del juego, con sus ajustes.
+fr  Désactivé : les fichiers sont gardés hors du jeu, avec leurs réglages.
+de  Aus: Die Dateien liegen mit ihren Einstellungen außerhalb des Spiels.
+
+= \nFica fora da instalação: {}
+en \nLeft out of the installation: {}
+es \nQueda fuera de la instalación: {}
+fr \nNon installé : {}
+de \nWird nicht installiert: {}
+
+= \n\nOs mods estão guardados para o Online: instalar, ligar e desligar voltam depois de "Restaurar mods".
+en \n\nYour mods are stored for Online: installing and turning on or off come back after "Restore mods".
+es \n\nLos mods están guardados para el Online: instalar, activar y desactivar vuelven después de "Restaurar mods".
+fr \n\nLes mods sont sauvegardés pour l'Online : installer, activer et désactiver reviennent après "Restaurer les mods".
+de \n\nDie Mods sind für Online gesichert: Installieren, Ein- und Ausschalten geht wieder nach "Mods wiederherstellen".
+
+# ------------------------------------------------------------ janelas: mods
+= MODS REMOVIDOS
+en MODS REMOVED
+es MODS ELIMINADOS
+fr MODS RETIRÉS
+de MODS ENTFERNT
+
+= Confira abaixo o que ficou na pasta do jogo
+en Check below what is left in the game folder
+es Mira abajo lo que quedó en la carpeta del juego
+fr Voyez ci-dessous ce qui reste dans le dossier du jeu
+de Unten steht, was im Spielordner geblieben ist
+
+= DESINSTALAR TODOS
+en UNINSTALL ALL
+es DESINSTALAR TODO
+fr TOUT DÉSINSTALLER
+de ALLE DEINSTALLIEREN
+
+= SALVAR DADOS E DESINSTALAR
+en SAVE DATA AND UNINSTALL
+es GUARDAR DATOS Y DESINSTALAR
+fr SAUVEGARDER ET DÉSINSTALLER
+de DATEN SICHERN UND DEINSTALLIEREN
+
+= DESINSTALAR PARA SEMPRE
+en UNINSTALL PERMANENTLY
+es DESINSTALAR PARA SIEMPRE
+fr DÉSINSTALLER DÉFINITIVEMENT
+de ENDGÜLTIG DEINSTALLIEREN
+
+= Salvar dados e desinstalar
+en Save data and uninstall
+es Guardar datos y desinstalar
+fr Sauvegarder et désinstaller
+de Daten sichern und deinstallieren
+
+= Desinstalar para sempre
+en Uninstall permanently
+es Desinstalar para siempre
+fr Désinstaller définitivement
+de Endgültig deinstallieren
+
+= Os mods estão guardados fora do jogo desde {}.
+en Your mods have been stored outside the game since {}.
+es Los mods están guardados fuera del juego desde {}.
+fr Les mods sont sauvegardés hors du jeu depuis le {}.
+de Die Mods sind seit {} außerhalb des Spiels gesichert.
+
+= Ainda há {} arquivo(s) gerenciados na pasta do jogo.
+en There are still {} managed file(s) in the game folder.
+es Todavía hay {} archivo(s) gestionados en la carpeta del juego.
+fr Il reste {} fichier(s) géré(s) dans le dossier du jeu.
+de Es gibt noch {} verwaltete Datei(en) im Spielordner.
+
+= \n\n"Desinstalar para sempre" apaga a cópia guardada, as configurações dos mods e o que restar na pasta.
+en \n\n"Uninstall permanently" deletes the stored copy, the mod settings and whatever is left in the folder.
+es \n\n"Desinstalar para siempre" borra la copia guardada, los ajustes de los mods y lo que quede en la carpeta.
+fr \n\n"Désinstaller définitivement" supprime la copie sauvegardée, les réglages des mods et ce qui reste dans le dossier.
+de \n\n"Endgültig deinstallieren" löscht die gesicherte Kopie, die Mod-Einstellungen und was noch im Ordner liegt.
+
+= Não há mods gerenciados na pasta do jogo.
+en There are no managed mods in the game folder.
+es No hay mods gestionados en la carpeta del juego.
+fr Il n'y a aucun mod géré dans le dossier du jeu.
+de Im Spielordner gibt es keine verwalteten Mods.
+
+= \n\nNão são do gerenciador e ficam: {}
+en \n\nNot installed by this app, will stay: {}
+es \n\nNo los instaló esta app y se quedan: {}
+fr \n\nNon installés par l'application, ils restent : {}
+de \n\nNicht von dieser App installiert, bleiben: {}
+
+= {} arquivo(s) de {} mod(s) gerenciados saem da pasta do jogo ({} da lista, {} baixados).
+en {} file(s) from {} managed mod(s) will leave the game folder ({} from the list, {} downloaded).
+es {} archivo(s) de {} mod(s) gestionados salen de la carpeta del juego ({} de la lista, {} descargados).
+fr {} fichier(s) de {} mod(s) géré(s) quitteront le dossier du jeu ({} de la liste, {} téléchargés).
+de {} Datei(en) aus {} verwalteten Mod(s) verlassen den Spielordner ({} aus der Liste, {} heruntergeladen).
+
+= {} mod(s) baixado(s) desligado(s) já estão fora do jogo.
+en {} downloaded mod(s) that are off are already outside the game.
+es {} mod(s) descargado(s) y desactivado(s) ya están fuera del juego.
+fr {} mod(s) téléchargé(s) et désactivé(s) sont déjà hors du jeu.
+de {} ausgeschaltete heruntergeladene Mod(s) liegen schon außerhalb des Spiels.
+
+= \nFicam sem mexer (não são do gerenciador): {}.
+en \nLeft untouched (not installed by this app): {}.
+es \nNo se tocan (no los instaló esta app): {}.
+fr \nLaissés tels quels (non installés par l'application) : {}.
+de \nBleiben unberührt (nicht von dieser App installiert): {}.
+
+= \n\nSALVAR DADOS: seus mods e configurações ficarão guardados para você restaurar depois.\nPARA SEMPRE: apaga os mods e as configurações deles.
+en \n\nSAVE DATA: your mods and settings are stored so you can restore them later.\nPERMANENTLY: deletes the mods and their settings.
+es \n\nGUARDAR DATOS: tus mods y ajustes quedan guardados para restaurarlos después.\nPARA SIEMPRE: borra los mods y sus ajustes.
+fr \n\nSAUVEGARDER : vos mods et réglages sont conservés pour être restaurés plus tard.\nDÉFINITIVEMENT : supprime les mods et leurs réglages.
+de \n\nDATEN SICHERN: Deine Mods und Einstellungen werden aufbewahrt, damit du sie später wiederherstellen kannst.\nENDGÜLTIG: löscht die Mods und ihre Einstellungen.
+
+= Vai apagar:\n· {} arquivo(s) de mods gerenciados na pasta do jogo
+en This will delete:\n· {} managed mod file(s) in the game folder
+es Se borrará:\n· {} archivo(s) de mods gestionados en la carpeta del juego
+fr Seront supprimés :\n· {} fichier(s) de mods gérés dans le dossier du jeu
+de Gelöscht werden:\n· {} Datei(en) verwalteter Mods im Spielordner
+
+= \n· {} mod(s) baixado(s) instalado(s), ligados ou desligados
+en \n· {} installed downloaded mod(s), on or off
+es \n· {} mod(s) descargado(s) e instalado(s), activados o no
+fr \n· {} mod(s) téléchargé(s) et installé(s), activés ou non
+de \n· {} installierte heruntergeladene Mod(s), an oder aus
+
+= \n· a cópia de restauração guardada em {}
+en \n· the restore copy stored on {}
+es \n· la copia de restauración guardada el {}
+fr \n· la copie de restauration du {}
+de \n· die Wiederherstellungskopie vom {}
+
+= \nFicam: o jogo, seus saves, a Pasta de mods, a sessão privada e o que não é do gerenciador.\n\nAs configurações e a cópia de restauração serão apagadas. Esta ação não pode ser desfeita.
+en \nThese stay: the game, your saves, the Mods folder, the private session and anything this app did not install.\n\nThe settings and the restore copy will be deleted. This cannot be undone.
+es \nSe quedan: el juego, tus partidas, la Carpeta de mods, la sesión privada y lo que no instaló esta app.\n\nLos ajustes y la copia de restauración se borrarán. Esta acción no se puede deshacer.
+fr \nRestent : le jeu, vos sauvegardes, le Dossier des mods, la session privée et ce que l'application n'a pas installé.\n\nLes réglages et la copie de restauration seront supprimés. Cette action est irréversible.
+de \nEs bleiben: das Spiel, deine Spielstände, der Mod-Ordner, die private Sitzung und alles, was diese App nicht installiert hat.\n\nDie Einstellungen und die Wiederherstellungskopie werden gelöscht. Das lässt sich nicht rückgängig machen.
+
+= O JOGO MUDOU
+en THE GAME HAS CHANGED
+es EL JUEGO CAMBIÓ
+fr LE JEU A CHANGÉ
+de DAS SPIEL HAT SICH GEÄNDERT
+
+= O jogo mudou desde que os mods foram guardados (provável atualização). O ScriptHook e os plugins .asi podem não funcionar na versão nova até saírem versões novas deles.\n\nRestaurar mesmo assim?
+en The game has changed since the mods were stored (probably an update). ScriptHook and .asi plugins may not work on the new version until they are updated too.\n\nRestore anyway?
+es El juego cambió desde que se guardaron los mods (probablemente una actualización). ScriptHook y los plugins .asi pueden no funcionar en la versión nueva hasta que también se actualicen.\n\n¿Restaurar de todos modos?
+fr Le jeu a changé depuis la sauvegarde des mods (sans doute une mise à jour). ScriptHook et les plugins .asi peuvent ne pas fonctionner avec la nouvelle version tant qu'ils ne sont pas mis à jour.\n\nRestaurer quand même ?
+de Das Spiel hat sich geändert, seit die Mods gesichert wurden (wahrscheinlich ein Update). ScriptHook und .asi-Plugins funktionieren mit der neuen Version vielleicht erst, wenn sie auch aktualisiert wurden.\n\nTrotzdem wiederherstellen?
+
+= RESTAURAR MESMO ASSIM
+en RESTORE ANYWAY
+es RESTAURAR DE TODOS MODOS
+fr RESTAURER QUAND MÊME
+de TROTZDEM WIEDERHERSTELLEN
+
+= O JOGO ESTÁ ABERTO
+en THE GAME IS RUNNING
+es EL JUEGO ESTÁ ABIERTO
+fr LE JEU EST OUVERT
+de DAS SPIEL LÄUFT
+
+= Feche o Red Dead Redemption 2 antes.
+en Close Red Dead Redemption 2 first.
+es Cierra antes Red Dead Redemption 2.
+fr Fermez d'abord Red Dead Redemption 2.
+de Schließe zuerst Red Dead Redemption 2.
+
+= Feche o Red Dead Redemption 2 antes de restaurar os mods.
+en Close Red Dead Redemption 2 before restoring the mods.
+es Cierra Red Dead Redemption 2 antes de restaurar los mods.
+fr Fermez Red Dead Redemption 2 avant de restaurer les mods.
+de Schließe Red Dead Redemption 2, bevor du die Mods wiederherstellst.
+
+= Feche o Red Dead Redemption 2 antes de instalar, ligar ou desligar mods.
+en Close Red Dead Redemption 2 before installing mods or turning them on or off.
+es Cierra Red Dead Redemption 2 antes de instalar, activar o desactivar mods.
+fr Fermez Red Dead Redemption 2 avant d'installer, d'activer ou de désactiver des mods.
+de Schließe Red Dead Redemption 2, bevor du Mods installierst, ein- oder ausschaltest.
+
+= Os mods estão guardados para o Online. Use "Restaurar mods" antes de instalar, ligar ou desligar.
+en Your mods are stored for Online. Use "Restore mods" before installing or turning anything on or off.
+es Los mods están guardados para el Online. Usa "Restaurar mods" antes de instalar, activar o desactivar.
+fr Les mods sont sauvegardés pour l'Online. Utilisez "Restaurer les mods" avant d'installer, d'activer ou de désactiver.
+de Die Mods sind für Online gesichert. Nutze "Mods wiederherstellen", bevor du etwas installierst, ein- oder ausschaltest.
+
+= PLANO DE INSTALAÇÃO
+en INSTALLATION PLAN
+es PLAN DE INSTALACIÓN
+fr PLAN D'INSTALLATION
+de INSTALLATIONSPLAN
+
+= {}: {} arquivo(s), origem -> destino na pasta do jogo.
+en {}: {} file(s), source -> destination in the game folder.
+es {}: {} archivo(s), origen -> destino en la carpeta del juego.
+fr {} : {} fichier(s), source -> destination dans le dossier du jeu.
+de {}: {} Datei(en), Quelle -> Ziel im Spielordner.
+
+= {}  ({} arquivos)
+en {}  ({} files)
+es {}  ({} archivos)
+fr {}  ({} fichiers)
+de {}  ({} Dateien)
+
+= ESCOLHA A VARIANTE
+en CHOOSE THE VARIANT
+es ELIGE LA VARIANTE
+fr CHOISISSEZ LA VARIANTE
+de VARIANTE WÄHLEN
+
+= Este pacote traz versões que não podem ser instaladas juntas.
+en This package has versions that cannot be installed together.
+es Este paquete trae versiones que no se pueden instalar juntas.
+fr Ce paquet contient des versions qui ne peuvent pas être installées ensemble.
+de Dieses Paket enthält Versionen, die nicht zusammen installiert werden können.
+
+= USAR ESTA
+en USE THIS ONE
+es USAR ESTA
+fr UTILISER CELLE-CI
+de DIESE VERWENDEN
+
+= Instalar {}
+en Install {}
+es Instalar {}
+fr Installer {}
+de {} installieren
+
+= Desinstalar {}
+en Uninstall {}
+es Desinstalar {}
+fr Désinstaller {}
+de {} deinstallieren
+
+= Ligar {}
+en Turn on {}
+es Activar {}
+fr Activer {}
+de {} einschalten
+
+= Desligar {}
+en Turn off {}
+es Desactivar {}
+fr Désactiver {}
+de {} ausschalten
+
+= Desinstalar
+en Uninstall
+es Desinstalar
+fr Désinstaller
+de Deinstallieren
+
+= \n\nAs configurações ficam guardadas para uma próxima instalação.
+en \n\nThe settings are kept for the next time you install it.
+es \n\nLos ajustes se guardan para la próxima instalación.
+fr \n\nLes réglages sont conservés pour une prochaine installation.
+de \n\nDie Einstellungen werden für die nächste Installation aufbewahrt.
+
+= APAGAR AS CONFIGURAÇÕES TAMBÉM
+en ALSO DELETE THE SETTINGS
+es BORRAR TAMBIÉN LOS AJUSTES
+fr SUPPRIMER AUSSI LES RÉGLAGES
+de AUCH EINSTELLUNGEN LÖSCHEN
+
+= TROCAR O MOD DE ROUPA
+en CHANGE THE CLOTHES MOD
+es CAMBIAR EL MOD DE ROPA
+fr CHANGER LE MOD DE TENUES
+de KLEIDUNGS-MOD WECHSELN
+
+= Antes de trocar o mod de roupa: no jogo, vista uma roupa ORIGINAL do jogo e salve. Se ainda não usou nenhuma roupa de mod, pode seguir.
+en Before changing the clothes mod: in the game, put on an ORIGINAL outfit and save. If you have not worn any modded clothes yet, go ahead.
+es Antes de cambiar el mod de ropa: en el juego, ponte una ropa ORIGINAL y guarda la partida. Si aún no usaste ropa de mods, puedes seguir.
+fr Avant de changer le mod de tenues : dans le jeu, mettez une tenue D'ORIGINE et sauvegardez. Si vous n'avez encore porté aucune tenue moddée, vous pouvez continuer.
+de Bevor du den Kleidungs-Mod wechselst: Zieh im Spiel ein ORIGINALES Outfit an und speichere. Wenn du noch keine Mod-Kleidung getragen hast, kannst du weitermachen.
+
+= Não achei o INSTALAR.bat ao lado deste programa. Deixe os dois na mesma pasta.
+en INSTALAR.bat was not found next to this program. Keep both in the same folder.
+es No encontré INSTALAR.bat junto a este programa. Deja los dos en la misma carpeta.
+fr INSTALAR.bat est introuvable à côté de ce programme. Gardez les deux dans le même dossier.
+de INSTALAR.bat wurde neben diesem Programm nicht gefunden. Lass beide im selben Ordner.
+
+# ------------------------------------------------------------ janelas: pasta do jogo e permissao
+= PASTA DO JOGO
+en GAME FOLDER
+es CARPETA DEL JUEGO
+fr DOSSIER DU JEU
+de SPIELORDNER
+
+= Escolha a pasta do jogo primeiro.
+en Choose the game folder first.
+es Elige primero la carpeta del juego.
+fr Choisissez d'abord le dossier du jeu.
+de Wähle zuerst den Spielordner.
+
+= Não encontrei o jogo em:\n{}
+en The game was not found in:\n{}
+es No encontré el juego en:\n{}
+fr Le jeu est introuvable dans :\n{}
+de Das Spiel wurde hier nicht gefunden:\n{}
+
+=  ERRO  Pasta do jogo não encontrada: {}
+en  ERROR  Game folder not found: {}
+es  ERROR  Carpeta del juego no encontrada: {}
+fr  ERREUR  Dossier du jeu introuvable : {}
+de  FEHLER  Spielordner nicht gefunden: {}
+
+=  Procurando o jogo...
+en  Looking for the game...
+es  Buscando el juego...
+fr  Recherche du jeu...
+de  Suche nach dem Spiel...
+
+= Escolha a pasta do Red Dead Redemption 2 (onde fica o RDR2.exe)
+en Choose the Red Dead Redemption 2 folder (where RDR2.exe is)
+es Elige la carpeta de Red Dead Redemption 2 (donde está RDR2.exe)
+fr Choisissez le dossier de Red Dead Redemption 2 (là où se trouve RDR2.exe)
+de Wähle den Ordner von Red Dead Redemption 2 (dort, wo RDR2.exe liegt)
+
+= Usar esta pasta?\n{}
+en Use this folder?\n{}
+es ¿Usar esta carpeta?\n{}
+fr Utiliser ce dossier ?\n{}
+de Diesen Ordner verwenden?\n{}
+
+= USAR ESTA PASTA
+en USE THIS FOLDER
+es USAR ESTA CARPETA
+fr UTILISER CE DOSSIER
+de DIESEN ORDNER VERWENDEN
+
+= OUTRA PASTA
+en ANOTHER FOLDER
+es OTRA CARPETA
+fr AUTRE DOSSIER
+de ANDERER ORDNER
+
+= PASTA INVÁLIDA
+en INVALID FOLDER
+es CARPETA NO VÁLIDA
+fr DOSSIER NON VALIDE
+de UNGÜLTIGER ORDNER
+
+= ESCOLHER OUTRA
+en CHOOSE ANOTHER
+es ELEGIR OTRA
+fr EN CHOISIR UN AUTRE
+de ANDEREN WÄHLEN
+
+= ESCOLHER PASTA
+en CHOOSE FOLDER
+es ELEGIR CARPETA
+fr CHOISIR LE DOSSIER
+de ORDNER WÄHLEN
+
+= Não achei o Red Dead Redemption 2 no Steam, na Epic, no Rockstar Games Launcher nem nos lugares comuns.
+en Red Dead Redemption 2 was not found on Steam, Epic, the Rockstar Games Launcher or in the usual places.
+es No encontré Red Dead Redemption 2 en Steam, Epic, Rockstar Games Launcher ni en los lugares habituales.
+fr Red Dead Redemption 2 est introuvable sur Steam, Epic, le Rockstar Games Launcher et aux emplacements habituels.
+de Red Dead Redemption 2 wurde weder bei Steam, Epic, im Rockstar Games Launcher noch an den üblichen Orten gefunden.
+
+= Achei o jogo ({}):\n{}
+en Found the game ({}):\n{}
+es Encontré el juego ({}):\n{}
+fr Jeu trouvé ({}) :\n{}
+de Spiel gefunden ({}):\n{}
+
+= Achei mais de uma instalação. Qual é a que você joga?
+en More than one installation was found. Which one do you play?
+es Encontré más de una instalación. ¿Cuál es la que juegas?
+fr Plusieurs installations ont été trouvées. Laquelle utilisez-vous ?
+de Es wurde mehr als eine Installation gefunden. Welche spielst du?
+
+= Encontrada de novo
+en Found again
+es Encontrada de nuevo
+fr Retrouvé
+de Wieder gefunden
+
+= Confirmada
+en Confirmed
+es Confirmada
+fr Confirmé
+de Bestätigt
+
+= PERMISSÃO DO WINDOWS
+en WINDOWS PERMISSION
+es PERMISO DE WINDOWS
+fr AUTORISATION WINDOWS
+de WINDOWS-BERECHTIGUNG
+
+= A pasta do jogo fica em um lugar protegido do Windows. Para instalar, ligar, desligar ou remover mods, abra esta janela como administrador.\n\nA Pasta de mods e a lista funcionam sem isso.
+en The game folder is in a place protected by Windows. To install, turn on, turn off or remove mods, open this window as administrator.\n\nThe Mods folder and the list work without it.
+es La carpeta del juego está en un lugar protegido de Windows. Para instalar, activar, desactivar o quitar mods, abre esta ventana como administrador.\n\nLa Carpeta de mods y la lista funcionan sin eso.
+fr Le dossier du jeu est dans un emplacement protégé par Windows. Pour installer, activer, désactiver ou retirer des mods, ouvrez cette fenêtre en tant qu'administrateur.\n\nLe Dossier des mods et la liste fonctionnent sans cela.
+de Der Spielordner liegt an einem von Windows geschützten Ort. Um Mods zu installieren, ein- oder auszuschalten oder zu entfernen, öffne dieses Fenster als Administrator.\n\nDer Mod-Ordner und die Liste funktionieren auch ohne.
+
+= REABRIR COMO ADMINISTRADOR
+en REOPEN AS ADMINISTRATOR
+es REABRIR COMO ADMINISTRADOR
+fr ROUVRIR EN ADMINISTRATEUR
+de ALS ADMINISTRATOR ÖFFNEN
+
+= SEM PERMISSÃO
+en NO PERMISSION
+es SIN PERMISO
+fr PAS D'AUTORISATION
+de KEINE BERECHTIGUNG
+
+= O Windows não deu permissão de administrador
+en Windows did not grant administrator permission
+es Windows no concedió permiso de administrador
+fr Windows n'a pas accordé les droits d'administrateur
+de Windows hat keine Administratorrechte erteilt
+
+# ------------------------------------------------------------ sessao privada
+= SESSÃO PRIVADA
+en PRIVATE SESSION
+es SESIÓN PRIVADA
+fr SESSION PRIVÉE
+de PRIVATE SITZUNG
+
+= Sessão privada
+en Private session
+es Sesión privada
+fr Session privée
+de Private Sitzung
+
+= SESSÃO PÚBLICA
+en PUBLIC SESSION
+es SESIÓN PÚBLICA
+fr SESSION PUBLIQUE
+de ÖFFENTLICHE SITZUNG
+
+= PRIVADA
+en PRIVATE
+es PRIVADA
+fr PRIVÉE
+de PRIVAT
+
+= SESSÃO PRIVADA · CÓDIGO: {}
+en PRIVATE SESSION · CODE: {}
+es SESIÓN PRIVADA · CÓDIGO: {}
+fr SESSION PRIVÉE · CODE : {}
+de PRIVATE SITZUNG · CODE: {}
+
+= (SEM CÓDIGO)
+en (NO CODE)
+es (SIN CÓDIGO)
+fr (SANS CODE)
+de (OHNE CODE)
+
+= CÓPIA PIRATA
+en PIRATED COPY
+es COPIA PIRATA
+fr COPIE PIRATE
+de RAUBKOPIE
+
+= CÓPIA PIRATA: O ONLINE NÃO FUNCIONA
+en PIRATED COPY: ONLINE DOES NOT WORK
+es COPIA PIRATA: EL ONLINE NO FUNCIONA
+fr COPIE PIRATE : L'ONLINE NE MARCHE PAS
+de RAUBKOPIE: ONLINE FUNKTIONIERT NICHT
+
+= MODS INSTALADOS
+en MODS INSTALLED
+es MODS INSTALADOS
+fr MODS INSTALLÉS
+de MODS INSTALLIERT
+
+= MODS INSTALADOS: DESINSTALE ANTES DO ONLINE
+en MODS INSTALLED: UNINSTALL BEFORE ONLINE
+es MODS INSTALADOS: DESINSTALA ANTES DEL ONLINE
+fr MODS INSTALLÉS : À RETIRER AVANT L'ONLINE
+de MODS INSTALLIERT: VOR ONLINE ENTFERNEN
+
+= CRIAR OU ENTRAR
+en CREATE OR JOIN
+es CREAR O ENTRAR
+fr CRÉER OU REJOINDRE
+de ERSTELLEN ODER BEITRETEN
+
+= VOLTAR AO PÚBLICO
+en BACK TO PUBLIC
+es VOLVER AL PÚBLICO
+fr REVENIR AU PUBLIC
+de ZURÜCK ZU ÖFFENTLICH
+
+= TROCAR CÓDIGO
+en CHANGE CODE
+es CAMBIAR CÓDIGO
+fr CHANGER LE CODE
+de CODE ÄNDERN
+
+= GERAR CÓDIGO
+en GENERATE CODE
+es GENERAR CÓDIGO
+fr GÉNÉRER UN CODE
+de CODE ERZEUGEN
+
+= Código: {}
+en Code: {}
+es Código: {}
+fr Code : {}
+de Code: {}
+
+=        Código: {}
+en        Code: {}
+es        Código: {}
+fr        Code : {}
+de        Code: {}
+
+= Ativa. Código: {}
+en Active. Code: {}
+es Activa. Código: {}
+fr Active. Code : {}
+de Aktiv. Code: {}
+
+= Desligada: o Online usa as sessões públicas.
+en Off: Online uses the public sessions.
+es Desactivada: el Online usa las sesiones públicas.
+fr Désactivée : l'Online utilise les sessions publiques.
+de Aus: Online nutzt die öffentlichen Sitzungen.
+
+= Só entra quem tiver o mesmo código de sessão. Você cria um código e manda para quem confia. Para entrar na sessão de um amigo, use o código dele aqui.
+en Only people with the same session code can join. You create a code and send it to people you trust. To join a friend's session, use their code here.
+es Solo entra quien tenga el mismo código de sesión. Creas un código y lo mandas a gente de confianza. Para entrar en la sesión de un amigo, usa aquí su código.
+fr Seuls ceux qui ont le même code de session peuvent entrer. Vous créez un code et l'envoyez à des personnes de confiance. Pour rejoindre la session d'un ami, utilisez son code ici.
+de Nur wer denselben Sitzungscode hat, kommt hinein. Du erstellst einen Code und schickst ihn Leuten, denen du vertraust. Um der Sitzung eines Freundes beizutreten, gib hier seinen Code ein.
+
+= \n\nAntes do Online, use "Desinstalar todos" na aba MODS. É um método de jogadores (arquivo startup.meta), não um recurso da Rockstar. Ninguém relata ban por ele, mas não há garantia.
+en \n\nBefore going Online, use "Uninstall all" in the MODS tab. This is a player-made method (the startup.meta file), not a Rockstar feature. No bans have been reported for it, but there is no guarantee.
+es \n\nAntes del Online, usa "Desinstalar todo" en la pestaña MODS. Es un método de jugadores (archivo startup.meta), no una función de Rockstar. No hay reportes de baneos por usarlo, pero no hay garantía.
+fr \n\nAvant l'Online, utilisez "Tout désinstaller" dans l'onglet MODS. C'est une méthode de joueurs (fichier startup.meta), pas une fonction de Rockstar. Aucun bannissement n'a été signalé, mais rien n'est garanti.
+de \n\nNutze vor Online "Alle deinstallieren" im Tab MODS. Das ist eine Methode von Spielern (Datei startup.meta), keine Funktion von Rockstar. Es sind keine Banns dafür bekannt, aber eine Garantie gibt es nicht.
+
+= Digite o código de sessão (de 4 a 32 letras ou números; maiúsculas viram minúsculas). Para entrar na sessão de um amigo, use o código dele. Para criar a sua, um código difícil deixa estranhos de fora.
+en Type the session code (4 to 32 letters or numbers; capitals become lowercase). To join a friend's session, use their code. To create your own, a hard code keeps strangers out.
+es Escribe el código de sesión (de 4 a 32 letras o números; las mayúsculas pasan a minúsculas). Para entrar en la sesión de un amigo, usa su código. Para crear la tuya, un código difícil deja fuera a los extraños.
+fr Saisissez le code de session (4 à 32 lettres ou chiffres ; les majuscules deviennent minuscules). Pour rejoindre un ami, utilisez son code. Pour créer la vôtre, un code difficile éloigne les inconnus.
+de Gib den Sitzungscode ein (4 bis 32 Buchstaben oder Ziffern; Großbuchstaben werden klein). Um einem Freund beizutreten, nimm seinen Code. Für deine eigene Sitzung hält ein schwieriger Code Fremde fern.
+
+= Há mods na pasta do jogo. Use "Desinstalar todos" na aba MODS antes de criar uma sessão do Online.
+en There are mods in the game folder. Use "Uninstall all" in the MODS tab before creating an Online session.
+es Hay mods en la carpeta del juego. Usa "Desinstalar todo" en la pestaña MODS antes de crear una sesión del Online.
+fr Il y a des mods dans le dossier du jeu. Utilisez "Tout désinstaller" dans l'onglet MODS avant de créer une session Online.
+de Im Spielordner sind Mods. Nutze "Alle deinstallieren" im Tab MODS, bevor du eine Online-Sitzung erstellst.
+
+= Esta cópia do jogo parece pirata (achei {} na pasta do jogo). O Red Dead Online só funciona no jogo original.
+en This copy of the game looks pirated ({} was found in the game folder). Red Dead Online only works with the original game.
+es Esta copia del juego parece pirata (encontré {} en la carpeta del juego). Red Dead Online solo funciona con el juego original.
+fr Cette copie du jeu semble piratée ({} trouvé dans le dossier du jeu). Red Dead Online ne fonctionne qu'avec le jeu original.
+de Diese Kopie des Spiels scheint eine Raubkopie zu sein ({} im Spielordner gefunden). Red Dead Online funktioniert nur mit dem Originalspiel.
+
+= Feche o Red Dead Redemption 2 antes de mudar a sessão do Online.
+en Close Red Dead Redemption 2 before changing the Online session.
+es Cierra Red Dead Redemption 2 antes de cambiar la sesión del Online.
+fr Fermez Red Dead Redemption 2 avant de changer la session Online.
+de Schließe Red Dead Redemption 2, bevor du die Online-Sitzung änderst.
+
+=  OK    Sessão privada criada: {}
+en  OK    Private session created: {}
+es  OK    Sesión privada creada: {}
+fr  OK    Session privée créée : {}
+de  OK    Private Sitzung erstellt: {}
+
+=  ERRO  não consegui gravar {} (erro {})
+en  ERROR  could not write {} (error {})
+es  ERROR  no pude escribir {} (error {})
+fr  ERREUR  impossible d'écrire {} (erreur {})
+de  FEHLER  {} konnte nicht geschrieben werden (Fehler {})
+
+=  OK    startup.meta apagado: o Online volta para as sessões públicas.
+en  OK    startup.meta deleted: Online is back to public sessions.
+es  OK    startup.meta borrado: el Online vuelve a las sesiones públicas.
+fr  OK    startup.meta supprimé : l'Online revient aux sessions publiques.
+de  OK    startup.meta gelöscht: Online nutzt wieder öffentliche Sitzungen.
+
+=  ERRO  não consegui apagar o startup.meta.
+en  ERROR  could not delete startup.meta.
+es  ERROR  no pude borrar startup.meta.
+fr  ERREUR  impossible de supprimer startup.meta.
+de  FEHLER  startup.meta konnte nicht gelöscht werden.
+
+= O arquivo da sessão privada foi apagado
+en The private session file was deleted
+es Se borró el archivo de la sesión privada
+fr Le fichier de la session privée a été supprimé
+de Die Datei der privaten Sitzung wurde gelöscht
+
+= Convidar amigos
+en Invite friends
+es Invitar amigos
+fr Inviter des amis
+de Freunde einladen
+
+= CONVIDAR AMIGOS
+en INVITE FRIENDS
+es INVITAR AMIGOS
+fr INVITER DES AMIS
+de FREUNDE EINLADEN
+
+= COPIAR CONVITE: copia o código e as instruções para colar no WhatsApp ou no Discord.\nARQUIVO PARA AMIGO: cria na Área de Trabalho uma pasta com o startup.meta pronto, para quem não tem este app.\n\nMande só para quem você confia: quem tiver o código entra.
+en COPY INVITE: copies the code and the instructions, to paste in WhatsApp or Discord.\nFILE FOR A FRIEND: creates a folder on the Desktop with a ready startup.meta, for people who do not have this app.\n\nOnly send it to people you trust: anyone with the code can join.
+es COPIAR INVITACIÓN: copia el código y las instrucciones para pegar en WhatsApp o Discord.\nARCHIVO PARA AMIGO: crea en el Escritorio una carpeta con el startup.meta listo, para quien no tiene esta app.\n\nMándalo solo a gente de confianza: quien tenga el código entra.
+fr COPIER L'INVITATION : copie le code et les instructions, à coller dans WhatsApp ou Discord.\nFICHIER POUR UN AMI : crée sur le Bureau un dossier avec le startup.meta prêt, pour ceux qui n'ont pas cette application.\n\nNe l'envoyez qu'à des personnes de confiance : quiconque a le code peut entrer.
+de EINLADUNG KOPIEREN: kopiert den Code und die Anleitung zum Einfügen in WhatsApp oder Discord.\nDATEI FÜR FREUND: legt auf dem Desktop einen Ordner mit der fertigen startup.meta an, für Leute ohne diese App.\n\nSchick das nur Leuten, denen du vertraust: Wer den Code hat, kommt hinein.
+
+= COPIAR CONVITE
+en COPY INVITE
+es COPIAR INVITACIÓN
+fr COPIER L'INVITATION
+de EINLADUNG KOPIEREN
+
+= ARQUIVO PARA AMIGO
+en FILE FOR A FRIEND
+es ARCHIVO PARA AMIGO
+fr FICHIER POUR UN AMI
+de DATEI FÜR FREUND
+
+= CONVITE COPIADO
+en INVITE COPIED
+es INVITACIÓN COPIADA
+fr INVITATION COPIÉE
+de EINLADUNG KOPIERT
+
+= Cole no WhatsApp ou no Discord
+en Paste it in WhatsApp or Discord
+es Pégala en WhatsApp o Discord
+fr Collez-la dans WhatsApp ou Discord
+de Füge sie in WhatsApp oder Discord ein
+
+= Não consegui usar a área de transferência
+en Could not use the clipboard
+es No pude usar el portapapeles
+fr Impossible d'utiliser le presse-papiers
+de Die Zwischenablage konnte nicht benutzt werden
+
+= Crie a sessão privada primeiro (CRIAR OU ENTRAR).
+en Create the private session first (CREATE OR JOIN).
+es Crea primero la sesión privada (CREAR O ENTRAR).
+fr Créez d'abord la session privée (CRÉER OU REJOINDRE).
+de Erstelle zuerst die private Sitzung (ERSTELLEN ODER BEITRETEN).
+
+= Sessão privada no Red Dead Online\r\nCódigo: {}\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online.\r\nQuem entrar primeiro abre a sessão; os outros caem nela.
+en Private session in Red Dead Online\r\nCode: {}\r\n\r\nWith DeadEye Launcher: SESSION tab > CREATE OR JOIN, type the same code.\r\nWithout the app: put the startup.meta file I send you in <game folder>\\x64\\data and open Online.\r\nWhoever joins first opens the session; the others land in it.
+es Sesión privada en Red Dead Online\r\nCódigo: {}\r\n\r\nCon DeadEye Launcher: pestaña SESIÓN > CREAR O ENTRAR, escribe el mismo código.\r\nSin la app: pon el archivo startup.meta que te mande en <carpeta del juego>\\x64\\data y abre el Online.\r\nQuien entre primero abre la sesión; los demás caen en ella.
+fr Session privée dans Red Dead Online\r\nCode : {}\r\n\r\nAvec DeadEye Launcher : onglet SESSION > CRÉER OU REJOINDRE, saisissez le même code.\r\nSans l'application : placez le fichier startup.meta que je vous envoie dans <dossier du jeu>\\x64\\data et lancez l'Online.\r\nLe premier à entrer ouvre la session ; les autres y arrivent.
+de Private Sitzung in Red Dead Online\r\nCode: {}\r\n\r\nMit DeadEye Launcher: Tab SITZUNG > ERSTELLEN ODER BEITRETEN, denselben Code eingeben.\r\nOhne die App: Leg die Datei startup.meta, die ich dir schicke, in <Spielordner>\\x64\\data und starte Online.\r\nWer zuerst beitritt, öffnet die Sitzung; die anderen landen darin.
+
+= Sessao RDR2 - {}
+en RDR2 session - {}
+es Sesion RDR2 - {}
+fr Session RDR2 - {}
+de RDR2-Sitzung - {}
+
+= LEIA-ME.txt
+en README.txt
+es LEEME.txt
+fr LISEZMOI.txt
+de LIESMICH.txt
+
+= Para voltar às sessões públicas, apague o startup.meta da pasta x64\\data.
+en To go back to public sessions, delete startup.meta from the x64\\data folder.
+es Para volver a las sesiones públicas, borra startup.meta de la carpeta x64\\data.
+fr Pour revenir aux sessions publiques, supprimez startup.meta du dossier x64\\data.
+de Um zu den öffentlichen Sitzungen zurückzukehren, lösche startup.meta aus dem Ordner x64\\data.
+
+=  OK    Pasta para os amigos criada na Área de Trabalho:
+en  OK    Folder for your friends created on the Desktop:
+es  OK    Carpeta para los amigos creada en el Escritorio:
+fr  OK    Dossier pour vos amis créé sur le Bureau :
+de  OK    Ordner für deine Freunde auf dem Desktop angelegt:
+
+=  ERRO  Não consegui criar a pasta na Área de Trabalho.
+en  ERROR  Could not create the folder on the Desktop.
+es  ERROR  No pude crear la carpeta en el Escritorio.
+fr  ERREUR  Impossible de créer le dossier sur le Bureau.
+de  FEHLER  Der Ordner auf dem Desktop konnte nicht angelegt werden.
+
+= Mande o startup.meta só para quem você confia
+en Only send startup.meta to people you trust
+es Manda startup.meta solo a gente de confianza
+fr N'envoyez startup.meta qu'à des personnes de confiance
+de Schick startup.meta nur Leuten, denen du vertraust
+
+= QUEM TEM O CÓDIGO
+en WHO HAS THE CODE
+es QUIÉN TIENE EL CÓDIGO
+fr QUI A LE CODE
+de WER DEN CODE HAT
+
+= Anotar convidado
+en Note a guest
+es Anotar invitado
+fr Noter un invité
+de Gast notieren
+
+= ANOTAR CONVIDADO
+en NOTE A GUEST
+es ANOTAR INVITADO
+fr NOTER UN INVITÉ
+de GAST NOTIEREN
+
+= ANOTAR
+en NOTE
+es ANOTAR
+fr NOTER
+de NOTIEREN
+
+= TIRAR DA LISTA
+en REMOVE FROM LIST
+es QUITAR DE LA LISTA
+fr RETIRER DE LA LISTE
+de VON DER LISTE ENTFERNEN
+
+= Nome de quem recebeu o código:
+en Name of the person who got the code:
+es Nombre de quien recibió el código:
+fr Nom de la personne qui a reçu le code :
+de Name der Person, die den Code bekommen hat:
+
+= Anote para quem você mandou o código, para lembrar de avisar quando trocar.\n\nO jogo não informa quem está na sessão; ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.
+en Write down who you sent the code to, so you remember to tell them when it changes.\n\nThe game does not say who is in the session; seeing who is really online will need profiles, which this app does not have yet.
+es Anota a quién le mandaste el código, para acordarte de avisar cuando lo cambies.\n\nEl juego no dice quién está en la sesión; ver quién está de verdad en línea dependerá de los perfiles, que esta app aún no tiene.
+fr Notez à qui vous avez envoyé le code, pour penser à prévenir quand il change.\n\nLe jeu n'indique pas qui est dans la session ; voir qui est vraiment en ligne dépendra des profils, qui n'existent pas encore ici.
+de Notiere, wem du den Code geschickt hast, damit du Bescheid sagen kannst, wenn er sich ändert.\n\nDas Spiel zeigt nicht, wer in der Sitzung ist; wer wirklich online ist, wird man erst mit Profilen sehen, die es in dieser App noch nicht gibt.
+
+= Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. Ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.\n\nTrocou o código? Quem está aqui precisa receber o novo.
+en You noted that you sent the code to {}.\n\nThis list is yours: the game does not say who is in the session. Seeing who is really online will need profiles, which this app does not have yet.\n\nChanged the code? The people here need the new one.
+es Anotaste que le mandaste el código a {}.\n\nEsta lista es tuya: el juego no dice quién está en la sesión. Ver quién está de verdad en línea dependerá de los perfiles, que esta app aún no tiene.\n\n¿Cambiaste el código? Quien está aquí necesita el nuevo.
+fr Vous avez noté avoir envoyé le code à {}.\n\nCette liste est la vôtre : le jeu n'indique pas qui est dans la session. Voir qui est vraiment en ligne dépendra des profils, qui n'existent pas encore ici.\n\nVous avez changé le code ? Les personnes listées ont besoin du nouveau.
+de Du hast notiert, dass du den Code an {} geschickt hast.\n\nDas ist deine eigene Liste: Das Spiel zeigt nicht, wer in der Sitzung ist. Wer wirklich online ist, wird man erst mit Profilen sehen, die es in dieser App noch nicht gibt.\n\nCode geändert? Dann brauchen die Leute hier den neuen.
+
+# ============================================================ mensagens do nucleo (core/mmcore.cpp)
+[nucleo]
+= Pacote
+en Package
+es Paquete
+fr Paquet
+de Paket
+
+= Componente
+en Component
+es Componente
+fr Composant
+de Komponente
+
+= Plugin ASI
+en ASI plugin
+es Plugin ASI
+fr Plugin ASI
+de ASI-Plugin
+
+= Plugin ASI + LML
+en ASI plugin + LML
+es Plugin ASI + LML
+fr Plugin ASI + LML
+de ASI-Plugin + LML
+
+= Mod LML
+en LML mod
+es Mod LML
+fr Mod LML
+de LML-Mod
+
+= local comum
+en usual place
+es lugar habitual
+fr emplacement habituel
+de üblicher Ort
+
+= Escolha a pasta do jogo primeiro (PASTAS > Alterar pasta do jogo).
+en Choose the game folder first (FOLDERS > Change game folder).
+es Elige primero la carpeta del juego (CARPETAS > Cambiar la carpeta del juego).
+fr Choisissez d'abord le dossier du jeu (DOSSIERS > Changer le dossier du jeu).
+de Wähle zuerst den Spielordner (ORDNER > Spielordner ändern).
+
+= Erro inesperado: {}
+en Unexpected error: {}
+es Error inesperado: {}
+fr Erreur inattendue : {}
+de Unerwarteter Fehler: {}
+
+= Erro inesperado.
+en Unexpected error.
+es Error inesperado.
+fr Erreur inattendue.
+de Unerwarteter Fehler.
+
+= Aguardando o arquivo
+en Waiting for the file
+es Esperando el archivo
+fr En attente du fichier
+de Wartet auf die Datei
+
+= Pronto para instalar
+en Ready to install
+es Listo para instalar
+fr Prêt à installer
+de Bereit zur Installation
+
+= Falta dependência
+en Missing dependency
+es Falta una dependencia
+fr Dépendance manquante
+de Abhängigkeit fehlt
+
+= Requer revisão
+en Needs review
+es Requiere revisión
+fr À vérifier
+de Prüfung nötig
+
+= Formato sem suporte
+en Unsupported format
+es Formato no compatible
+fr Format non pris en charge
+de Format nicht unterstützt
+
+= Instalado e ligado
+en Installed and on
+es Instalado y activado
+fr Installé et activé
+de Installiert und an
+
+= Instalado e desligado
+en Installed and off
+es Instalado y desactivado
+fr Installé et désactivé
+de Installiert und aus
+
+= Versão nova
+en New version
+es Versión nueva
+fr Nouvelle version
+de Neue Version
+
+= Desligado: os arquivos ficam guardados fora do jogo.
+en Off: the files are kept outside the game.
+es Desactivado: los archivos se guardan fuera del juego.
+fr Désactivé : les fichiers sont gardés hors du jeu.
+de Aus: Die Dateien liegen außerhalb des Spiels.
+
+= {}  [carregador já existe: não será trocado]
+en {}  [loader already there: it will not be replaced]
+es {}  [el cargador ya existe: no se reemplazará]
+fr {}  [chargeur déjà présent : il ne sera pas remplacé]
+de {}  [Loader schon vorhanden: wird nicht ersetzt]
+
+= Falta o ScriptHookRDR2.dll. Instale a Base (lista principal) primeiro.
+en ScriptHookRDR2.dll is missing. Install ScriptHookRDR2 first.
+es Falta ScriptHookRDR2.dll. Instala primero ScriptHookRDR2.
+fr ScriptHookRDR2.dll est manquant. Installez d'abord ScriptHookRDR2.
+de ScriptHookRDR2.dll fehlt. Installiere zuerst ScriptHookRDR2.
+
+= Falta o carregador de .asi (dinput8.dll). Instale a Base primeiro.
+en The .asi loader (dinput8.dll) is missing. Install an ASI loader first.
+es Falta el cargador de .asi (dinput8.dll). Instala primero un cargador ASI.
+fr Le chargeur .asi (dinput8.dll) est manquant. Installez d'abord un chargeur ASI.
+de Der .asi-Loader (dinput8.dll) fehlt. Installiere zuerst einen ASI-Loader.
+
+= Falta o Lenny's Mod Loader (vfs.asi). Instale a Base primeiro.
+en Lenny's Mod Loader (vfs.asi) is missing. Install it first.
+es Falta Lenny's Mod Loader (vfs.asi). Instálalo primero.
+fr Lenny's Mod Loader (vfs.asi) est manquant. Installez-le d'abord.
+de Lenny's Mod Loader (vfs.asi) fehlt. Installiere ihn zuerst.
+
+= O pacote tem {} variantes que não podem ir juntas. Escolha uma.
+en The package has {} variants that cannot go together. Choose one.
+es El paquete tiene {} variantes que no pueden ir juntas. Elige una.
+fr Le paquet a {} variantes incompatibles entre elles. Choisissez-en une.
+de Das Paket hat {} Varianten, die nicht zusammen gehen. Wähle eine.
+
+= Atualiza "{}"{} mantendo as configurações.
+en Updates "{}"{} and keeps the settings.
+es Actualiza "{}"{} y conserva los ajustes.
+fr Met à jour "{}"{} en gardant les réglages.
+de Aktualisiert "{}"{} und behält die Einstellungen.
+
+= {} já pertence a "{}".
+en {} already belongs to "{}".
+es {} ya pertenece a "{}".
+fr {} appartient déjà à "{}".
+de {} gehört schon zu "{}".
+
+= {} já pertence a "{}" (lista principal).
+en {} already belongs to "{}" (main list).
+es {} ya pertenece a "{}" (lista principal).
+fr {} appartient déjà à "{}" (liste principale).
+de {} gehört schon zu "{}" (Hauptliste).
+
+= A pasta {} é usada por "{}" (lista principal).
+en The folder {} is used by "{}" (main list).
+es La carpeta {} la usa "{}" (lista principal).
+fr Le dossier {} est utilisé par "{}" (liste principale).
+de Der Ordner {} wird von "{}" benutzt (Hauptliste).
+
+= Substituiria um arquivo original do jogo ({}).
+en It would replace an original game file ({}).
+es Reemplazaría un archivo original del juego ({}).
+fr Cela remplacerait un fichier d'origine du jeu ({}).
+de Das würde eine Originaldatei des Spiels ersetzen ({}).
+
+= {} já existe na pasta do jogo e não é do gerenciador (instalado à mão?).
+en {} is already in the game folder and was not installed by this app (installed by hand?).
+es {} ya está en la carpeta del juego y no lo instaló esta app (¿instalado a mano?).
+fr {} est déjà dans le dossier du jeu et n'a pas été installé par l'application (à la main ?).
+de {} liegt schon im Spielordner und wurde nicht von dieser App installiert (von Hand?).
+
+= Já existe: {}
+en Already there: {}
+es Ya existe: {}
+fr Déjà présent : {}
+de Schon vorhanden: {}
+
+= Os mods estão guardados para o Online. Use "Restaurar mods" antes de instalar.
+en Your mods are stored for Online. Use "Restore mods" before installing.
+es Los mods están guardados para el Online. Usa "Restaurar mods" antes de instalar.
+fr Les mods sont sauvegardés pour l'Online. Utilisez "Restaurer les mods" avant d'installer.
+de Die Mods sind für Online gesichert. Nutze vor dem Installieren "Mods wiederherstellen".
+
+= Os mods estão guardados para o Online. Use "Restaurar mods" primeiro.
+en Your mods are stored for Online. Use "Restore mods" first.
+es Los mods están guardados para el Online. Usa primero "Restaurar mods".
+fr Les mods sont sauvegardés pour l'Online. Utilisez d'abord "Restaurer les mods".
+de Die Mods sind für Online gesichert. Nutze zuerst "Mods wiederherstellen".
+
+= Os mods estão guardados para o Online. Use "Restaurar mods" ou "Desinstalar para sempre".
+en Your mods are stored for Online. Use "Restore mods" or "Uninstall permanently".
+es Los mods están guardados para el Online. Usa "Restaurar mods" o "Desinstalar para siempre".
+fr Les mods sont sauvegardés pour l'Online. Utilisez "Restaurer les mods" ou "Désinstaller définitivement".
+de Die Mods sind für Online gesichert. Nutze "Mods wiederherstellen" oder "Endgültig deinstallieren".
+
+= Os mods já estão guardados. Use "Restaurar mods" (a cópia guardada não é substituída).
+en Your mods are already stored. Use "Restore mods" (the stored copy is not replaced).
+es Los mods ya están guardados. Usa "Restaurar mods" (la copia guardada no se reemplaza).
+fr Les mods sont déjà sauvegardés. Utilisez "Restaurer les mods" (la copie sauvegardée n'est pas remplacée).
+de Die Mods sind schon gesichert. Nutze "Mods wiederherstellen" (die gesicherte Kopie wird nicht ersetzt).
+
+= Nada para instalar.
+en Nothing to install.
+es Nada que instalar.
+fr Rien à installer.
+de Nichts zu installieren.
+
+= Instalado: {}
+en Installed: {}
+es Instalado: {}
+fr Installé : {}
+de Installiert: {}
+
+= Desinstalado: {}
+en Uninstalled: {}
+es Desinstalado: {}
+fr Désinstallé : {}
+de Deinstalliert: {}
+
+= Ligado: {}
+en Turned on: {}
+es Activado: {}
+fr Activé : {}
+de Eingeschaltet: {}
+
+= Desligado: {}
+en Turned off: {}
+es Desactivado: {}
+fr Désactivé : {}
+de Ausgeschaltet: {}
+
+= Já está ligado.
+en It is already on.
+es Ya está activado.
+fr Il est déjà activé.
+de Ist schon an.
+
+= Já está desligado.
+en It is already off.
+es Ya está desactivado.
+fr Il est déjà désactivé.
+de Ist schon aus.
+
+= Mod não encontrado.
+en Mod not found.
+es Mod no encontrado.
+fr Mod introuvable.
+de Mod nicht gefunden.
+
+= "{}" precisa deste componente. Desinstale ele antes.
+en "{}" needs this component. Uninstall that one first.
+es "{}" necesita este componente. Desinstálalo antes.
+fr "{}" a besoin de ce composant. Désinstallez-le d'abord.
+de "{}" braucht diese Komponente. Deinstalliere ihn zuerst.
+
+= Configuração mantida: {}
+en Settings kept: {}
+es Ajustes conservados: {}
+fr Réglages conservés : {}
+de Einstellungen behalten: {}
+
+= As configurações ficaram guardadas para uma próxima instalação.
+en The settings were kept for the next time you install it.
+es Los ajustes quedaron guardados para la próxima instalación.
+fr Les réglages ont été conservés pour une prochaine installation.
+de Die Einstellungen wurden für die nächste Installation aufbewahrt.
+
+= Tinha sido alterado fora do app: {}
+en Had been changed outside the app: {}
+es Se había modificado fuera de la app: {}
+fr Avait été modifié hors de l'application : {}
+de War außerhalb der App geändert worden: {}
+
+= Faltava (apagado fora do app?): {}
+en Was missing (deleted outside the app?): {}
+es Faltaba (¿borrado fuera de la app?): {}
+fr Manquait (supprimé hors de l'application ?) : {}
+de Fehlte (außerhalb der App gelöscht?): {}
+
+= Ficou: {}
+en Left behind: {}
+es Quedó: {}
+fr Resté : {}
+de Geblieben: {}
+
+= {} arquivo(s) na pasta do jogo.
+en {} file(s) in the game folder.
+es {} archivo(s) en la carpeta del juego.
+fr {} fichier(s) dans le dossier du jeu.
+de {} Datei(en) im Spielordner.
+
+= {} apareceu na pasta do jogo. Não sobrescrevo: tire esse arquivo ou desinstale o mod.
+en {} appeared in the game folder. It will not be overwritten: remove that file or uninstall the mod.
+es {} apareció en la carpeta del juego. No se sobrescribe: quita ese archivo o desinstala el mod.
+fr {} est apparu dans le dossier du jeu. Il ne sera pas écrasé : retirez ce fichier ou désinstallez le mod.
+de {} ist im Spielordner aufgetaucht. Wird nicht überschrieben: Entferne die Datei oder deinstalliere den Mod.
+
+= Apareceu um arquivo novo no caminho: {}. Nada foi sobrescrito.
+en A new file got in the way: {}. Nothing was overwritten.
+es Apareció un archivo nuevo en el camino: {}. No se sobrescribió nada.
+fr Un nouveau fichier fait obstacle : {}. Rien n'a été écrasé.
+de Eine neue Datei ist im Weg: {}. Nichts wurde überschrieben.
+
+= O jogo foi aberto.
+en The game was opened.
+es Se abrió el juego.
+fr Le jeu a été lancé.
+de Das Spiel wurde gestartet.
+
+= o jogo foi aberto
+en the game was opened
+es se abrió el juego
+fr le jeu a été lancé
+de das Spiel wurde gestartet
+
+= O jogo foi aberto. Nada foi instalado.
+en The game was opened. Nothing was installed.
+es Se abrió el juego. No se instaló nada.
+fr Le jeu a été lancé. Rien n'a été installé.
+de Das Spiel wurde gestartet. Nichts wurde installiert.
+
+= {} Tudo foi desfeito.
+en {} Everything was undone.
+es {} Se deshizo todo.
+fr {} Tout a été annulé.
+de {} Alles wurde rückgängig gemacht.
+
+= {} Desfeito.
+en {} Undone.
+es {} Deshecho.
+fr {} Annulé.
+de {} Rückgängig gemacht.
+
+= {} Desfeito; a cópia continua guardada para tentar de novo.
+en {} Undone; the copy is still stored so you can try again.
+es {} Deshecho; la copia sigue guardada para reintentarlo.
+fr {} Annulé ; la copie est toujours là pour réessayer.
+de {} Rückgängig gemacht; die Kopie bleibt für einen neuen Versuch erhalten.
+
+= {} Nada foi removido.
+en {} Nothing was removed.
+es {} No se quitó nada.
+fr {} Rien n'a été retiré.
+de {} Nichts wurde entfernt.
+
+= {} Os mods voltaram para o jogo como estavam.
+en {} The mods are back in the game as they were.
+es {} Los mods volvieron al juego como estaban.
+fr {} Les mods sont revenus dans le jeu tels quels.
+de {} Die Mods sind wieder im Spiel, so wie vorher.
+
+= Falha ao preparar: {}
+en Failed to prepare: {}
+es Error al preparar: {}
+fr Échec de la préparation : {}
+de Vorbereitung fehlgeschlagen: {}
+
+= Não consegui gravar o estado.
+en Could not save the state.
+es No pude guardar el estado.
+fr Impossible d'enregistrer l'état.
+de Der Zustand konnte nicht gespeichert werden.
+
+= Não consegui gravar o manifesto.
+en Could not write the manifest.
+es No pude escribir el manifiesto.
+fr Impossible d'écrire le manifeste.
+de Das Manifest konnte nicht geschrieben werden.
+
+= Não consegui gravar {}
+en Could not write {}
+es No pude escribir {}
+fr Impossible d'écrire {}
+de {} konnte nicht geschrieben werden
+
+= Não consegui gravar {}: {}
+en Could not write {}: {}
+es No pude escribir {}: {}
+fr Impossible d'écrire {} : {}
+de {} konnte nicht geschrieben werden: {}
+
+= Não consegui guardar {}: {}
+en Could not store {}: {}
+es No pude guardar {}: {}
+fr Impossible de sauvegarder {} : {}
+de {} konnte nicht gesichert werden: {}
+
+= Não consegui guardar a cópia do pacote: {}
+en Could not store the copy of the package: {}
+es No pude guardar la copia del paquete: {}
+fr Impossible de garder la copie du paquet : {}
+de Die Kopie des Pakets konnte nicht gesichert werden: {}
+
+= Não consegui finalizar a cópia: {}
+en Could not finish the copy: {}
+es No pude terminar la copia: {}
+fr Impossible de terminer la copie : {}
+de Die Kopie konnte nicht abgeschlossen werden: {}
+
+= Não consegui pôr de volta {}: {}
+en Could not put back {}: {}
+es No pude volver a poner {}: {}
+fr Impossible de remettre {} : {}
+de {} konnte nicht zurückgelegt werden: {}
+
+= Não consegui apagar {} (em uso?): {}
+en Could not delete {} (in use?): {}
+es No pude borrar {} (¿en uso?): {}
+fr Impossible de supprimer {} (en cours d'utilisation ?) : {}
+de {} konnte nicht gelöscht werden (in Benutzung?): {}
+
+= Não consegui apagar {} arquivo(s); o mod continua registrado.
+en Could not delete {} file(s); the mod stays registered.
+es No pude borrar {} archivo(s); el mod sigue registrado.
+fr Impossible de supprimer {} fichier(s) ; le mod reste enregistré.
+de {} Datei(en) konnten nicht gelöscht werden; der Mod bleibt registriert.
+
+= Não consegui apagar tudo. A cópia de restauração e as configurações NÃO foram apagadas.
+en Could not delete everything. The restore copy and the settings were NOT deleted.
+es No pude borrar todo. La copia de restauración y los ajustes NO se borraron.
+fr Impossible de tout supprimer. La copie de restauration et les réglages n'ont PAS été supprimés.
+de Nicht alles konnte gelöscht werden. Die Wiederherstellungskopie und die Einstellungen wurden NICHT gelöscht.
+
+= Não consegui mudar o nome da pasta {} para DeadEyeLauncher. Seus dados continuam nela e o app tenta de novo na próxima vez que abrir.
+en Could not rename the folder {} to DeadEyeLauncher. Your data is still there and the app will try again next time it opens.
+es No pude cambiar el nombre de la carpeta {} a DeadEyeLauncher. Tus datos siguen ahí y la app lo intentará otra vez la próxima vez que se abra.
+fr Impossible de renommer le dossier {} en DeadEyeLauncher. Vos données y sont toujours et l'application réessaiera à la prochaine ouverture.
+de Der Ordner {} konnte nicht in DeadEyeLauncher umbenannt werden. Deine Daten sind noch dort, und die App versucht es beim nächsten Start erneut.
+
+= Pouco espaço livre no disco (precisa de {}).
+en Not enough free disk space ({} needed).
+es Poco espacio libre en el disco (hacen falta {}).
+fr Pas assez d'espace libre sur le disque ({} nécessaires).
+de Zu wenig freier Speicherplatz ({} nötig).
+
+= Pouco espaço livre para guardar os mods (precisa de {}). Nada foi removido.
+en Not enough free space to store the mods ({} needed). Nothing was removed.
+es Poco espacio libre para guardar los mods (hacen falta {}). No se quitó nada.
+fr Pas assez d'espace libre pour sauvegarder les mods ({} nécessaires). Rien n'a été retiré.
+de Zu wenig freier Platz, um die Mods zu sichern ({} nötig). Nichts wurde entfernt.
+
+= Pasta do jogo inválida: {}
+en Invalid game folder: {}
+es Carpeta del juego no válida: {}
+fr Dossier du jeu non valide : {}
+de Ungültiger Spielordner: {}
+
+= Nenhum mod gerenciado na pasta do jogo.
+en No managed mods in the game folder.
+es Ningún mod gestionado en la carpeta del juego.
+fr Aucun mod géré dans le dossier du jeu.
+de Keine verwalteten Mods im Spielordner.
+
+= Mods gerenciados removidos.
+en Managed mods removed.
+es Mods gestionados eliminados.
+fr Mods gérés retirés.
+de Verwaltete Mods entfernt.
+
+= {} arquivo(s) de {} mod(s) guardados para restaurar depois.
+en {} file(s) from {} mod(s) stored to restore later.
+es {} archivo(s) de {} mod(s) guardados para restaurar después.
+fr {} fichier(s) de {} mod(s) sauvegardés pour être restaurés plus tard.
+de {} Datei(en) aus {} Mod(s) zum späteren Wiederherstellen gesichert.
+
+= {} mod(s) baixado(s) desligado(s) já estavam fora do jogo e continuam desligados.
+en {} downloaded mod(s) that were off were already outside the game and stay off.
+es {} mod(s) descargado(s) y desactivado(s) ya estaban fuera del juego y siguen así.
+fr {} mod(s) téléchargé(s) et désactivé(s) étaient déjà hors du jeu et le restent.
+de {} ausgeschaltete heruntergeladene Mod(s) lagen schon außerhalb des Spiels und bleiben aus.
+
+= ainda gerenciado: {}
+en still managed: {}
+es todavía gestionado: {}
+fr encore géré : {}
+de noch verwaltet: {}
+
+= carregador/plugin não gerenciado: {}
+en loader/plugin not managed: {}
+es cargador/plugin no gestionado: {}
+fr chargeur/plugin non géré : {}
+de Loader/Plugin nicht verwaltet: {}
+
+= não reconhecido: {}
+en not recognized: {}
+es no reconocido: {}
+fr non reconnu : {}
+de nicht erkannt: {}
+
+= A cópia de {} não conferiu.
+en The copy of {} did not match.
+es La copia de {} no coincidió.
+fr La copie de {} ne correspond pas.
+de Die Kopie von {} stimmte nicht überein.
+
+= {} mudou durante a operação.
+en {} changed during the operation.
+es {} cambió durante la operación.
+fr {} a changé pendant l'opération.
+de {} hat sich während des Vorgangs geändert.
+
+= {} continua na pasta do jogo.
+en {} is still in the game folder.
+es {} sigue en la carpeta del juego.
+fr {} est toujours dans le dossier du jeu.
+de {} ist noch im Spielordner.
+
+= Não há mods guardados.
+en There are no stored mods.
+es No hay mods guardados.
+fr Il n'y a pas de mods sauvegardés.
+de Es gibt keine gesicherten Mods.
+
+= A cópia de restauração sumiu ou está danificada (manifesto ilegível).
+en The restore copy is missing or damaged (unreadable manifest).
+es La copia de restauración desapareció o está dañada (manifiesto ilegible).
+fr La copie de restauration a disparu ou est endommagée (manifeste illisible).
+de Die Wiederherstellungskopie fehlt oder ist beschädigt (Manifest nicht lesbar).
+
+= A cópia de restauração está danificada ({}). Nada foi mudado; a cópia continua guardada.
+en The restore copy is damaged ({}). Nothing was changed; the copy is still stored.
+es La copia de restauración está dañada ({}). No se cambió nada; la copia sigue guardada.
+fr La copie de restauration est endommagée ({}). Rien n'a été modifié ; la copie est toujours là.
+de Die Wiederherstellungskopie ist beschädigt ({}). Nichts wurde geändert; die Kopie bleibt erhalten.
+
+= A cópia guardada é de outra instalação do jogo ({}).
+en The stored copy belongs to another game installation ({}).
+es La copia guardada es de otra instalación del juego ({}).
+fr La copie sauvegardée vient d'une autre installation du jeu ({}).
+de Die gesicherte Kopie gehört zu einer anderen Installation des Spiels ({}).
+
+= {} arquivo(s) com o mesmo nome apareceram na pasta do jogo depois que os mods foram guardados. Não sobrescrevo: tire esses arquivos e tente de novo.
+en {} file(s) with the same name appeared in the game folder after the mods were stored. They will not be overwritten: remove them and try again.
+es {} archivo(s) con el mismo nombre aparecieron en la carpeta del juego después de guardar los mods. No se sobrescriben: quítalos y reinténtalo.
+fr {} fichier(s) du même nom sont apparus dans le dossier du jeu après la sauvegarde des mods. Ils ne seront pas écrasés : retirez-les et réessayez.
+de {} Datei(en) mit demselben Namen sind nach dem Sichern im Spielordner aufgetaucht. Sie werden nicht überschrieben: Entferne sie und versuche es erneut.
+
+= O jogo mudou desde que os mods foram guardados (provável atualização).
+en The game has changed since the mods were stored (probably an update).
+es El juego cambió desde que se guardaron los mods (probablemente una actualización).
+fr Le jeu a changé depuis la sauvegarde des mods (sans doute une mise à jour).
+de Das Spiel hat sich geändert, seit die Mods gesichert wurden (wahrscheinlich ein Update).
+
+= Conferência falhou em {}.
+en The check failed on {}.
+es La comprobación falló en {}.
+fr La vérification a échoué sur {}.
+de Die Prüfung ist bei {} fehlgeschlagen.
+
+= Mods restaurados.
+en Mods restored.
+es Mods restaurados.
+fr Mods restaurés.
+de Mods wiederhergestellt.
+
+= {} arquivo(s) de volta, com as configurações e os mods desligados como estavam.
+en {} file(s) back, with the settings and the turned-off mods as they were.
+es {} archivo(s) de vuelta, con los ajustes y los mods desactivados como estaban.
+fr {} fichier(s) remis, avec les réglages et les mods désactivés tels quels.
+de {} Datei(en) zurück, mit Einstellungen und ausgeschalteten Mods wie vorher.
+
+= Atenção: o jogo foi atualizado; ScriptHook e plugins podem precisar de versão nova.
+en Note: the game was updated; ScriptHook and plugins may need a new version.
+es Atención: el juego se actualizó; ScriptHook y los plugins pueden necesitar una versión nueva.
+fr Attention : le jeu a été mis à jour ; ScriptHook et les plugins peuvent avoir besoin d'une nouvelle version.
+de Achtung: Das Spiel wurde aktualisiert; ScriptHook und Plugins brauchen vielleicht eine neue Version.
+
+= Sobraram {} arquivo(s) gerenciados. Nada de configuração foi apagado.
+en {} managed file(s) are left. No settings were deleted.
+es Quedaron {} archivo(s) gestionados. No se borró ningún ajuste.
+fr Il reste {} fichier(s) géré(s). Aucun réglage n'a été supprimé.
+de {} verwaltete Datei(en) sind übrig. Es wurden keine Einstellungen gelöscht.
+
+= {} arquivo(s) apagado(s) da pasta do jogo.
+en {} file(s) deleted from the game folder.
+es {} archivo(s) borrado(s) de la carpeta del juego.
+fr {} fichier(s) supprimé(s) du dossier du jeu.
+de {} Datei(en) aus dem Spielordner gelöscht.
+
+= {} mod(s) baixado(s) esquecido(s); os originais na Pasta de mods continuam lá.
+en {} downloaded mod(s) forgotten; the originals are still in the Mods folder.
+es {} mod(s) descargado(s) olvidado(s); los originales siguen en la Carpeta de mods.
+fr {} mod(s) téléchargé(s) oublié(s) ; les originaux restent dans le Dossier des mods.
+de {} heruntergeladene Mod(s) vergessen; die Originale liegen noch im Mod-Ordner.
+
+= Configurações e cópia de restauração apagadas.
+en Settings and restore copy deleted.
+es Ajustes y copia de restauración borrados.
+fr Réglages et copie de restauration supprimés.
+de Einstellungen und Wiederherstellungskopie gelöscht.
+
+= Uma instalação tinha sido interrompida e foi desfeita.
+en An installation had been interrupted and was undone.
+es Una instalación se había interrumpido y se deshizo.
+fr Une installation avait été interrompue et a été annulée.
+de Eine unterbrochene Installation wurde rückgängig gemacht.
+
+= Uma operação de ligar foi terminada.
+en An interrupted turn-on was finished.
+es Se terminó una activación interrumpida.
+fr Une activation interrompue a été terminée.
+de Ein unterbrochenes Einschalten wurde abgeschlossen.
+
+= Uma operação de desligar foi terminada.
+en An interrupted turn-off was finished.
+es Se terminó una desactivación interrumpida.
+fr Une désactivation interrompue a été terminée.
+de Ein unterbrochenes Ausschalten wurde abgeschlossen.
+
+= Uma desinstalação interrompida foi terminada.
+en An interrupted uninstall was finished.
+es Se terminó una desinstalación interrumpida.
+fr Une désinstallation interrompue a été terminée.
+de Eine unterbrochene Deinstallation wurde abgeschlossen.
+
+= "Salvar dados e desinstalar" tinha sido interrompido. Os mods voltaram para o jogo como estavam.
+en "Save data and uninstall" had been interrupted. The mods are back in the game as they were.
+es "Guardar datos y desinstalar" se había interrumpido. Los mods volvieron al juego como estaban.
+fr "Sauvegarder et désinstaller" avait été interrompu. Les mods sont revenus dans le jeu tels quels.
+de "Daten sichern und deinstallieren" war unterbrochen worden. Die Mods sind wieder im Spiel, so wie vorher.
+
+= "Salvar dados e desinstalar" foi interrompido e não consegui devolver tudo. A cópia continua guardada.
+en "Save data and uninstall" was interrupted and not everything could be put back. The copy is still stored.
+es "Guardar datos y desinstalar" se interrumpió y no pude devolver todo. La copia sigue guardada.
+fr "Sauvegarder et désinstaller" a été interrompu et tout n'a pas pu être remis. La copie est toujours là.
+de "Daten sichern und deinstallieren" wurde unterbrochen, und nicht alles konnte zurückgelegt werden. Die Kopie bleibt erhalten.
+
+= A restauração tinha terminado.
+en The restore had finished.
+es La restauración había terminado.
+fr La restauration était terminée.
+de Die Wiederherstellung war abgeschlossen.
+
+= Uma restauração foi interrompida e desfeita. A cópia continua guardada: use "Restaurar mods" de novo.
+en A restore was interrupted and undone. The copy is still stored: use "Restore mods" again.
+es Una restauración se interrumpió y se deshizo. La copia sigue guardada: usa "Restaurar mods" otra vez.
+fr Une restauration a été interrompue et annulée. La copie est toujours là : utilisez de nouveau "Restaurer les mods".
+de Eine Wiederherstellung wurde unterbrochen und rückgängig gemacht. Die Kopie bleibt erhalten: Nutze "Mods wiederherstellen" noch einmal.
+
+= "Desinstalar para sempre" tinha sido interrompido. Use de novo para terminar.
+en "Uninstall permanently" had been interrupted. Use it again to finish.
+es "Desinstalar para siempre" se había interrumpido. Úsalo otra vez para terminar.
+fr "Désinstaller définitivement" avait été interrompu. Relancez-le pour terminer.
+de "Endgültig deinstallieren" war unterbrochen worden. Nutze es noch einmal, um es abzuschließen.
+
+= a pasta não existe ou o disco não está conectado
+en the folder does not exist or the drive is not connected
+es la carpeta no existe o el disco no está conectado
+fr le dossier n'existe pas ou le disque n'est pas connecté
+de der Ordner existiert nicht oder das Laufwerk ist nicht verbunden
+
+= não tem o RDR2.exe (só atalhos não contam)
+en it has no RDR2.exe (shortcuts do not count)
+es no tiene RDR2.exe (los accesos directos no cuentan)
+fr il n'y a pas de RDR2.exe (les raccourcis ne comptent pas)
+de es gibt keine RDR2.exe (Verknüpfungen zählen nicht)
+
+= o RDR2.exe dessa pasta não parece o do jogo
+en the RDR2.exe in that folder does not look like the game's
+es el RDR2.exe de esa carpeta no parece el del juego
+fr le RDR2.exe de ce dossier ne semble pas être celui du jeu
+de die RDR2.exe in diesem Ordner scheint nicht die des Spiels zu sein
+
+= é uma pasta de download do Steam
+en it is a Steam download folder
+es es una carpeta de descarga de Steam
+fr c'est un dossier de téléchargement de Steam
+de das ist ein Download-Ordner von Steam
+
+= faltam arquivos do jogo (pasta x64 e os .rpf)
+en game files are missing (the x64 folder and the .rpf files)
+es faltan archivos del juego (la carpeta x64 y los .rpf)
+fr il manque des fichiers du jeu (le dossier x64 et les .rpf)
+de es fehlen Spieldateien (der Ordner x64 und die .rpf-Dateien)
+
+= ZIP incompleto ou corrompido
+en incomplete or corrupted ZIP
+es ZIP incompleto o dañado
+fr ZIP incomplet ou corrompu
+de unvollständige oder beschädigte ZIP
+
+= ZIP corrompido
+en corrupted ZIP
+es ZIP dañado
+fr ZIP corrompu
+de beschädigte ZIP
+
+= ZIP com senha
+en password-protected ZIP
+es ZIP con contraseña
+fr ZIP protégé par mot de passe
+de passwortgeschützte ZIP
+
+= ZIP com compressão sem suporte (extraia e solte a pasta)
+en ZIP with unsupported compression (extract it and drop the folder)
+es ZIP con compresión no compatible (extráelo y suelta la carpeta)
+fr ZIP avec compression non prise en charge (extrayez-le et déposez le dossier)
+de ZIP mit nicht unterstützter Komprimierung (entpacken und den Ordner ablegen)
+
+= o pacote está vazio
+en the package is empty
+es el paquete está vacío
+fr le paquet est vide
+de das Paket ist leer
+
+= o pacote tem arquivos demais
+en the package has too many files
+es el paquete tiene demasiados archivos
+fr le paquet contient trop de fichiers
+de das Paket hat zu viele Dateien
+
+= o pacote tem arquivos demais ({})
+en the package has too many files ({})
+es el paquete tiene demasiados archivos ({})
+fr le paquet contient trop de fichiers ({})
+de das Paket hat zu viele Dateien ({})
+
+= o pacote tem dois arquivos com o mesmo nome ({})
+en the package has two files with the same name ({})
+es el paquete tiene dos archivos con el mismo nombre ({})
+fr le paquet contient deux fichiers du même nom ({})
+de das Paket hat zwei Dateien mit demselben Namen ({})
+
+= o pacote tem um link simbólico ({})
+en the package has a symbolic link ({})
+es el paquete tiene un enlace simbólico ({})
+fr le paquet contient un lien symbolique ({})
+de das Paket enthält einen symbolischen Link ({})
+
+= o pacote tem um link ({})
+en the package has a link ({})
+es el paquete tiene un enlace ({})
+fr le paquet contient un lien ({})
+de das Paket enthält einen Link ({})
+
+= o pacote extraiu um link; recusado
+en the package extracted a link; refused
+es el paquete extrajo un enlace; rechazado
+fr le paquet a extrait un lien ; refusé
+de das Paket hat einen Link entpackt; abgelehnt
+
+= o pacote é grande demais ao extrair
+en the package is too big when extracted
+es el paquete es demasiado grande al extraerlo
+fr le paquet est trop gros une fois extrait
+de das Paket ist entpackt zu groß
+
+= o pacote é grande demais ao extrair ({})
+en the package is too big when extracted ({})
+es el paquete es demasiado grande al extraerlo ({})
+fr le paquet est trop gros une fois extrait ({})
+de das Paket ist entpackt zu groß ({})
+
+= taxa de compressão suspeita (possível bomba de ZIP)
+en suspicious compression ratio (possible ZIP bomb)
+es tasa de compresión sospechosa (posible bomba ZIP)
+fr taux de compression suspect (possible bombe ZIP)
+de verdächtige Komprimierungsrate (mögliche ZIP-Bombe)
+
+= pacote recusado: {}
+en package refused: {}
+es paquete rechazado: {}
+fr paquet refusé : {}
+de Paket abgelehnt: {}
+
+= item estranho no pacote: {}
+en strange item in the package: {}
+es elemento extraño en el paquete: {}
+fr élément étrange dans le paquet : {}
+de seltsamer Eintrag im Paket: {}
+
+= a pasta tem um link/atalho de pasta ({})
+en the folder has a link to another folder ({})
+es la carpeta tiene un enlace a otra carpeta ({})
+fr le dossier contient un lien vers un autre dossier ({})
+de der Ordner enthält einen Link auf einen anderen Ordner ({})
+
+= a pasta tem um ponto de junção ({})
+en the folder has a junction point ({})
+es la carpeta tiene un punto de unión ({})
+fr le dossier contient un point de jonction ({})
+de der Ordner enthält einen Verbindungspunkt ({})
+
+= a pasta tem arquivos demais
+en the folder has too many files
+es la carpeta tiene demasiados archivos
+fr le dossier contient trop de fichiers
+de der Ordner hat zu viele Dateien
+
+= a pasta é grande demais
+en the folder is too big
+es la carpeta es demasiado grande
+fr le dossier est trop gros
+de der Ordner ist zu groß
+
+= não consegui ler a pasta: {}
+en could not read the folder: {}
+es no pude leer la carpeta: {}
+fr impossible de lire le dossier : {}
+de der Ordner konnte nicht gelesen werden: {}
+
+= sem ferramenta para .{}
+en no tool for .{}
+es no hay herramienta para .{}
+fr aucun outil pour .{}
+de kein Werkzeug für .{}
+
+= este Windows não abre .{} (nem o 7-Zip nem o tar.exe aceitaram). Extraia com o 7-Zip ou o WinRAR e solte a PASTA extraída na Pasta de mods
+en this Windows cannot open .{} (neither 7-Zip nor tar.exe accepted it). Extract it with 7-Zip or WinRAR and drop the extracted FOLDER into the Mods folder
+es este Windows no abre .{} (ni 7-Zip ni tar.exe lo aceptaron). Extráelo con 7-Zip o WinRAR y suelta la CARPETA extraída en la Carpeta de mods
+fr ce Windows n'ouvre pas les .{} (ni 7-Zip ni tar.exe ne l'ont accepté). Extrayez-le avec 7-Zip ou WinRAR et déposez le DOSSIER extrait dans le Dossier des mods
+de dieses Windows öffnet keine .{} (weder 7-Zip noch tar.exe haben sie angenommen). Entpacke sie mit 7-Zip oder WinRAR und lege den entpackten ORDNER in den Mod-Ordner
+
+= não consegui ler o .{}
+en could not read the .{}
+es no pude leer el .{}
+fr impossible de lire le .{}
+de die .{} konnte nicht gelesen werden
+
+= não consegui ler o .{} (incompleto ou corrompido?)
+en could not read the .{} (incomplete or corrupted?)
+es no pude leer el .{} (¿incompleto o dañado?)
+fr impossible de lire le .{} (incomplet ou corrompu ?)
+de die .{} konnte nicht gelesen werden (unvollständig oder beschädigt?)
+
+= falha ao extrair o .{}
+en failed to extract the .{}
+es error al extraer el .{}
+fr échec de l'extraction du .{}
+de Entpacken der .{} fehlgeschlagen
+
+= falha ao extrair {} (ZIP corrompido?)
+en failed to extract {} (corrupted ZIP?)
+es error al extraer {} (¿ZIP dañado?)
+fr échec de l'extraction de {} (ZIP corrompu ?)
+de Entpacken von {} fehlgeschlagen (ZIP beschädigt?)
+
+= pouco espaço livre para extrair
+en not enough free space to extract
+es poco espacio libre para extraer
+fr pas assez d'espace libre pour extraire
+de zu wenig freier Platz zum Entpacken
+
+= o arquivo .{} está incompleto ou corrompido
+en the .{} file is incomplete or corrupted
+es el archivo .{} está incompleto o dañado
+fr le fichier .{} est incomplet ou corrompu
+de die .{}-Datei ist unvollständig oder beschädigt
+
+= formato sem suporte ({}). Aceito .zip, .7z, .rar, pasta extraída ou .asi
+en unsupported format ({}). Accepted: .zip, .7z, .rar, an extracted folder or .asi
+es formato no compatible ({}). Se acepta .zip, .7z, .rar, carpeta extraída o .asi
+fr format non pris en charge ({}). Acceptés : .zip, .7z, .rar, dossier extrait ou .asi
+de Format nicht unterstützt ({}). Möglich sind .zip, .7z, .rar, ein entpackter Ordner oder .asi
+
+= sem extensão
+en no extension
+es sin extensión
+fr sans extension
+de ohne Endung
+
+= não consegui copiar {}: {}
+en could not copy {}: {}
+es no pude copiar {}: {}
+fr impossible de copier {} : {}
+de {} konnte nicht kopiert werden: {}
+
+= não consegui criar {}
+en could not create {}
+es no pude crear {}
+fr impossible de créer {}
+de {} konnte nicht angelegt werden
+
+= não consegui gravar {}
+en could not write {}
+es no pude escribir {}
+fr impossible d'écrire {}
+de {} konnte nicht geschrieben werden
+
+= não consegui mover {}{}
+en could not move {}{}
+es no pude mover {}{}
+fr impossible de déplacer {}{}
+de Verschieben fehlgeschlagen: {}{}
+
+= copiei mas não consegui apagar {}: {}
+en copied, but could not delete {}: {}
+es copiado, pero no pude borrar {}: {}
+fr copié, mais impossible de supprimer {} : {}
+de kopiert, aber {} konnte nicht gelöscht werden: {}
+
+= já existe {}
+en {} already exists
+es ya existe {}
+fr {} existe déjà
+de {} existiert schon
+
+= arquivo sumiu do ZIP: {}
+en file vanished from the ZIP: {}
+es el archivo desapareció del ZIP: {}
+fr fichier disparu du ZIP : {}
+de Datei aus der ZIP verschwunden: {}
+
+= arquivo sumiu: {}
+en file vanished: {}
+es el archivo desapareció: {}
+fr fichier disparu : {}
+de Datei verschwunden: {}
+
+= nome vazio
+en empty name
+es nombre vacío
+fr nom vide
+de leerer Name
+
+= caminho absoluto: {}
+en absolute path: {}
+es ruta absoluta: {}
+fr chemin absolu : {}
+de absoluter Pfad: {}
+
+= caminho com letra de disco: {}
+en path with a drive letter: {}
+es ruta con letra de unidad: {}
+fr chemin avec lettre de lecteur : {}
+de Pfad mit Laufwerksbuchstabe: {}
+
+= caminho longo demais
+en path too long
+es ruta demasiado larga
+fr chemin trop long
+de Pfad zu lang
+
+= caminho que sai da pasta: {}
+en path that leaves the folder: {}
+es ruta que sale de la carpeta: {}
+fr chemin qui sort du dossier : {}
+de Pfad führt aus dem Ordner heraus: {}
+
+= caractere proibido no nome: {}
+en forbidden character in the name: {}
+es carácter prohibido en el nombre: {}
+fr caractère interdit dans le nom : {}
+de verbotenes Zeichen im Namen: {}
+
+= nome inválido no Windows: {}
+en name not valid on Windows: {}
+es nombre no válido en Windows: {}
+fr nom non valide sous Windows : {}
+de unter Windows ungültiger Name: {}
+
+= nome reservado do Windows: {}
+en name reserved by Windows: {}
+es nombre reservado por Windows: {}
+fr nom réservé par Windows : {}
+de von Windows reservierter Name: {}
+
+= não achei conteúdo de mod (.asi, install.xml, stream/replace ou lml)
+en no mod content found (.asi, install.xml, stream/replace or lml)
+es no encontré contenido de mod (.asi, install.xml, stream/replace o lml)
+fr aucun contenu de mod trouvé (.asi, install.xml, stream/replace ou lml)
+de keine Mod-Inhalte gefunden (.asi, install.xml, stream/replace oder lml)
+
+= não achei .asi, install.xml, stream/replace nem lml
+en no .asi, install.xml, stream/replace or lml found
+es no encontré .asi, install.xml, stream/replace ni lml
+fr ni .asi, ni install.xml, ni stream/replace, ni lml
+de weder .asi, install.xml, stream/replace noch lml gefunden
+
+= arquivo solto dentro de lml: {}
+en loose file inside lml: {}
+es archivo suelto dentro de lml: {}
+fr fichier isolé dans lml : {}
+de lose Datei in lml: {}
+
+= DLL desconhecida ({}): não sei onde ela vai
+en unknown DLL ({}): no known place for it
+es DLL desconocida ({}): no sé dónde va
+fr DLL inconnue ({}) : emplacement inconnu
+de unbekannte DLL ({}): Zielort unbekannt
+
+= não sei onde vai o arquivo {}
+en no known place for the file {}
+es no sé dónde va el archivo {}
+fr emplacement inconnu pour le fichier {}
+de Zielort der Datei {} unbekannt
+
+= pasta {} sem plugin .asi
+en folder {} without an .asi plugin
+es carpeta {} sin plugin .asi
+fr dossier {} sans plugin .asi
+de Ordner {} ohne .asi-Plugin
+
+= {} (leia-me/imagem)
+en {} (readme/image)
+es {} (léeme/imagen)
+fr {} (lisez-moi/image)
+de {} (Liesmich/Bild)
+
+= {} (programa/script: não é executado)
+en {} (program/script: not run)
+es {} (programa/script: no se ejecuta)
+fr {} (programme/script : non exécuté)
+de {} (Programm/Skript: wird nicht ausgeführt)
+
+= {}/ (pasta sem mod)
+en {}/ (folder without a mod)
+es {}/ (carpeta sin mod)
+fr {}/ (dossier sans mod)
+de {}/ (Ordner ohne Mod)
+
+= (.{}: dependências do ScriptHook não conferidas antes de extrair)
+en (.{}: ScriptHook dependencies not checked before extracting)
+es (.{}: dependencias de ScriptHook no comprobadas antes de extraer)
+fr (.{} : dépendances de ScriptHook non vérifiées avant l'extraction)
+de (.{}: ScriptHook-Abhängigkeiten vor dem Entpacken nicht geprüft)
+
+= Feche o Red Dead Redemption 2 antes.
+en Close Red Dead Redemption 2 first.
+es Cierra antes Red Dead Redemption 2.
+fr Fermez d'abord Red Dead Redemption 2.
+de Schließe zuerst Red Dead Redemption 2.

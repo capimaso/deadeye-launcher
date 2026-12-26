@@ -10,7 +10,10 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Nada que leia a memória do jogo, intercepte a rede do jogo ou contorne proteção: dá ban e não é o objetivo do projeto.
 - Não colocar mods de terceiros (zips, .asi) dentro do repositório. Fontes só com licença livre (OFL/MIT).
 - Downloads de mods para ele: guardar também em `D:\#Jogos\Mods RDR2`.
-- Os textos da interface ficam em PT-BR no código e passam por `T()` (tradução, ver docs/ROADMAP.md).
+- Os textos da interface ficam em PT-BR no código e passam por `T()` (tradução em `src/lang.txt`). Texto novo ou mudado:
+  traduzir para en, es, fr e de na mesma mudança e rodar `python tests/check_lang.py`.
+- README, CHANGELOG e notas de release em inglês; o README deixa explícito que o projeto é feito com IA.
+- Toda versão nova vira uma release no GitHub com o exe e uma descrição detalhada (ver "Lançar uma versão").
 
 ## Estrutura
 - `src/main.cpp` — janela Win32 + GDI pura (sem navegador, 0% de CPU parada). Lista + painel de detalhes,
@@ -22,6 +25,11 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   restauração, permissão de administrador, ferramentas 7-Zip/tar.
 - `src/tabs.inc` — abas SESSÃO e MODS, sessão privada (startup.meta com código), convite, arquivo para
   amigo, lista "quem tem o código", bloqueio da sessão (cópia pirata ou mods na pasta do jogo).
+- `src/lang.inc` + `src/lang.txt` — idiomas. `T()` texto fixo, `F()` frase com partes variáveis (`{}`), `TR()`/`C8()` mensagem
+  pronta do núcleo (seção `[nucleo]`, reconhecida pelo modelo). `"contexto|TEXTO"` separa sentidos da mesma palavra.
+  Nomes de arquivo e caminhos não passam por `T()`. O catálogo pessoal continua em português, menos o que todos veem.
+- `src/idioma.inc` — tela de escolha do idioma (bandeiras desenhadas com GDI) e aba AJUSTES.
+- `src/version.h` — versão do app (propriedades do exe e nome da release).
 - `core/mmcore.*` — núcleo portátil (Windows/Linux): análise segura de pacotes (zip via miniz, 7z/rar via
   ferramenta, pasta, .asi solto), plano de instalação, dependências (imports do .asi lidos como dados),
   estado com dono de cada arquivo, instalar/ligar/desligar/desinstalar, inventário, "salvar dados e
@@ -34,13 +42,23 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - `./build.sh` → `build/DeadEye Launcher.exe` (MinGW-w64, estático).
 - `bash tests/run.sh` → testes do núcleo, no Linux e no Windows (Git Bash; precisa de MinGW e Python).
 - No PC do Tiago o MinGW veio do Scoop (`scoop install mingw`); os scripts rodam no Git Bash.
-- Telas: o exe tem modo de teste `--shot arquivo.bmp` com `--appdata`, `--aba sessao|mods`, `--selnome`,
+- Telas: o exe tem modo de teste `--shot arquivo.bmp` com `--appdata`, `--aba sessao|mods|ajustes`, `--lang en|pt|es|fr|de` (não grava), `--tela-idioma`, `--selnome`,
   `--core <op>` (salvar, restaurar, apagar, i@Nome, off@Nome...), `--check-header`, `--scale`,
   `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
+- `--check-header` também anota `NAO CABE` para texto que estoura o espaço: conferir nos cinco idiomas.
+- `python tests/check_lang.py` confere as traduções (frase faltando, sobrando, `{}` diferente); `--lista` mostra as que faltam.
+
+## Lançar uma versão
+1. Mudar `src/version.h` e escrever a seção `## X.Y.Z` no `CHANGELOG.md`: em inglês, com detalhes, separada por assunto.
+2. Commit e push na main (com o ok dele).
+3. `./release.sh` testa, compila e cria um rascunho com o exe, o zip com as licenças e os SHA-256. No PC do Tiago:
+   `CXX=g++ CC=gcc RC=windres ./release.sh`.
+4. Com o ok dele, `./release.sh --publicar`. Copiar o exe também para `D:\#Jogos\Mods RDR2`.
+
 ## Dados no PC do usuário
-- `%LOCALAPPDATA%\DeadEyeLauncher\` — `config.txt` (pasta do jogo), `Mods\` (Pasta de mods),
+- `%LOCALAPPDATA%\DeadEyeLauncher\` — `config.txt` (pasta do jogo), `idioma.txt` (sem ele, o app pergunta o idioma), `Mods\` (Pasta de mods),
   `dados\<id da instalação>\` (estado, desligados, cópia de restauração, configurações),
   `mods-guardados.txt` (trava lida pelo INSTALAR.bat), `sessao-convidados.txt`.
   Antes era `RDR2ModManager`: ao abrir, `mm::appDataRoot` muda o nome dela se a nova não existir (ou estiver vazia);
@@ -57,4 +75,5 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - O exe mais recente está no HD do Tiago como `D:\#Jogos\Mods RDR2\Mods do RDR2 novo.exe` (ainda com o
   nome antigo). O DeadEye Launcher compila e abre no Windows dele e passa nos testes com jogo falso; ainda não foi
   usado com o jogo de verdade.
-- `T()` existe mas ainda devolve o português. Próximos passos em `docs/ROADMAP.md`.
+- Cinco idiomas, com escolha na primeira vez e troca na aba AJUSTES. As traduções são de IA e ninguém nativo revisou.
+- Próximos passos em `docs/ROADMAP.md` (o próximo é o item 3).

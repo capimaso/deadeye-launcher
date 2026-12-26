@@ -5,18 +5,14 @@
 - Pasta de dados `%LOCALAPPDATA%\DeadEyeLauncher`: se só existir a antiga `RDR2ModManager`, mover.
 - Atualizar o caminho da trava no INSTALAR.bat dele (`mods-guardados.txt`).
 
-## 2. Idiomas
-- Começa em inglês. Antes de tudo, o app pergunta o idioma: quadradinhos com a bandeira desenhada
-  (GDI, sem imagens) e o nome do idioma na própria língua: English, Português (Brasil), Español,
-  Français, Deutsch. Só idiomas de alfabeto latino (as fontes embutidas não têm cirílico nem CJK).
-- Dá para trocar depois (aba AJUSTES).
-- Implementação: `T()` já envolve os textos. Falta a tabela (ex.: `src/lang.tsv` embutido como RCDATA,
-  colunas pt | en | es | fr | de, chave = texto em português) e traduzir as mensagens do núcleo, que vêm
-  em português com partes variáveis (casar por padrão com `{}`).
-- O catálogo pessoal (`CURATED`) pode ficar só em português.
+## 2. Idiomas (feito)
+- English, Português (Brasil), Español, Français e Deutsch. Só alfabeto latino (as fontes embutidas não têm cirílico nem CJK).
+- O app pergunta antes de tudo, com o inglês destacado; dá para trocar na aba AJUSTES. A escolha fica em `idioma.txt`.
+- Traduções em `src/lang.txt`; o catálogo pessoal (`CURATED`) continua em português.
+- Falta: revisão por falantes nativos.
 
 ## 3. Tela de configuração na primeira vez
-1. Idioma.
+1. Idioma (feito).
 2. Conta: explica o que ganha criando conta (perfil com foto e apelido, lista de amigos, convidar amigos
    para a sessão com um clique sem passar código, ver quem está online e em qual sessão).
    Botões: criar conta / continuar como convidado (sem nome). Dá para criar a conta depois em AJUSTES.

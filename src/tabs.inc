@@ -1,9 +1,10 @@
-// ============================================================ abas: Sessao, Mods, Precos (barra lateral)
+// ============================================================ abas: Sessao, Mods, Ajustes (barra lateral)
 // Incluido depois do manager.inc.
 #include <ctime>
 
-static const wchar_t* TAB_NAME[TAB_N] = {T(L"SESSÃO"), T(L"MODS")};
-static int gTabSel[TAB_N] = {0, -1};
+static const wchar_t* tabName(int t) { return t == TAB_SESSAO ? T(L"SESSÃO") : t == TAB_MODS ? T(L"MODS") : T(L"AJUSTES"); }
+static int gTabSel[TAB_N] = {0, -1, 0};
+static void openPicker(bool first);
 
 static RECT gTabRect[TAB_N]; static int gTabHover = -1;
 static std::wstring gTip; static POINT gTipAt{};
@@ -15,7 +16,7 @@ static void saveGuests() { std::ofstream f(guestsFile(), std::ios::binary | std:
 static bool gModsInGame = false;   // ha mods na pasta do jogo (carregador, .asi ou lml)
 static void updateSessionBlock() {
     gModsInGame = false; if (!gHaveGame) return; std::error_code ec;
-    for (auto n : {T(L"dinput8.dll"), T(L"dinput8.dll.off"), T(L"version.dll"), T(L"ScriptHookRDR2.dll"), T(L"vfs.asi"), T(L"lml"), T(L"mods_desligados")}) if (exists(gGame + L"\\" + n)) { gModsInGame = true; return; }
+    for (auto n : {L"dinput8.dll", L"dinput8.dll.off", L"version.dll", L"ScriptHookRDR2.dll", L"vfs.asi", L"lml", L"mods_desligados"}) if (exists(gGame + L"\\" + n)) { gModsInGame = true; return; }
     for (auto& e : fs::directory_iterator(fs::path(gGame), ec)) { std::wstring x = e.path().extension().wstring(); for (auto& ch : x) ch = towlower(ch); if (x == L".asi") { gModsInGame = true; return; } }
 }
 static bool sessionBlocked() { return gPirate.pirate || gModsInGame; }
@@ -26,13 +27,10 @@ static std::wstring blockText() {
 }
 static std::wstring pirateText() {
     std::wstring m = gPirate.markers.empty() ? L"" : W8(gPirate.markers[0]);
-    return T(L"Esta cópia do jogo parece pirata (achei ") + m + T(L" na pasta do jogo). O Red Dead Online só funciona no jogo original.");
+    return F(L"Esta cópia do jogo parece pirata (achei {} na pasta do jogo). O Red Dead Online só funciona no jogo original.", {m});
 }
 static std::wstring inviteText() {
-    return T(L"Sessão privada no Red Dead Online\r\nCódigo: ") + gPrivatePwd +
-           T(L"\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.") +
-           L"\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online." +
-           T(L"\r\nQuem entrar primeiro abre a sessão; os outros caem nela.");
+    return F(L"Sessão privada no Red Dead Online\r\nCódigo: {}\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online.\r\nQuem entrar primeiro abre a sessão; os outros caem nela.", {gPrivatePwd});
 }
 static bool copyText(const std::wstring& t) {
     if (!OpenClipboard(gWnd)) return false; EmptyClipboard();
@@ -43,28 +41,28 @@ static bool copyText(const std::wstring& t) {
 extern const char* STARTUP_META;
 static void saveFriendFile() {   // pasta na Area de Trabalho com o startup.meta pronto e um leia-me
     PWSTR d = nullptr; if (FAILED(SHGetKnownFolderPath(FOLDERID_Desktop, 0, nullptr, &d))) return;
-    fs::path dir = fs::path(d) / (T(L"Sessao RDR2 - ") + gPrivatePwd); CoTaskMemFree(d);
+    fs::path dir = fs::path(d) / F(L"Sessao RDR2 - {}", {gPrivatePwd}); CoTaskMemFree(d);
     std::error_code ec; fs::create_directories(dir, ec);
     bool ok = !ec;
     { std::ofstream f(dir / "startup.meta", std::ios::binary | std::ios::trunc); f << STARTUP_META << N8(gPrivatePwd) << "\r\n"; ok = ok && f.good(); }
-    { std::ofstream f(dir / "LEIA-ME.txt", std::ios::binary | std::ios::trunc); f << N8(inviteText()) << "\r\n\r\nPara voltar às sessões públicas, apague o startup.meta da pasta x64\\data.\r\n"; }
+    { std::ofstream f(dir / T(L"LEIA-ME.txt"), std::ios::binary | std::ios::trunc); f << N8(inviteText()) << "\r\n\r\n" << N8(T(L"Para voltar às sessões públicas, apague o startup.meta da pasta x64\\data.")) << "\r\n"; }
     gLog.clear();
     if (ok) { gLog.push_back(T(L" OK    Pasta para os amigos criada na Área de Trabalho:")); gLog.push_back(L"       " + dir.wstring()); gLastRc = 0; ShellExecuteW(gWnd, L"open", dir.c_str(), nullptr, nullptr, SW_SHOWNORMAL); toast(T(L"PRONTO"), T(L"Mande o startup.meta só para quem você confia"), false); }
     else { gLog.push_back(T(L" ERRO  Não consegui criar a pasta na Área de Trabalho.")); gLastRc = 1; toast(T(L"ALGO DEU ERRADO"), T(L"Veja a linha em vermelho"), true); }
 }
 static void buildSessionItems() {
     bool pir = gPirate.pirate;
-    std::wstring st = gPrivate ? T(L"Ativa. Código: ") + gPrivatePwd : T(L"Desligada: o Online usa as sessões públicas.");
-    Item s{T(L"SESSÃO PRIVADA"), T(L"Sessão privada"), WP(T(L"Só entra quem tiver o mesmo código de sessão. Você cria um código e manda para quem confia. Para entrar na sessão de um amigo, use o código dele aqui.\n\n") + st +
+    std::wstring st = gPrivate ? F(L"Ativa. Código: {}", {gPrivatePwd}) : std::wstring(T(L"Desligada: o Online usa as sessões públicas."));
+    Item s{T(L"SESSÃO PRIVADA"), T(L"Sessão privada"), WP(T(L"Só entra quem tiver o mesmo código de sessão. Você cria um código e manda para quem confia. Para entrar na sessão de um amigo, use o código dele aqui.") + (L"\n\n" + st) +
         T(L"\n\nAntes do Online, use \"Desinstalar todos\" na aba MODS. É um método de jogadores (arquivo startup.meta), não um recurso da Rockstar. Ninguém relata ban por ele, mas não há garantia.")),
-        K_PRIVATE, T(L"x64\\data\\startup.meta"), {{T(L"CRIAR OU ENTRAR"), "!privada"}, {T(L"VOLTAR AO PÚBLICO"), "!publica"}}, false, nullptr};
+        K_PRIVATE, L"x64\\data\\startup.meta", {{T(L"CRIAR OU ENTRAR"), "!privada"}, {T(L"VOLTAR AO PÚBLICO"), "!publica"}}, false, nullptr};
     gItems.push_back(s);
     Item c{nullptr, T(L"Convidar amigos"), WP(T(L"COPIAR CONVITE: copia o código e as instruções para colar no WhatsApp ou no Discord.\nARQUIVO PARA AMIGO: cria na Área de Trabalho uma pasta com o startup.meta pronto, para quem não tem este app.\n\nMande só para quem você confia: quem tiver o código entra.")),
         K_SESSION, nullptr, {{T(L"COPIAR CONVITE"), "#convite"}, {T(L"ARQUIVO PARA AMIGO"), "#arquivo-amigo"}}, false, nullptr};
     gItems.push_back(c);
     bool first = true;
     for (size_t k = 0; k < gGuests.size() && k < 60; ++k) {
-        Item g{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, WP(gGuests[k]), WP(T(L"Você anotou que mandou o código para ") + gGuests[k] + T(L".\n\nEsta lista é sua: o jogo não informa quem está na sessão. Ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.\n\nTrocou o código? Quem está aqui precisa receber o novo.")),
+        Item g{first ? T(L"QUEM TEM O CÓDIGO") : nullptr, WP(gGuests[k]), WP(F(L"Você anotou que mandou o código para {}.\n\nEsta lista é sua: o jogo não informa quem está na sessão. Ver quem está online de verdade vai depender dos perfis, que ainda não existem neste app.\n\nTrocou o código? Quem está aqui precisa receber o novo.", {gGuests[k]})),
             K_GUEST, nullptr, {{T(L"TIRAR DA LISTA"), AP("#rmconv:" + std::to_string(k))}}, false, nullptr};
         first = false; gItems.push_back(g);
     }
@@ -84,6 +82,7 @@ static bool tabOp(const char* op) {
         if (sessionBlocked()) { info(gPirate.pirate ? T(L"CÓPIA PIRATA") : T(L"MODS INSTALADOS"), blockText()); return true; }
         if (!gPrivate) { info(T(L"CONVIDAR AMIGOS"), T(L"Crie a sessão privada primeiro (CRIAR OU ENTRAR).")); return true; }
         saveFriendFile(); return true; }
+    if (!strcmp(op, "#idioma")) { if (!gRunning) openPicker(false); return true; }
     if (!strcmp(op, "#addconv")) { gPwdInput.clear(); openModal(M_TEXTNAME, T(L"ANOTAR CONVIDADO"), T(L"Nome de quem recebeu o código:"), {{T(L"ANOTAR"), L"ENTER", B_ADDGUEST}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}); return true; }
     if (!strncmp(op, "#rmconv:", 8)) { size_t k = (size_t)atoi(op + 8); if (k < gGuests.size()) { gGuests.erase(gGuests.begin() + k); saveGuests(); rebuildAll(); kick(); } return true; }
     return false;
@@ -108,7 +107,7 @@ static void drawSidebar(HDC dc, float open) {
         bool sel = t == gTab, dim = t == TAB_SESSAO && sessionBlocked();
         if (!sel && t == gTabHover) fillAlpha(dc, r, C_WHITE, 14);
         COLORREF c = sel ? (dim ? RGB(214, 190, 182) : RGB(255, 250, 242)) : dim ? C_FAINT : t == gTabHover ? C_WHITE : C_DIM;
-        textCapsV(dc, fTab, r.left + P(12), r.top, h, TAB_NAME[t], c, P(2));
+        textCapsV(dc, fTab, r.left + P(12), r.top, h, tabName(t), c, P(2)); checkFit(L"aba " + std::wstring(tabName(t)), textW(dc, fTab, tabName(t), P(2)) - P(2), w - P(14));
     }
     fillAlpha(dc, RECT{P(222), P(HEADER_RULE_Y + 18), P(223), P(636)}, C_WHITE, 26);   // linha vertical
 }
