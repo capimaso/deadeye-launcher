@@ -145,7 +145,9 @@ struct Inventory {
     uint64_t bytes = 0;
 };
 Inventory inventory(const Layout& L, const State& s, const Curated& c);
-Result saveAndRemove(Layout& L, State& s, const Curated& c);
+std::vector<std::string> onlineBlockers(const fs::path& game);   // o que ainda carrega mods e impede a sessao do Online (nomes na raiz do jogo)
+Result saveAndRemove(Layout& L, State& s, const Curated& c);     // guarda tambem os mods instalados fora do app
+Result saveLeftovers(Layout& L, State& s, const Curated& c);     // ja guardado, mas sobraram mods no jogo: junta tudo em uma copia so
 struct RestoreCheck { bool ok = false; bool gameChanged = false; std::vector<std::string> conflicts; std::string error; int files = 0; };
 RestoreCheck checkRestore(const Layout& L, const State& s);
 Result restore(Layout& L, State& s, bool acceptGameChange);

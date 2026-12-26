@@ -21,7 +21,7 @@ declare got text := pg_temp.run(n, replace(replace(replace(replace(q, '$1', '''0
 begin insert into rep (ok, line) values (got like want, what || case when got like want then '' else ' => ' || got || ' (esperado ' || want || ')' end); end $f$;
 
 do $$
-declare inv text; s text;
+declare inv text; s text; c text;
 begin
   -- perfis
   perform pg_temp.t('cria perfil', 1, 'insert into public.profiles (nickname) values (''Ana_1'') returning nickname', 'Ana_1');
@@ -75,11 +75,24 @@ begin
   perform pg_temp.t('expulso nao ve o codigo novo', 2, 'select count(*) from public.sessions', '0');
   perform pg_temp.t('expulso nao volta com o convite antigo', 2, 'select count(*) from public.invites', '0');
   perform pg_temp.t('quem ficou recebe o codigo novo', 3, 'select code from public.sessions', 'codigo9');
+  -- desfazer a amizade
+  perform pg_temp.run(1, format('insert into public.invites (session_id, to_user) values (%L, %L)', s, '00000000-0000-4000-8000-000000000002'));
+  select id::text into inv from public.invites where to_user::text like '%2';
+  perform pg_temp.t('expulso volta com convite novo', 2, 'select public.answer_invite(''' || inv || ''', true)', 'codigo9');
+  perform pg_temp.run(2, 'delete from public.friendships');
+  perform pg_temp.t('sem amizade sai da sessao e nao ve o codigo', 2, 'select count(*) from public.sessions', '0');
+  perform pg_temp.t('sem amizade nao ve mais o perfil', 2, 'select count(*) from public.profiles', '1');
+  perform pg_temp.t('o codigo que ele conhecia muda', 1, 'select (code <> ''codigo9'' and length(code) = 32)::text from public.sessions', 'true');
+  perform pg_temp.t('quem ficou continua na sessao', 3, 'select count(*) from public.sessions where code <> ''codigo9''', '1');
+  perform pg_temp.run(1, 'select public.request_friend(''Beto_2'')'); perform pg_temp.run(2, 'select public.request_friend(''Ana_1'')');
   perform pg_temp.run(3, 'insert into public.sessions (code) values (''minha1'')');
   perform pg_temp.t('abrir a propria sessao sai da outra', 1, 'select count(*) from public.session_members', '0');
   perform pg_temp.run(1, format('insert into public.invites (session_id, to_user) values (%L, %L)', s, '00000000-0000-4000-8000-000000000002'));
   select id::text into inv from public.invites where to_user::text like '%2';
+  select code into c from public.sessions where id::text = s;
   perform pg_temp.run(2, 'delete from public.friendships');
+  perform pg_temp.t('o convite some com a amizade', 2, 'select count(*) from public.invites', '0');
+  perform pg_temp.t('se ninguem saiu da sessao, o codigo fica', 1, 'select (code = ''' || c || ''')::text from public.sessions', 'true');
   perform pg_temp.t('sem amizade o convite antigo nao vale', 2, 'select public.answer_invite(''' || inv || ''', true)', 'ERR INVITE_NOT_FOUND');
   -- presenca
   perform pg_temp.t('envia presenca', 3, 'select public.heartbeat(''online'', true)::text', 'null');

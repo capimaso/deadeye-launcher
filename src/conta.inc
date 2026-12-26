@@ -49,6 +49,7 @@ static std::wstring ctError(const std::string& e) {
     if (e == "bad_nick") return T(L"O apelido precisa ter de 3 a 20 letras sem acento, números ou _.");
     if (e == "nick_taken") return T(L"Esse apelido já está em uso. Escolha outro.");
     if (e == "signed_out") return T(L"A sua sessão terminou. Entre de novo.");
+    if (e == "password_not_set") return T(L"O e-mail foi confirmado, mas a senha não foi salva. Peça um código para escolher a senha.");
     if (e == "blocked") return T(L"Esta conta está bloqueada.");
     if (e == "photo_too_big") return T(L"A foto ficou grande demais. Escolha outra.");
     return T(L"O servidor não respondeu como esperado. Tente de novo daqui a pouco.");
@@ -117,7 +118,11 @@ static void ctGo(Tela t) {
     ctAim(false); kick();
 }
 static void openConta(bool first) { gCtFirst = first; gTip.clear(); gHoverRow = -1; ctGo(gMe.refresh.empty() ? CT_INICIO : gMe.nick.empty() ? CT_NOVO_PERFIL : CT_PERFIL); if (first) aOpen.go(0, 1, 0.3); }
+// Sem conta neste PC, o app abre na tela da conta, ate a pessoa entrar ou escolher continuar sem conta.
+static fs::path skipFile() { return gL.app / "sem-conta.txt"; }
+static bool contaAsk() { return gMe.refresh.empty() && !exists(skipFile().wstring()); }
 static void ctClose() {
+    if (gCtFirst && gMe.refresh.empty()) writeBin(skipFile(), "O app nao pergunta mais sobre a conta. Ela continua na aba AJUSTES.\r\n");
     bool first = gCtFirst; ctGo(CT_INICIO); gF[F_EMAIL] = Field(); gTela = CT_FECHADA; gCtFirst = false; KillTimer(gWnd, 2);
     rebuildAll(); kick(); if (first) { aOpen.go(0, 1, 0.3); kick(); firstRun(); }
 }
@@ -145,7 +150,7 @@ static void ctOp(const std::string& op) {
     else if (op == "foto") { std::wstring p; if (choosePhoto(p)) ctPhoto(p); }
     else if (op == "criar!") ctRun(T(L"Mandando o código..."), [=] { return gCloud.signUp(mail, pass, lang); }, [](const std::string& e) { if (!e.empty()) { ctFail(e); return; } ctGo(CT_CODIGO); ctCountdown(); });
     else if (op == "confirmar") ctRun(T(L"Conferindo o código..."), [=] { std::string e = gCloud.confirmSignUp(mail, code, pass); if (e.empty()) pullPhoto(); return e; },
-        [](const std::string& e) { if (!e.empty() && gMe.refresh.empty()) { ctFail(e); return; } loadPhoto(); ctEnter(); });
+        [](const std::string& e) { if (e == "password_not_set") { ctGo(CT_ESQUECI); ctFail(e); return; } if (!e.empty() && gMe.refresh.empty()) { ctFail(e); return; } loadPhoto(); ctEnter(); });
     else if (op == "reenviar") {
         if (now() - gCtResend < RESEND_WAIT) return; bool sign = gTela == CT_CODIGO;
         ctRun(T(L"Mandando o código..."), [=] { return sign ? gCloud.resendSignUp(mail) : gCloud.recover(mail); }, [](const std::string& e) { if (!e.empty()) { ctFail(e); return; } ctCountdown(); wipe(F_CODE); ctSay(T(L"Mandamos outro código."), false); }); }
@@ -319,7 +324,7 @@ static bool contaInput(UINT msg, WPARAM wp, LPARAM lp) {
 static void contaTest(const std::wstring& step, const std::wstring& shot) {
     size_t c = step.find(L':'); std::wstring a = step.substr(0, c), b = c == std::wstring::npos ? L"" : step.substr(c + 1);
     auto key = [](WPARAM k) { contaInput(WM_KEYDOWN, k, 0); };
-    if (a == L"abrir") openConta(b == L"primeira"); else if (a == L"digita") for (wchar_t ch : b) contaInput(WM_CHAR, ch, 0);
+    if (a == L"abrir") openConta(b == L"primeira"); else if (a == L"inicio") { if (contaAsk()) openConta(true); } else if (a == L"digita") for (wchar_t ch : b) contaInput(WM_CHAR, ch, 0);
     else if (a == L"tecla") key(b == L"ENTER" ? VK_RETURN : b == L"ESC" ? VK_ESCAPE : b == L"CIMA" ? VK_UP : b == L"APAGA" ? VK_BACK : b == L"ESQUERDA" ? VK_LEFT : b == L"INICIO" ? VK_HOME : VK_DOWN);
     else if (a == L"clica") { ctBuild(); int k = _wtoi(b.c_str()); if (k < (int)gCRR.size()) contaInput(WM_LBUTTONDOWN, 0, MAKELPARAM(gCRR[k].right - P(30), (gCRR[k].top + gCRR[k].bottom) / 2)); }
     else if (a == L"foto") ctPhoto(b); else if (a == L"ocupado") { gCtBusy = T(L"Entrando..."); gRunStart = now() - 0.6; }

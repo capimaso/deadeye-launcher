@@ -39,7 +39,7 @@ Drop a downloaded mod into the Mods folder: a `.zip`, `.7z` or `.rar`, an extrac
 
 <img src="docs/img/uninstall.jpg" alt="The Uninstall all dialog, with the choice between saving your data and uninstalling permanently" width="860">
 
-**Save data and uninstall** takes every managed mod out of the game folder and keeps an exact copy. **Restore mods** puts everything back as it was: same versions, same settings, same mods turned off. It works offline and without the original downloads.
+**Save data and uninstall** takes the mods out of the game folder, including the ones you installed by hand, and keeps an exact copy. **Restore mods** puts everything back as it was: same versions, same settings, same mods turned off. It works offline and without the original downloads.
 
 If the power goes out halfway, the app finishes or undoes the operation the next time it opens.
 

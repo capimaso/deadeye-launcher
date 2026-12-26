@@ -15,9 +15,7 @@ static void loadGuests() { gGuests.clear(); std::ifstream f(guestsFile(), std::i
 static void saveGuests() { std::ofstream f(guestsFile(), std::ios::binary | std::ios::trunc); for (auto& g : gGuests) f << N8(g) << "\r\n"; }
 static bool gModsInGame = false;   // ha mods na pasta do jogo (carregador, .asi ou lml)
 static void updateSessionBlock() {
-    gModsInGame = false; if (!gHaveGame) return; std::error_code ec;
-    for (auto n : {L"dinput8.dll", L"dinput8.dll.off", L"version.dll", L"ScriptHookRDR2.dll", L"vfs.asi", L"lml", L"mods_desligados"}) if (exists(gGame + L"\\" + n)) { gModsInGame = true; return; }
-    for (auto& e : fs::directory_iterator(fs::path(gGame), ec)) { std::wstring x = e.path().extension().wstring(); for (auto& ch : x) ch = towlower(ch); if (x == L".asi") { gModsInGame = true; return; } }
+    gModsInGame = gHaveGame && !mm::onlineBlockers(fs::path(gGame)).empty();
 }
 static bool sessionBlocked() { return gPirate.pirate || gModsInGame; }
 static std::wstring pirateText();

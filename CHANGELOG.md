@@ -2,11 +2,21 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
-## Unreleased
+## 0.2.0
+
+Optional accounts, and a fix for private sessions that stayed blocked after uninstalling your mods.
+
+### Try a private session
+
+1. In **Mods**, choose **Uninstall all**, then **Save data and uninstall**. If mods are still left, choose **Store what is left**.
+2. In **Session**, create a code and send it to your friends. They use the same code in their app.
+3. Open Red Dead Online. To play with mods again, use **Restore mods**.
+
+You still share the code by hand. Friends, seeing who is online and one-click invites are not ready yet.
 
 ### Accounts
 
-- Create an optional account with a nickname and a photo. The first time the app opens it offers one, and you can skip it and create it later in **Settings**.
+- Create an optional account with a nickname and a photo. The app offers one when it opens, until you sign in or choose to continue without an account. You can also do it later in **Settings**.
 - Confirm your email with an 8-digit code, and recover a forgotten password the same way.
 - Change your nickname, photo and password, sign out, or delete the account and its data from the profile screen.
 - You stay signed in. The app keeps only a token, encrypted by Windows, and never the password.
@@ -15,6 +25,10 @@ Each version here becomes the description of its [release](https://github.com/ca
 
 ### Fixed
 
+- **Save data and uninstall** now also stores the mods you installed outside the app, which used to stay in the game folder and keep private sessions blocked. **Restore mods** brings them back, and **Uninstall permanently** never deletes them.
+- If mods are left in the game folder while the others are already stored, **Uninstall all** offers to store what is left.
+- Log files recreated by the game no longer stop **Restore mods**.
+- If the connection dropped while you confirmed a new account, the app could let you in without saving your password. Now it asks you to choose the password again.
 - Key hints such as ESC are now centered, with smooth corners.
 - **Change language** no longer disappears while your mods are stored.
 

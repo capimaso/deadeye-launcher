@@ -64,6 +64,15 @@ int main() {
       CHECK(f.c.confirmSignUp("ana@exemplo.com", "12345678", "senha1234").empty() && f.c.signedIn() && f.c.me.nick.empty(), "codigo certo entra, sem perfil ainda");
       CHECK(parseJson(f.last("verify")->body)["type"].s == "signup", "tipo do codigo"); CHECK(!f.saved.empty() && f.saved.back().refresh == "r1" && f.saved.back().email == "ana@exemplo.com", "guarda a sessao");
       CHECK(parseJson(f.last("auth/v1/user")->body)["password"].s == "senha1234", "a senha que vale e a digitada por ultimo"); }
+    // outra pessoa pode ter cadastrado este e-mail antes, com a senha dela: sem trocar a senha, ninguem entra
+    for (HttpRes bad : {HttpRes{0, ""}, HttpRes{500, ""}, err(429, "over_request_rate_limit"), err(422, "weak_password")}) {
+      Fake f; f.on("POST /auth/v1/verify", {{200, session("r1")}}); f.on("PUT /auth/v1/user", {bad}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("POST /auth/v1/logout", {{204, ""}});
+      std::string e = f.c.confirmSignUp("ana@exemplo.com", "12345678", "senha1234"); bool kept = false; for (auto& a : f.saved) kept |= !a.refresh.empty();
+      CHECK(e == "password_not_set" && !f.c.signedIn() && !kept, "senha nao salva (" << bad.status << "): nao entra nem guarda a sessao, veio '" << e << "'"); }
+    { Fake f; f.on("POST /auth/v1/verify", {{200, session("r1")}}); f.on("PUT /auth/v1/user", {{0, ""}, {200, "{}"}}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("POST /auth/v1/logout", {{204, ""}});
+      CHECK(f.c.confirmSignUp("ana@exemplo.com", "12345678", "senha1234").empty() && f.c.signedIn() && f.saved.back().refresh == "r1", "a internet piscou: tenta de novo e entra");
+      CHECK(f.last("logout") && f.last("logout")->path.find("scope=others") != std::string::npos, "senha trocada tira quem entrou com a antiga"); }
+    { Fake f; CHECK(f.c.confirmSignUp("ana@exemplo.com", "12345678", "") == "weak_password" && f.log.empty(), "sem senha nao gasta o codigo"); }
     { Fake f; f.on("POST /auth/v1/signup", {{200, "{\"id\":\"x\",\"identities\":[]}"}}); CHECK(f.c.signUp("ana@exemplo.com", "senha1234", "pt") == "email_taken", "e-mail que ja tem conta"); }
     { Fake f; CHECK(f.c.signUp("ana", "senha1234", "pt") == "bad_email" && f.c.signUp("ana@exemplo.com", "1234567", "pt") == "weak_password" && f.log.empty(), "confere antes de usar a rede"); }
     { Fake f; CHECK(f.c.confirmSignUp("ana@exemplo.com", "1234", "senha1234") == "bad_code" && f.log.empty(), "codigo incompleto nem sai"); }

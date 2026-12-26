@@ -30,7 +30,7 @@
 ## 5. Perfis (Supabase)
 - Login por e-mail e senha (permite recuperar a senha); apelido único para mostrar. Confirmar com o Tiago.
 - Banco (feito em 26/12/2026): `docs/supabase.sql` já rodou no projeto `https://tvnnfqrrpdpudnjdtned.supabase.co`
-  (São Paulo). Permissões conferidas com `tests/supabase_test.sql` (55 verificações). Senha mínima de 8 caracteres e
+  (São Paulo). Permissões conferidas com `tests/supabase_test.sql` (62 verificações). Senha mínima de 8 caracteres e
   confirmação de e-mail ligada.
 - Chave pública (vai no exe, no cabeçalho `apikey`): `sb_publishable_G_kUYhaAkwnDZV44dpyBbw_3CwA6e9V`. As chaves antigas
   (anon e service_role) saem de uso no começo de 2027; a secreta nunca vai para o app nem para o repositório.
@@ -45,7 +45,9 @@
   O README já explica o que vai para o servidor.
 - Falta: 1) amigos e quem está online; 2) convite para a sessão com um clique. Quando ficarem prontos, tirar o "chegam nas
   próximas versões" do texto de "Criar conta" (`src/conta.inc`) e do README.
-- Falta testar com e-mail de verdade pelo app (os testes usam servidor falso) e a entrega em outros provedores além do Gmail.
+- Mudança 1 do banco (`docs/supabase-mudanca-1.sql`) aplicada em 26/12/2026: desfazer a amizade tira da sessão e troca o código.
+  Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
+- O Tiago criou uma conta de verdade pelo app em 26/12/2026. Falta conferir a entrega dos e-mails em outros provedores além do Gmail.
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).
 - Depois de criar a sessão: só "Encerrar sessão" e "Quem está na sessão" (foto + apelido).

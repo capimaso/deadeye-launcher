@@ -90,7 +90,8 @@ std::string Cloud::loadProfile() {
 
 // ------------------------------------------------------------------ criar e entrar
 std::string Cloud::signUp(const std::string& email, const std::string& pass, const std::string& lang) {
-    if (!validEmail(email)) return "bad_email"; if (pass.size() < PASS_MIN) return "weak_password";
+    if (!validEmail(email)) return "bad_email";
+    if (pass.size() < PASS_MIN) return "weak_password";
     HttpRes r = send("POST", "/auth/v1/signup", "{\"email\":" + jsonStr(email) + ",\"password\":" + jsonStr(pass) + ",\"data\":{\"lang\":" + jsonStr(lang) + "}}", false);
     std::string e = apiError(r); if (!e.empty()) return e;
     bool ok = false; Json j = parseJson(r.body, &ok); if (!ok || j["id"].str().empty()) return "server";
@@ -102,10 +103,19 @@ std::string Cloud::verify(const std::string& type, const std::string& email, con
     return adopt(send("POST", "/auth/v1/verify", "{\"type\":" + jsonStr(type) + ",\"email\":" + jsonStr(email) + ",\"token\":" + jsonStr(d) + "}", false));
 }
 std::string Cloud::confirmSignUp(const std::string& email, const std::string& code, const std::string& pass) {
-    std::string e = verify("signup", email, code); if (!e.empty()) return e;
-    // Quem tentou criar antes e nao confirmou ficou com a senha da primeira tentativa no servidor: vale a que acabou de ser digitada.
-    if (!pass.empty()) authed("PUT", "/auth/v1/user", "{\"password\":" + jsonStr(pass) + "}");
-    return loadProfile();
+    if (pass.size() < PASS_MIN) return "weak_password";
+    // O servidor guarda a senha da primeira tentativa de criar a conta, que pode ter sido de outra pessoa usando este e-mail.
+    // So entra depois de gravar a senha digitada agora; ate la, nada fica salvo no PC (se o app fechar no meio, nao volta conectado).
+    auto keep = std::move(save); save = nullptr;
+    std::string e = verify("signup", email, code), p;
+    if (e.empty()) {
+        p = setPassword(pass); if (p == "offline" || p == "server") p = setPassword(pass);
+        if (p == "same_password") p.clear();
+        if (!p.empty()) { authed("POST", "/auth/v1/logout?scope=global", ""); forget(); }
+    }
+    save = std::move(keep); if (!e.empty()) return e;
+    if (!p.empty()) return "password_not_set";   // o codigo ja foi gasto: o caminho agora e "esqueci a senha"
+    changed(); return loadProfile();
 }
 std::string Cloud::signIn(const std::string& email, const std::string& pass) {
     if (!validEmail(email)) return "bad_email";
@@ -119,7 +129,7 @@ std::string Cloud::confirmRecover(const std::string& email, const std::string& c
 std::string Cloud::setPassword(const std::string& pass) {
     if (pass.size() < PASS_MIN) return "weak_password";
     std::string e = apiError(authed("PUT", "/auth/v1/user", "{\"password\":" + jsonStr(pass) + "}"));
-    if (e.empty()) authed("POST", "/auth/v1/logout?scope=others", "");
+    if (e.empty() && !apiError(authed("POST", "/auth/v1/logout?scope=others", "")).empty()) authed("POST", "/auth/v1/logout?scope=others", "");
     return e;
 }
 std::string Cloud::changePassword(const std::string& current, const std::string& pass) {
@@ -137,13 +147,15 @@ std::string Cloud::saveNick(const std::string& nick) {
     std::string e = apiError(r); if (e.empty()) { me.nick = nick; changed(); } return e;
 }
 std::string Cloud::savePhoto(const std::string& jpeg) {
-    if (jpeg.size() > PHOTO_MAX) return "photo_too_big"; if (!signedIn()) return "signed_out";
+    if (jpeg.size() > PHOTO_MAX) return "photo_too_big";
+    if (!signedIn()) return "signed_out";
     std::string path = me.id + "/avatar.jpg", e = apiError(authed("POST", "/storage/v1/object/avatars/" + path, jpeg, {{"Content-Type", "image/jpeg"}, {"x-upsert", "true"}}));
     if (e.empty()) e = apiError(authed("PATCH", "/rest/v1/profiles?id=eq." + me.id, "{\"avatar_path\":" + jsonStr(path) + "}", {{"Prefer", "return=minimal"}}));
     if (e.empty()) { me.avatar = path; changed(); } return e;
 }
 std::string Cloud::fetchPhoto(std::string& jpeg) {
-    if (me.avatar.empty()) return ""; HttpRes r = send("GET", "/storage/v1/object/public/avatars/" + me.avatar + "?v=" + std::to_string(clock()), "", false);
+    if (me.avatar.empty()) return "";
+    HttpRes r = send("GET", "/storage/v1/object/public/avatars/" + me.avatar + "?v=" + std::to_string(clock()), "", false);
     std::string e = apiError(r); if (e.empty()) jpeg = r.body; return e;
 }
 std::string Cloud::setLang(const std::string& lang) { return apiError(authed("PUT", "/auth/v1/user", "{\"data\":{\"lang\":" + jsonStr(lang) + "}}")); }

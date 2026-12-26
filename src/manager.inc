@@ -156,7 +156,7 @@ static void buildItems() {
 }
 
 // ------------------------------------------------------------ janelas de confirmacao (modal generico)
-enum { B_ADDGUEST = 100, B_GENPWD, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
+enum { B_ADDGUEST = 100, B_GENPWD, B_OK = 1, B_CANCEL, B_CONTINUE, B_SAVE_REMOVE, B_SAVE_REST, B_FOREVER, B_FOREVER_GO, B_USE_FOLDER, B_OTHER_FOLDER, B_RETRY, B_ADMIN, B_RESTORE_ANYWAY, B_UNINST_KEEP, B_UNINST_DEL, B_VARIANT, B_CREATE_PWD, B_REMOVE_PRIVATE };
 static std::vector<mm::Found> gFound;
 static void openModal(ModalKind k, const std::wstring& title, const std::wstring& text, std::vector<MB> btns, std::vector<std::wstring> list = {}, int sel = 0) {
     gModal = k; gMTitle = title; gModalText = text; gMB = std::move(btns); gMList = std::move(list); gMSel = sel; gMScroll = 0; gModalHover = -1;
@@ -380,17 +380,27 @@ static void askRemoveAll() {
     if (gameRunning()) { info(T(L"O JOGO ESTÁ ABERTO"), T(L"Feche o Red Dead Redemption 2 antes.")); return; }
     mm::Inventory inv = mm::inventory(gL, gS, gCur);
     int files = 0; for (auto& it : inv.items) if (!it.dir) ++files;
+    std::vector<std::string> block = mm::onlineBlockers(gL.game), outside, stay;   // outside = instalados fora do app; saem junto, para liberar a sessao
+    std::set<std::string> mine; for (auto& it : inv.items) mine.insert(mm::relKey(it.rel));
+    for (auto& b : block) if (!mine.count(mm::relKey(b)) && mm::relKey(b) != "lml") outside.push_back(b);
+    for (auto& u : inv.unmanaged) { if (u.rfind("lml/", 0) == 0) outside.push_back(u); else if (std::find(block.begin(), block.end(), u) == block.end()) stay.push_back(u); }
     std::wstring t;
+    if (gS.mode == "guardado" && !block.empty()) {
+        t = F(L"Os mods estão guardados fora do jogo desde {}.", {W8(gS.savedAt)}) + L" " + F(L"Mas ainda há mods na pasta do jogo, e eles travam a sessão: {}.", {shortList(block, 5)});
+        t += T(L"\n\nGUARDAR O QUE SOBROU: junta esses mods aos que já estão guardados. \"Restaurar mods\" devolve todos.");
+        openModal(M_REMOVEALL, T(L"DESINSTALAR TODOS"), t, {{T(L"GUARDAR O QUE SOBROU"), L"S", B_SAVE_REST}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}); return;
+    }
     if (gS.mode == "guardado") {
         t = F(L"Os mods estão guardados fora do jogo desde {}.", {W8(gS.savedAt)});
         if (files) t += L" " + F(L"Ainda há {} arquivo(s) gerenciados na pasta do jogo.", {std::to_wstring(files)});
         t += T(L"\n\n\"Desinstalar para sempre\" apaga a cópia guardada, as configurações dos mods e o que restar na pasta.");
         openModal(M_REMOVEALL, T(L"DESINSTALAR TODOS"), t, {{T(L"DESINSTALAR PARA SEMPRE"), L"P", B_FOREVER}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}); return;
     }
-    if (files == 0 && inv.offMods == 0 && gS.mods.empty()) { info(T(L"DESINSTALAR TODOS"), T(L"Não há mods gerenciados na pasta do jogo.") + (inv.unmanaged.empty() ? std::wstring() : F(L"\n\nNão são do gerenciador e ficam: {}", {shortList(inv.unmanaged, 6)}))); return; }
+    if (files == 0 && inv.offMods == 0 && gS.mods.empty() && block.empty()) { info(T(L"DESINSTALAR TODOS"), T(L"Não há mods gerenciados na pasta do jogo.") + (inv.unmanaged.empty() ? std::wstring() : F(L"\n\nNão são do gerenciador e ficam: {}", {shortList(inv.unmanaged, 6)}))); return; }
     t = F(L"{} arquivo(s) de {} mod(s) gerenciados saem da pasta do jogo ({} da lista, {} baixados).", {std::to_wstring(files), std::to_wstring(inv.owners.size()), std::to_wstring(inv.curatedFiles), std::to_wstring(inv.importedFiles)});
     if (inv.offMods) t += L" " + F(L"{} mod(s) baixado(s) desligado(s) já estão fora do jogo.", {std::to_wstring(inv.offMods)});
-    if (!inv.unmanaged.empty()) t += F(L"\nFicam sem mexer (não são do gerenciador): {}.", {shortList(inv.unmanaged, 5)});
+    if (!outside.empty()) t += F(L"\nSaem também, se você salvar os dados, os mods instalados fora do app: {}.", {shortList(outside, 4)});
+    if (!stay.empty()) t += F(L"\nFicam sem mexer (não são do gerenciador): {}.", {shortList(stay, 4)});
     t += T(L"\n\nSALVAR DADOS: seus mods e configurações ficarão guardados para você restaurar depois.\nPARA SEMPRE: apaga os mods e as configurações deles.");
     openModal(M_REMOVEALL, T(L"DESINSTALAR TODOS"), t, {{T(L"SALVAR DADOS E DESINSTALAR"), L"S", B_SAVE_REMOVE}, {T(L"DESINSTALAR PARA SEMPRE"), L"P", B_FOREVER}, {T(L"CANCELAR"), L"ESC", B_CANCEL}});
 }
@@ -448,6 +458,7 @@ static void modalButton(int bid) {
         case B_CONTINUE: if (k == M_CLOTH) startOp(item, gModalAct); break;
         case B_CREATE_PWD: writePrivateSession(); break;
         case B_SAVE_REMOVE: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveAndRemove(L, s, gCur); }); break;
+        case B_SAVE_REST: runCore(T(L"Salvar dados e desinstalar"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::saveLeftovers(L, s, gCur); }); break;
         case B_FOREVER: askForever(); break;
         case B_FOREVER_GO: runCore(T(L"Desinstalar para sempre"), []() { mm::Layout L = gL; mm::State s; mm::loadState(L, s); return mm::removeForever(L, s, gCur); }); break;
         case B_RESTORE_ANYWAY: doRestore(true); break;

@@ -181,7 +181,7 @@ int main(int argc, char** argv) {
         wr(e.game / "NoWantedInBlackwater.ini", "[General]\nEnabled=1\n[FastTravel]\nEnabled=1\n");   // config personalizada
         wr(e.game / "ScriptHookRDR2.log", "log"); wr(e.game / "NoWantedInBlackwater_travel.dat", "t");
         wr(e.game / "x64" / "data" / "startup.meta", "<xml/>\nsenha1\n");   // sessao privada
-        wr(e.game / "anotacoes do jogador.txt", "não mexa"); wr(e.game / "ManualMod.asi", "manual");
+        wr(e.game / "anotacoes do jogador.txt", "não mexa"); wr(e.game / "ManualMod.asi", "manual"); wr(e.game / "lml" / "Pasta Manual" / "install.xml", "manual");
         drop(e, "ModA-1234-1-0-1700000000.zip"); drop(e, "Cool Horse.zip"); drop(e, "ModSH.zip");
         CHECK(install(e.L, e.s, analyze({e.L.inbox / "ModA-1234-1-0-1700000000.zip"}), 0, e.c).ok, "instala ModA");
         CHECK(install(e.L, e.s, analyze({e.L.inbox / "Cool Horse.zip"}), 0, e.c).ok, "instala Cool Horse");
@@ -194,11 +194,12 @@ int main(int argc, char** argv) {
         Result r = saveAndRemove(e.L, e.s, e.c);
         CHECK(r.ok && r.msg == "Mods gerenciados removidos.", "salvar e desinstalar: " << r.msg);
         auto after = tree(e.game);
-        std::set<std::string> expect = {"RDR2.exe", "common_0.rpf", "data_0.rpf", "bink2w64.dll", "x64", "x64/a.rpf", "x64/data", "x64/data/startup.meta", "12on7", "anotacoes do jogador.txt", "ManualMod.asi"};
+        std::set<std::string> expect = {"RDR2.exe", "common_0.rpf", "data_0.rpf", "bink2w64.dll", "x64", "x64/a.rpf", "x64/data", "x64/data/startup.meta", "12on7", "anotacoes do jogador.txt"};
         std::set<std::string> got; for (auto& kv : after) got.insert(kv.first);
         CHECK(got == expect, "só sobraram arquivos do jogo, sessão privada e itens não gerenciados:" << diffTrees(std::map<std::string, std::string>(), after));
         CHECK(after["anotacoes do jogador.txt"] == before["anotacoes do jogador.txt"], "arquivo não relacionado intacto");
-        bool warn = false; for (auto& l : r.lines) if (l.find("ManualMod.asi") != std::string::npos && l.find("não gerenciado") != std::string::npos) warn = true; CHECK(warn, "sobra desconhecida gera aviso");
+        bool warn = false; for (auto& l : r.lines) if (l.find("anotacoes do jogador.txt") != std::string::npos) warn = true; CHECK(warn, "sobra desconhecida gera aviso");
+        CHECK(onlineBlockers(e.game).empty(), "nada mais trava a sessão do Online");
         Result again = saveAndRemove(e.L, e.s, e.c); CHECK(!again.ok && hasSnapshot(e.L), "segundo clique não troca a cópia por uma vazia");
         Package np = analyze({e.L.inbox / "ModA-1234-1-0-1700000000.zip"});
         CHECK(!install(e.L, e.s, np, 0, e.c).ok, "instalar bloqueado com mods guardados");
@@ -271,6 +272,26 @@ int main(int argc, char** argv) {
           Result r = restore(e.L, e.s, false); CHECK(!r.ok && rd(e.game / "DynamicSeasons.asi") == "outro arquivo", "conflito na restauração: nada sobrescrito"); }
         { Env e = prep("e5m"); saveAndRemove(e.L, e.s, e.c); State s2; loadState(e.L, s2); Layout other; other.init(e.app); fs::path g2 = T / "e5m" / "Outra"; mkGame(g2); other.bind(g2);
           State s3; loadState(other, s3); CHECK(!restore(other, s3, false).ok, "cópia de uma instalação nunca vai para outra"); }
+    }
+
+    std::cout << "== 5b. mods instalados fora do app\n";
+    {
+        auto manual = [&](const std::string& n) { Env e = env(n, false); bat(e.game, "1 Base.zip"); bat(e.game, "6 Dynamic Seasons.zip"); wr(e.game / "Outro.ASI", "x"); wr(e.game / "Outro.ini", "cfg");
+            wr(e.game / "lml" / "Roupa" / "install.xml", "r"); fs::create_directories(e.game / "lml" / "Vazia"); return e; };   // sem catalogo: o app nao conhece nenhum
+        { Env e = manual("e5o"); auto b = tree(e.game); CHECK(onlineBlockers(e.game).size() >= 4, "acha o que trava a sessão (" << onlineBlockers(e.game).size() << ")");
+          Result r = saveAndRemove(e.L, e.s, e.c); CHECK(r.ok && onlineBlockers(e.game).empty(), "guardar libera a sessão: " << r.msg); CHECK(fs::exists(e.game / "Outro.ini") && fs::exists(e.game / "RDR2.exe"), "o que não carrega mods fica");
+          CHECK(restore(e.L, e.s, false).ok && tree(e.game) == b, "restaurar devolve tudo igual" << diffTrees(b, tree(e.game))); }
+        { Env e = manual("e5p"); auto b = tree(e.game); saveAndRemove(e.L, e.s, e.c); Result r = removeForever(e.L, e.s, e.c);
+          CHECK(r.ok && tree(e.game) == b && !hasSnapshot(e.L), "para sempre não apaga mod que o app não instalou: devolve" << diffTrees(b, tree(e.game))); }
+        { Env e = manual("e5q"); auto b = tree(e.game); Result r = removeForever(e.L, e.s, e.c); CHECK(tree(e.game) == b, "para sempre sem cópia também não apaga" << diffTrees(b, tree(e.game))); }
+        { Env e = env("e5r"); auto b0 = tree(e.game); CHECK(saveAndRemove(e.L, e.s, e.c).ok, "guarda a parte conhecida"); wr(e.game / "Sobra.asi", "s"); wr(e.game / "lml" / "Roupa" / "install.xml", "r");
+          CHECK(!saveAndRemove(e.L, e.s, e.c).ok && onlineBlockers(e.game).size() == 2, "sobrou mod no jogo com tudo já guardado");
+          Result r = saveLeftovers(e.L, e.s, e.c); CHECK(r.ok && e.s.mode == "guardado" && onlineBlockers(e.game).empty(), "guarda o que sobrou: " << r.msg);
+          CHECK(restore(e.L, e.s, false).ok, "restaura as duas partes"); auto a = tree(e.game); bool all = a.count("Sobra.asi") && a.count("lml/Roupa/install.xml"); for (auto& kv : b0) all = all && a.count(kv.first) && a[kv.first] == kv.second; CHECK(all, "nada se perde ao juntar" << diffTrees(b0, a)); }
+        { Env e = env("e5s"); wr(e.game / "ScriptHookRDR2.log", "velho"); saveAndRemove(e.L, e.s, e.c); wr(e.game / "ScriptHookRDR2.log", "novo");
+          Result r = restore(e.L, e.s, false); CHECK(r.ok && rd(e.game / "ScriptHookRDR2.log") == "velho", "log recriado pelo jogo não impede restaurar: " << r.msg); }
+        { Env e = manual("e5t"); auto b = tree(e.game); int n = 0; H.step = [&](const std::string& st, const std::string&) { if (st == "remover" && ++n == 4) throw Interrupted{"queda"}; };
+          try { saveAndRemove(e.L, e.s, e.c); } catch (Interrupted&) {} H.step = nullptr; State s2; CHECK(recover(e.L, s2).ok && tree(e.game) == b, "queda no meio: tudo volta" << diffTrees(b, tree(e.game))); }
     }
 
     std::cout << "== 6. jogo aberto, sessão privada e bloqueios\n";

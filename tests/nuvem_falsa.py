@@ -8,6 +8,7 @@ CODE = "24681357"
 class Cloud:
     def __init__(self):
         self.users, self.sessions, self.access, self.profiles, self.files, self.log, self.codes = {}, {}, {}, {}, {}, [], {}
+        self.fail_password = 0   # quantas trocas de senha seguidas vao falhar
         cloud = self
         class H(BaseHTTPRequestHandler):
             def log_message(self, *a): pass
@@ -59,12 +60,13 @@ class Cloud:
         if not me: return err(403, "bad_jwt")
         if p == "/auth/v1/user" and m == "PUT":
             if "password" in j:
+                if self.fail_password: self.fail_password -= 1; return err(500, "unexpected_failure")
                 if weak(j["password"]): return err(422, "weak_password")
                 if j["password"] == me["pw"]: return err(422, "same_password")
                 me["pw"] = j["password"]
             me["lang"] = j.get("data", {}).get("lang", me["lang"]); return 200, {"id": uid}
         if p == "/auth/v1/logout":
-            for r in [r for r, o in self.sessions.items() if o == uid and (r == ref) == (q["scope"] == ["local"])]: del self.sessions[r]
+            for r in [r for r, o in self.sessions.items() if o == uid and q["scope"] == ["global"] or (r == ref) == (q["scope"] == ["local"])]: del self.sessions[r]
             return 204, None
         if p == "/rest/v1/profiles":
             if m == "GET": return 200, [self.profiles[uid]] if uid in self.profiles and q["id"] == ["eq." + uid] else []

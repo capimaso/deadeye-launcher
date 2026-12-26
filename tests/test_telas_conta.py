@@ -5,7 +5,7 @@ import os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nuvem_falsa import Cloud, CODE
-EXE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "DeadEye Launcher.exe")
+EXE = os.environ.get("DEADEYE_EXE") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build", "DeadEye Launcher.exe")
 TMP = tempfile.mkdtemp(prefix="deadeye-conta-")
 FECHADA, INICIO, CRIAR, CODIGO, NOVO, ENTRAR, ESQUECI, NOVA, PERFIL, APELIDO, TROCAR, APAGAR = range(12)
 ok, bad, runs = 0, [], 0
@@ -68,8 +68,15 @@ def queda():
     s = run(c, "q1", ["abrir", "clica:0", D("Outro"), E], url="http://127.0.0.1:9"); check(s[0]["tela"] == PERFIL and s[0]["apelido"] == "Ana" and saved("q1") == before, "sem internet continua conectado"); check(s[-1]["ruim"] == "1" and "conexão" in s[-1]["msg"], "e avisa quando precisa dela")
     c.sessions.clear(); s = run(c, "q1", ["abrir"]); check(s[0]["tela"] == INICIO and saved("q1") is None, "sessão encerrada no servidor")
     open(os.path.join(TMP, "q1", "conta.dat"), "wb").write(b"lixo"); check(run(c, "q1", ["abrir"])[0]["tela"] == INICIO, "arquivo estragado não trava")
-    n = len(c.log); s = run(c, "q2", ["abrir:primeira", "clica:2"]); check(s[-1]["tela"] == FECHADA and len(c.log) == n, "sem conta, nenhum pedido sai")
+    s = run(c, "q2", ["inicio"]); check(s[0]["tela"] == INICIO, "sem conta, o app abre na tela de login"); check(run(c, "q4", LOGIN("ana@exemplo.com", "senha1234") + ["tecla:ESC", "inicio"])[-1]["tela"] == FECHADA, "com conta, abre direto no app")
+    n = len(c.log); s = run(c, "q2", ["inicio", "clica:2"]); check(s[-1]["tela"] == FECHADA and len(c.log) == n, "sem conta, nenhum pedido sai"); check(run(c, "q2", ["inicio"])[0]["tela"] == FECHADA, "quem escolheu continuar sem conta não é perguntado de novo")
     s = run(c, "q3", LOGIN("ana@exemplo.com", "senha1234"), url="http://exemplo.com:80"); check(s[-1]["entrou"] == "0" and len(c.log) == n, "endereço de teste fora deste PC é recusado")
+
+def senha_nao_salva():   # outra pessoa cadastrou o e-mail antes, com a senha dela; a troca falha na hora de confirmar
+    c = Cloud(); u = "vitima@exemplo.com"; c.add(u, "senha-do-outro", ok=False); c.fail_password = 2
+    s = run(c, "s1", ["abrir", "clica:0", D(u), E, D("minhasenha"), E, D(CODE), E]); check(s[-1]["tela"] == ESQUECI and s[-1]["entrou"] == "0" and s[-1]["ruim"] == "1" and saved("s1") is None, f"sem salvar a senha não entra: {s[-1]}")
+    s = run(c, "s2", ["abrir", "clica:1", D(u), "clica:4", E, D(CODE), E, D("minhasenha"), E]); check(c.users[u]["pw"] == "minhasenha" and s[-1]["entrou"] == "1", "esqueci a senha resolve")
+    c.add("b@exemplo.com", "senha-do-outro", ok=False); c.fail_password = 1; s = run(c, "s3", ["abrir", "clica:0", D("b@exemplo.com"), E, D("minhasenha"), E, D(CODE), E]); check(s[-1]["tela"] == NOVO and c.users["b@exemplo.com"]["pw"] == "minhasenha", "falha passageira: tenta de novo e entra")
 
 def apagar():
     c = Cloud(); uid = c.add("ana@exemplo.com", "senha1234", "Ana"); foto = bmp(os.path.join(TMP, "alta.bmp"), 200, 500, lambda x: (90, 90, 90))
@@ -77,8 +84,8 @@ def apagar():
     s = run(c, "a1", ["abrir", "clica:4", D("errada123"), E]); check(s[-1]["tela"] == APAGAR and "ana@exemplo.com" in c.users and c.files, "senha errada não apaga")
     s = run(c, "a1", ["abrir", "clica:4", D("senha1234"), E]); check(s[-1]["tela"] == INICIO and not c.users and not c.profiles and not c.files and saved("a1") is None and not os.path.exists(os.path.join(TMP, "a1", "foto.jpg")), "apaga conta, perfil e foto, aqui e no servidor")
 
-with ThreadPoolExecutor(5) as ex:   # cada grupo tem o seu servidor e as suas pastas
-    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, apagar)]:
+with ThreadPoolExecutor(6) as ex:   # cada grupo tem o seu servidor e as suas pastas
+    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar)]:
         try: f.result()
         except Exception as e: bad.append(repr(e)); print("  FALHOU:", type(e).__name__, e)
 print(f"telas da conta: {ok} ok, {len(bad)} falha(s)"); sys.exit(bool(bad))

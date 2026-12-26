@@ -1069,6 +1069,29 @@ std::vector<std::string> leftovers(const Layout& L, const State& s, const Curate
     return out;
 }
 
+// ================================================================== mods instalados fora do app
+static const char* OUTSIDE = "instalado fora do app";   // dono desses arquivos no manifesto: o app guarda e devolve, mas nunca apaga
+std::vector<std::string> onlineBlockers(const fs::path& game) {
+    static const std::set<std::string> FILES = {"dinput8.dll", "dinput8.dll.off", "version.dll", "scripthookrdr2.dll", "vfs.asi"}, DIRS = {"lml", "mods_desligados"};
+    std::vector<std::string> out; std::error_code ec, e2;
+    for (auto& e : fs::directory_iterator(game, ec)) {
+        std::string name = u8(e.path().filename()), k = lower(name);
+        if (!e.is_directory(e2)) { if (FILES.count(k) || extOf(k) == ".asi") out.push_back(name); continue; }
+        if (DIRS.count(k)) for (auto& f : fs::recursive_directory_iterator(e.path(), e2)) if (!f.is_directory(e2)) { out.push_back(name); break; }   // pasta vazia nao trava nada
+    }
+    std::sort(out.begin(), out.end()); return out;
+}
+static std::string slashes(std::string s) { std::replace(s.begin(), s.end(), '\\', '/'); return s; }
+static int addOutside(const fs::path& game, Inventory& inv) {   // poe no inventario o que trava a sessao e nao tem dono
+    std::set<std::string> have; for (auto& it : inv.items) have.insert(relKey(it.rel));
+    int n = 0; std::error_code ec;
+    auto add = [&](const std::string& rel, bool dir) { if (!have.insert(relKey(rel)).second) return; uint64_t sz = dir ? 0 : fs::file_size(game / P(rel), ec); inv.items.push_back({rel, OUTSIDE, dir, sz}); inv.bytes += sz; n += !dir; };
+    for (auto& b : onlineBlockers(game)) {
+        fs::path p = game / P(b); bool dir = fs::is_directory(p, ec); add(b, dir);
+        if (dir) for (auto& f : fs::recursive_directory_iterator(p, ec)) add(b + "/" + slashes(u8(fs::relative(f.path(), p, ec))), f.is_directory(ec));
+    }
+    return n;
+}
 // ================================================================== A. salvar dados e desinstalar
 static std::string manifestHeader(const Layout& L, const State& s) {
     return "#restauracao\t1\ninstalacao\t" + instIdFor(L.game) + "\njogo\t" + u8(L.game) + "\nversao_jogo\t" + gameStamp(L.game) + "\ndata\t" + nowStr() + "\n";
@@ -1079,7 +1102,7 @@ Result saveAndRemove(Layout& L, State& s, const Curated& c) {
     if (guardRunning(r)) return r;
     if (s.mode == "guardado") { r.msg = "Os mods já estão guardados. Use \"Restaurar mods\" (a cópia guardada não é substituída)."; return r; }
     std::string why; if (!isGameRoot(L.game, &why)) { r.msg = "Pasta do jogo inválida: " + why; return r; }
-    Inventory inv = inventory(L, s, c);
+    Inventory inv = inventory(L, s, c); int outside = addOutside(L.game, inv);
     int files = 0; for (auto& it : inv.items) if (!it.dir) ++files;
     if (files == 0) { r.msg = "Nenhum mod gerenciado na pasta do jogo."; return r; }
     fs::path snapNew = L.inst / "restauracao.novo", snapOld = L.inst / "restauracao.anterior";
@@ -1143,12 +1166,19 @@ Result saveAndRemove(Layout& L, State& s, const Curated& c) {
     }
     r.ok = true; r.msg = "Mods gerenciados removidos.";
     r.lines.push_back(std::to_string(removed.size()) + " arquivo(s) de " + std::to_string(inv.owners.size()) + " mod(s) guardados para restaurar depois.");
+    if (outside) r.lines.push_back(std::to_string(outside) + " arquivo(s) são de mods instalados fora do app.");
     if (inv.offMods) r.lines.push_back(std::to_string(inv.offMods) + " mod(s) baixado(s) desligado(s) já estavam fora do jogo e continuam desligados.");
     for (auto& l : leftovers(L, s, c)) r.lines.push_back("Ficou: " + l);
     return r;
 }
 
+Result saveLeftovers(Layout& L, State& s, const Curated& c) {   // devolve e guarda de novo, com as mesmas conferencias; o jogo atualizado nao importa, porque tudo sai em seguida
+    if (s.mode == "guardado") { Result r = restore(L, s, true); if (!r.ok) return r; }
+    return saveAndRemove(L, s, c);
+}
+
 // ================================================================== restaurar
+static bool isLog(const std::string& rel) { return extOf(relKey(rel)) == ".log"; }   // o jogo recria os logs sozinho: valem os guardados
 static std::vector<std::vector<std::string>> manifestLines(const Layout& L, std::map<std::string, std::string>& hdr) {
     std::vector<std::vector<std::string>> out; std::string t; if (!readText(L.snapshot() / "manifesto.txt", t, 64u << 20)) return out;
     for (auto line : split(t, '\n')) { if (!line.empty() && line.back() == '\r') line.pop_back(); auto f = split(line, '\t'); if (f.size() == 2) hdr[f[0]] = f[1]; else if (!f.empty() && (f[0] == "arq" || f[0] == "pasta")) out.push_back(f); }
@@ -1166,7 +1196,7 @@ RestoreCheck checkRestore(const Layout& L, const State& s) {
         fs::path b = L.snapshot() / "arquivos" / P(f[1]);
         if (!fs::exists(b, ec) || std::to_string(fs::file_size(b, ec)) != f[2] || hashFile(b) != f[3]) { c.error = "A cópia de restauração está danificada (" + f[1] + "). Nada foi mudado; a cópia continua guardada."; return c; }
         fs::path a = L.game / P(f[1]);
-        if (fs::exists(a, ec) && !(fs::equivalent(a, b, ec) || hashFile(a) == f[3])) c.conflicts.push_back(f[1]);
+        if (fs::exists(a, ec) && !isLog(f[1]) && !(fs::equivalent(a, b, ec) || hashFile(a) == f[3])) c.conflicts.push_back(f[1]);
     }
     c.gameChanged = !hdr["versao_jogo"].empty() && hdr["versao_jogo"] != gameStamp(L.game);
     c.ok = c.conflicts.empty();
@@ -1188,7 +1218,7 @@ Result restore(Layout& L, State& s, bool acceptGameChange) {
         for (auto& f : lines) {
             if (f[0] != "arq") continue;
             fs::path a = L.game / P(f[1]), b = L.snapshot() / "arquivos" / P(f[1]);
-            if (fs::exists(a, ec)) continue;   // identico ao guardado (conferido acima)
+            if (fs::exists(a, ec)) { if (!isLog(f[1]) || fs::equivalent(a, b, ec) || hashFile(a) == f[3]) continue; fs::remove(a, ec); }   // identico ao guardado (conferido acima)
             fs::create_directories(a.parent_path(), ec);
             step("restaurar", f[1]);
             if (!sameVolumeLink(b, a)) { if (!fs::copy_file(b, a, ec)) throw std::runtime_error("Não consegui pôr de volta " + f[1] + ": " + ec.message()); }
@@ -1231,6 +1261,17 @@ Result removeForever(Layout& L, State& s, const Curated& c) {
     Inventory after = inventory(L, s, c); int left = 0; for (auto& it : after.items) if (!it.dir) ++left;
     if (left) { r.msg = "Sobraram " + std::to_string(left) + " arquivo(s) gerenciados. Nada de configuração foi apagado."; J.end(); return r; }
     J.log("jogo_limpo");
+    // o que foi instalado fora do app volta para o jogo antes de a copia ser apagada
+    if (hasSnapshot(L)) {
+        std::map<std::string, std::string> hdr; auto lines = manifestLines(L, hdr);
+        for (auto& f : lines) if (f.back() == OUTSIDE && c.owner(f[1]).empty()) {
+            fs::path a = L.game / P(f[1]), b = L.snapshot() / "arquivos" / P(f[1]);
+            if (f[0] == "pasta") { fs::create_directories(a, ec); continue; }
+            if (fs::exists(a, ec)) continue;
+            fs::create_directories(a.parent_path(), ec);
+            if (!sameVolumeLink(b, a) && !fs::copy_file(b, a, ec)) { r.msg = "Não consegui pôr de volta " + f[1] + ": " + ec.message(); J.end(); return r; }
+        }
+    }
     step("descartar");
     for (auto d : {L.snapshot(), L.inst / "restauracao.novo", L.inst / "restauracao.anterior", L.disabled(), L.packages(), L.settings(), L.staging(), L.backups()}) fs::remove_all(d, ec);
     int dropped = (int)s.mods.size();

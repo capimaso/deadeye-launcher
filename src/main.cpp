@@ -46,7 +46,7 @@ struct Item {
 static const Item CURATED[] = {
     {L"GERAL", L"Desligar todos os mods", L"Desliga o carregador de mods (dinput8.dll vira .off). O jogo abre limpo, como se não tivesse mod nenhum. Nada é apagado: use \"Ligar todos de novo\" para voltar.\n\nPara jogar o Red Dead Online, use \"Desinstalar todos\", que tira os arquivos da pasta do jogo.", K_GLOBAL, nullptr, {{L"DESLIGAR TODOS", "D"}}, false, nullptr},
     {nullptr, L"Ligar todos de novo", L"Religa o carregador de mods depois de um \"Desligar todos\". Os mods voltam exatamente como estavam.", K_GLOBAL, nullptr, {{L"LIGAR TODOS", "L"}}, false, nullptr},
-    {nullptr, L"Desinstalar todos", L"Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Arquivos que não são do gerenciador ficam e aparecem na lista do que sobrou.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para \"Restaurar mods\" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.", K_REMOVEALL, nullptr, {{L"DESINSTALAR TODOS", "#remover"}}, false, L"ONLINE"},
+    {nullptr, L"Desinstalar todos", L"Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para \"Restaurar mods\" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.", K_REMOVEALL, nullptr, {{L"DESINSTALAR TODOS", "#remover"}}, false, L"ONLINE"},
     {nullptr, L"Instalar todos", L"Instala de novo os mods da lista principal a partir dos arquivos guardados no HD (menos o WhyEm's DLC e o Immersive Scenarios). As configurações desses mods voltam ao padrão.\n\nPara pôr de volta o que foi guardado por \"Desinstalar todos\", use \"Restaurar mods\", que aparece no topo.", K_NONE, nullptr, {{L"INSTALAR TODOS", "T"}}, false, nullptr},
 
     {L"MODS PRINCIPAIS", L"Base: ScriptHook + Lenny's Mod Loader", L"ScriptHookRDR2 V2, o carregador de ASI e o Lenny's Mod Loader. Quase todos os outros mods dependem disto: instale primeiro.", K_BASE, L"vfs.asi", {{L"INSTALAR", "1"}}, false, L"OBRIGATÓRIO"},
@@ -1106,6 +1106,7 @@ static void testCore(const std::wstring& op) {   // operacoes de teste (--core),
         int idx = -1; for (int k = 0; k < (int)gDyn.size(); ++k) if (N8(gDyn[k].title).rfind(nm, 0) == 0) { idx = k; break; }
         o = o.substr(0, at) + ":" + std::to_string(idx) + tail; if (idx < 0) { gLog.push_back(L" ERRO  (teste) mod não achado: " + W8(nm)); return; } }
     if (o == "salvar") modalButton((gModal = M_REMOVEALL, B_SAVE_REMOVE));
+    else if (o == "sobras") modalButton((gModal = M_REMOVEALL, B_SAVE_REST));
     else if (o == "apagar") modalButton((gModal = M_FOREVER, B_FOREVER_GO));
     else if (o == "restaurar") doRestore(false);
     else if (o == "restaurar!") doRestore(true);
@@ -1238,11 +1239,12 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         return 0;
     }
     aOpen.go(0, 1, 0.35);
-    if (askLang) openPicker(true);   // antes de mostrar a janela
+    bool askConta = !askLang && contaAsk();   // depois do idioma, a propria tela dele abre a da conta
+    if (askLang) openPicker(true); else if (askConta) openConta(true);   // antes de mostrar a janela
     SetLayeredWindowAttributes(gWnd, 0, 0, LWA_ALPHA);
     ShowWindow(gWnd, SW_SHOW); UpdateWindow(gWnd); kick();
     startInbox(); contaResume();
-    if (!askLang) firstRun();
+    if (!askLang && !askConta) firstRun();
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0)) { TranslateMessage(&m); DispatchMessageW(&m); }
     releaseInstance();

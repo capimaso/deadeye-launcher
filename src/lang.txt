@@ -566,11 +566,11 @@ es Desinstalar todo
 fr Tout désinstaller
 de Alle deinstallieren
 
-= Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Arquivos que não são do gerenciador ficam e aparecem na lista do que sobrou.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para "Restaurar mods" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.
-en Takes the managed mods out of the game folder: the listed ones, the downloaded ones, ScriptHook and the loaders. Files this app did not install stay there and are listed afterwards.\n\nSave data and uninstall: keeps an exact copy (versions, settings, which ones were off) so you can use "Restore mods" later, for example after playing Red Dead Online.\nUninstall permanently: deletes the mods and their settings.
-es Saca de la carpeta del juego los mods gestionados: los de la lista, los descargados, ScriptHook y los cargadores. Los archivos que no instaló esta app se quedan y aparecen en la lista de lo que quedó.\n\nGuardar datos y desinstalar: guarda una copia exacta (versiones, ajustes, cuáles estaban desactivados) para usar "Restaurar mods" después, por ejemplo tras jugar a Red Dead Online.\nDesinstalar para siempre: borra los mods y sus ajustes.
-fr Retire du dossier du jeu les mods gérés : ceux de la liste, ceux téléchargés, ScriptHook et les chargeurs. Les fichiers que l'application n'a pas installés restent en place et sont listés ensuite.\n\nSauvegarder et désinstaller : garde une copie exacte (versions, réglages, mods désactivés) pour "Restaurer les mods" plus tard, par exemple après une partie de Red Dead Online.\nDésinstaller définitivement : supprime les mods et leurs réglages.
-de Entfernt die verwalteten Mods aus dem Spielordner: die aus der Liste, die heruntergeladenen, ScriptHook und die Loader. Dateien, die diese App nicht installiert hat, bleiben liegen und werden danach aufgelistet.\n\nDaten sichern und deinstallieren: bewahrt eine exakte Kopie auf (Versionen, Einstellungen, was aus war), damit du später "Mods wiederherstellen" nutzen kannst, zum Beispiel nach Red Dead Online.\nEndgültig deinstallieren: löscht die Mods und ihre Einstellungen.
+= Tira da pasta do jogo os mods gerenciados: os da lista acima, os baixados, o ScriptHook e os carregadores. Salvar os dados tira também os mods instalados fora do app. Arquivos que não são de mods ficam.\n\nSalvar dados e desinstalar: guarda uma cópia exata (versões, configurações, quais estavam desligados) para "Restaurar mods" depois, por exemplo para jogar o Red Dead Online.\nDesinstalar para sempre: apaga os mods e as configurações deles.
+en Takes the managed mods out of the game folder: the listed ones, the downloaded ones, ScriptHook and the loaders. Saving your data also takes out mods installed outside this app. Files that are not mods stay.\n\nSave data and uninstall: keeps an exact copy (versions, settings, which ones were off) so you can use "Restore mods" later, for example after playing Red Dead Online.\nUninstall permanently: deletes the mods and their settings.
+es Saca de la carpeta del juego los mods gestionados: los de la lista, los descargados, ScriptHook y los cargadores. Guardar los datos también saca los mods instalados fuera de la app. Los archivos que no son de mods se quedan.\n\nGuardar datos y desinstalar: guarda una copia exacta (versiones, ajustes, cuáles estaban desactivados) para usar "Restaurar mods" después, por ejemplo tras jugar a Red Dead Online.\nDesinstalar para siempre: borra los mods y sus ajustes.
+fr Retire du dossier du jeu les mods gérés : ceux de la liste, ceux téléchargés, ScriptHook et les chargeurs. Sauvegarder les données retire aussi les mods installés hors de l'application. Les fichiers qui ne sont pas des mods restent.\n\nSauvegarder et désinstaller : garde une copie exacte (versions, réglages, mods désactivés) pour "Restaurer les mods" plus tard, par exemple après une partie de Red Dead Online.\nDésinstaller définitivement : supprime les mods et leurs réglages.
+de Entfernt die verwalteten Mods aus dem Spielordner: die aus der Liste, die heruntergeladenen, ScriptHook und die Loader. Beim Sichern gehen auch Mods raus, die außerhalb der App installiert wurden. Dateien, die keine Mods sind, bleiben.\n\nDaten sichern und deinstallieren: bewahrt eine exakte Kopie auf (Versionen, Einstellungen, was aus war), damit du später "Mods wiederherstellen" nutzen kannst, zum Beispiel nach Red Dead Online.\nEndgültig deinstallieren: löscht die Mods und ihre Einstellungen.
 
 = Restaurar mods
 en Restore mods
@@ -801,6 +801,30 @@ en {} downloaded mod(s) that are off are already outside the game.
 es {} mod(s) descargado(s) y desactivado(s) ya están fuera del juego.
 fr {} mod(s) téléchargé(s) et désactivé(s) sont déjà hors du jeu.
 de {} ausgeschaltete heruntergeladene Mod(s) liegen schon außerhalb des Spiels.
+
+= \nSaem também, se você salvar os dados, os mods instalados fora do app: {}.
+en \nIf you save your data, mods installed outside this app also leave: {}.
+es \nSi guardas los datos, también salen los mods instalados fuera de la app: {}.
+fr \nSi vous sauvegardez les données, les mods installés hors de l'application sont aussi retirés : {}.
+de \nWenn du die Daten speicherst, gehen auch die Mods raus, die außerhalb der App installiert wurden: {}.
+
+= Mas ainda há mods na pasta do jogo, e eles travam a sessão: {}.
+en But there are still mods in the game folder, and they block the session: {}.
+es Pero todavía hay mods en la carpeta del juego y bloquean la sesión: {}.
+fr Mais il reste des mods dans le dossier du jeu, et ils bloquent la session : {}.
+de Aber im Spielordner sind noch Mods, und sie blockieren die Sitzung: {}.
+
+= \n\nGUARDAR O QUE SOBROU: junta esses mods aos que já estão guardados. "Restaurar mods" devolve todos.
+en \n\nSTORE WHAT IS LEFT: adds these mods to the ones already stored. "Restore mods" brings them all back.
+es \n\nGUARDAR LO QUE QUEDÓ: junta estos mods con los que ya están guardados. "Restaurar mods" los devuelve todos.
+fr \n\nRANGER LE RESTE : ajoute ces mods à ceux déjà rangés. "Restaurer les mods" les remet tous.
+de \n\nREST EINLAGERN: legt diese Mods zu den bereits gesicherten. "Mods wiederherstellen" bringt alle zurück.
+
+= GUARDAR O QUE SOBROU
+en STORE WHAT IS LEFT
+es GUARDAR LO QUE QUEDÓ
+fr RANGER LE RESTE
+de REST EINLAGERN
 
 = \nFicam sem mexer (não são do gerenciador): {}.
 en \nLeft untouched (not installed by this app): {}.
@@ -1560,6 +1584,12 @@ en You have been signed out. Sign in again.
 es Tu sesión terminó. Vuelve a entrar.
 fr Vous avez été déconnecté. Reconnectez-vous.
 de Du wurdest abgemeldet. Melde dich wieder an.
+
+= O e-mail foi confirmado, mas a senha não foi salva. Peça um código para escolher a senha.
+en Your email was confirmed, but the password was not saved. Ask for a code to choose the password.
+es El correo se confirmó, pero la contraseña no se guardó. Pide un código para elegir la contraseña.
+fr L'e-mail a été confirmé, mais le mot de passe n'a pas été enregistré. Demandez un code pour choisir le mot de passe.
+de Die E-Mail wurde bestätigt, aber das Passwort nicht gespeichert. Fordere einen Code an, um das Passwort zu wählen.
 
 = Esta conta está bloqueada.
 en This account is blocked.
@@ -2510,6 +2540,12 @@ en Invalid game folder: {}
 es Carpeta del juego no válida: {}
 fr Dossier du jeu non valide : {}
 de Ungültiger Spielordner: {}
+
+= {} arquivo(s) são de mods instalados fora do app.
+en {} file(s) belong to mods installed outside this app.
+es {} archivo(s) son de mods instalados fuera de la app.
+fr {} fichier(s) appartiennent à des mods installés hors de l'application.
+de {} Datei(en) gehören zu Mods, die außerhalb der App installiert wurden.
 
 = Nenhum mod gerenciado na pasta do jogo.
 en No managed mods in the game folder.
