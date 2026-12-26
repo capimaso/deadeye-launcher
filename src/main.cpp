@@ -1210,7 +1210,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--tip-pirata")) { gTip = L"#"; }
         else if (!wcscmp(argv[i], L"--meio-troca")) { meioTroca = true; }
     }
-    gShotMode = shot != nullptr; gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
+    gShotMode = gTestPlay = shot != nullptr; gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
     int other = takeInstance();
     if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0; }
     if (!shot && other == 2) { MessageBoxW(nullptr, L"O app antigo, Mods do RDR2, está aberto. Feche-o e abra o DeadEye Launcher de novo." /* o app antigo so existe em portugues */, L"DeadEye Launcher", MB_OK | MB_ICONINFORMATION); return 0; }

@@ -86,7 +86,10 @@ int main(int argc, char** argv) {
           CHECK(launchOf(c, s2).url == "com.epicgames.launcher://apps/abc123%3Adef456%3AHeather?action=launch&silent=true", "endereço da Epic com os três códigos");
           std::ofstream(epic / "ids.item") << "{\"InstallLocation\":" << "\"" << jsonPath << "\"" << ",\"AppName\":\"Heather\",\"CatalogNamespace\":\"a b&c\",\"CatalogItemId\":\"x\"}"; CHECK(launchOf(c, s2).url == "com.epicgames.launcher://apps/Heather?action=launch&silent=true", "código estranho não entra no endereço"); }
         { CHECK(launchOf(b, Sources{}).url == "steam://rungameid/1174180", "jogo da Steam abre pela Steam, mesmo sem achar a Steam no registro"); }
-        { fs::path r = T / "d1" / "Rockstar Games" / "Red Dead Redemption 2"; mkGame(r); auto l = launchOf(r, s2); CHECK(l.store == "Rockstar Games Launcher" && l.url.empty(), "o resto abre pelo RDR2.exe");
+        { fs::path r = T / "d1" / "Rockstar Games" / "Red Dead Redemption 2"; mkGame(r); auto l = launchOf(r, s2); CHECK(l.store == "Rockstar Games Launcher" && l.url.empty() && l.launcher.empty() && l.args.empty(), "sem o launcher da Rockstar, o resto abre pelo RDR2.exe");
+          Sources sr = s2; sr.rockstar = T / "d1" / "Launcher"; CHECK(launchOf(r, sr).launcher.empty(), "launcher da Rockstar que não existe mais não conta"); fs::create_directories(sr.rockstar); wr(sr.rockstar / "Launcher.exe", "x"); l = launchOf(r, sr);
+          CHECK(l.url.empty() && l.launcher == canonicalDir(sr.rockstar) / "Launcher.exe" && l.args == "-minmodeApp=rdr2", "jogo da Rockstar abre pelo launcher, com o pedido que o próprio jogo faz: " << l.args);
+          CHECK(launchOf(b, sr).launcher.empty() && launchOf(c, sr).launcher.empty(), "Steam e Epic continuam pela própria loja");
           fs::path k = T / "d1" / "Copia" / "common" / "Red Dead Redemption 2"; mkGame(k); CHECK(launchOf(k, s1).url.empty(), "pasta common sem o registro da Steam não conta como Steam"); }
         Sources s3; s3.registered = {a, fs::path(a.string() + "/"), a / ".." / "Red Dead Redemption 2"}; s3.common = {shortcut, dl, T / "nao existe"};
         auto f3 = discover(s3); CHECK(f3.size() == 1, "caminhos duplicados viram 1; atalho e download não contam (achou " << f3.size() << ")");

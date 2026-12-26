@@ -176,10 +176,38 @@ def rostos():   # foto de amigo vem da internet: so abre JPEG ou PNG de tamanho 
         u = c.add(nome + "@x.com", "x", nome); c.friends.append([ana, u, "accepted"]); c.profiles[u]["avatar_path"] = u + "/avatar.jpg"; c.files[u + "/avatar.jpg"] = img; assert len(img) < 512 * 1024
     s = run(c, "rs", LOGIN("ana@exemplo.com", "senha1234") + ["tecla:ESC", "aba:amigos", "pulso", "tempo:300"]); check(s[-1]["rostos"] == "2", f"só as fotos de amigo de tamanho normal abrem: {s[-1]['rostos']} de 5")
 
+def so32():   # um texto do registro deste Windows que so existe na parte de 32 bits (so leitura)
+    import winreg as w
+    def val(k, n, bits):
+        try:
+            with w.OpenKey(w.HKEY_LOCAL_MACHINE, k, 0, w.KEY_READ | bits) as h: return w.QueryValueEx(h, n)
+        except OSError: return None
+    todo = [r"SOFTWARE\Microsoft", "SOFTWARE"]
+    while todo:
+        k = todo.pop()
+        try: h = w.OpenKey(w.HKEY_LOCAL_MACHINE, k, 0, w.KEY_READ | w.KEY_WOW64_32KEY)
+        except OSError: continue
+        with h:
+            subs, vals, _ = w.QueryInfoKey(h)
+            for i in range(vals):
+                n, v, t = w.EnumValue(h, i)
+                if n and t == w.REG_SZ and v and v.isascii() and v.isprintable() and "|" not in n + v and ";" not in v and v == v.strip() and val(k, n, w.KEY_WOW64_64KEY) is None: return k, n, v
+            if k.count("\\") < 4: todo += [k + "\\" + w.EnumKey(h, i) for i in range(subs)]
+    raise RuntimeError("nenhum valor so de 32 bits neste Windows")
+
 def jogar():   # botao de abrir o jogo: no modo de teste so anota o que abriria
     jogo("jg"); g = os.path.join(TMP, "Jogo-jg"); c = Cloud(); s = run(c, "jg", ["aba:mods", "jogar", "jogar", "jogo:1", "jogar", "jogo:0", "jogar"])
     check(s[0]["jogar"] == "JOGAR", f"botão pronto: {s[0]['jogar']}"); check(s[1]["abriu"] == "1 " + os.path.join(g, "RDR2.exe") and s[1]["jogar"] == "JOGAR" and s[1]["toast"] == "ABRINDO O JOGO", f"abre o RDR2.exe: {s[1]['abriu']} {s[1]['toast']}"); check(s[2]["abriu"][0] == "1", "clicar de novo enquanto abre não abre duas vezes")
     check(s[3]["jogar"] == "JOGO ABERTO" and s[4]["abriu"][0] == "1", f"com o jogo aberto avisa e não abre outro: {s[3]['jogar']}"); check(s[6]["abriu"][0] == "2" and not c.log, "fechou o jogo: volta a abrir, e nada vai para a internet")
+    r = os.path.join(TMP, "Launcher"); os.makedirs(r); open(os.path.join(r, "Launcher.exe"), "wb").write(b"x"); quer = f'{r}\\Launcher.exe -minmodeApp=rdr2'
+    s = run(c, "jg", ["rockstar:" + r, "jogar"]); check(s[1]["abriu"] == "1 pelo Windows: " + quer, f"jogo da Rockstar abre pelo launcher: {s[1]['abriu']}")
+    s = run(c, "jg", ["rockstar:" + r, "protegida:1", "launcher:normal", "jogar"]); check(s[3]["abriu"] == "1 pelo Windows: " + quer, f"sem mods não pede administrador: {s[3]['abriu']}")
+    jogo("jm", mods=("dinput8.dll",)); s = run(c, "jm", ["rockstar:" + r, "jogar"]); check(s[1]["abriu"] == "1 pelo Windows: " + quer, f"com mods em pasta comum não pede administrador: {s[1]['abriu']}")
+    s = run(c, "jm", ["rockstar:" + r, "protegida:1", "jogar"]); check(s[2]["abriu"] == "1 administrador: " + quer, f"com mods em pasta protegida o launcher abre como administrador: {s[2]['abriu']}")
+    s = run(c, "jm", ["rockstar:" + r, "protegida:1", "launcher:admin", "jogar"]); check(s[3]["abriu"] == "1 administrador: " + quer, f"launcher já aberto como administrador serve: {s[3]['abriu']}")
+    s = run(c, "jm", ["rockstar:" + r, "protegida:1", "launcher:normal", "jogar"]); check(s[3]["abriu"] == "0 " and "Feche o launcher" in s[3]["modal"], f"launcher aberto sem administrador: pede para fechar, em vez de o jogo cair: {s[3]['abriu']} {s[3]['modal']}")
+    s = run(c, "jg", ["rockstar:" + r, "adm:1", "jogar"]); check(s[2]["abriu"] == "1 pelo Windows: " + quer, f"com o app como administrador, o jogo abre sem essa permissão: {s[2]['abriu']}")
+    k, n, v = so32(); s = run(c, "jg", [f"registro:{k}|{n}"]); check(s[0]["abriu"] == "0 " + v, f"lê do registro o que só existe na parte de 32 bits, onde fica o launcher da Rockstar: {k} {n}: {s[0]['abriu']}")
     s = run(c, "jv", ["aba:sessao", "jogar"]); check(s[1]["abriu"] == "0 " and "pasta do jogo" in s[1]["modal"], f"sem a pasta do jogo pede para escolher: {s[1]['modal']}")
     st = os.path.join(TMP, "Steam", "steamapps"); jogo("js"); os.makedirs(st + "/common"); os.rename(os.path.join(TMP, "Jogo-js"), st + "/common/Red Dead Redemption 2"); open(st + "/appmanifest_1174180.acf", "w").write('"AppState" {\n"installdir"\t"Red Dead Redemption 2"\n}'); open(os.path.join(TMP, "js", "config.txt"), "w", encoding="utf-8").write("jogo\t" + os.path.join(st, "common", "Red Dead Redemption 2") + "\n")
     s = run(c, "js", ["jogar"]); check(s[0]["abriu"] == "1 steam://rungameid/1174180", f"jogo da Steam abre pela Steam: {s[0]['abriu']}")

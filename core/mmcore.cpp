@@ -167,13 +167,15 @@ std::vector<Found> discover(const Sources& s) {
 Launch launchOf(const fs::path& game, const Sources& s) {
     const fs::path g = canonicalDir(game), apps = g.parent_path().parent_path(); std::string acf;
     if (lower(u8(g.parent_path().filename())) == "common" && readText(apps / "appmanifest_1174180.acf", acf))
-        for (auto& d : quotedValues(acf, "installdir")) if (lower(d) == lower(u8(g.filename()))) return {"Steam", "steam://rungameid/1174180"};
+        for (auto& d : quotedValues(acf, "installdir")) if (lower(d) == lower(u8(g.filename()))) return {"Steam", "steam://rungameid/1174180", {}, ""};
     for (auto& j : epicItems(s)) for (auto& v : jsonStrings(j, "InstallLocation")) if (dirKey(P(v)) == dirKey(g)) {
         auto id = [&](const char* k) { auto a = jsonStrings(j, k); std::string r = a.empty() ? "" : a[0]; for (char c : r) if (!isalnum((unsigned char)c)) return std::string(); return r; };   // vai para um endereco: so letras e numeros
         std::string ns = id("CatalogNamespace"), item = id("CatalogItemId"), name = id("AppName"); if (name.empty()) name = "Heather";
-        return {"Epic Games", "com.epicgames.launcher://apps/" + (ns.empty() || item.empty() ? "" : ns + "%3A" + item + "%3A") + name + "?action=launch&silent=true"};
+        return {"Epic Games", "com.epicgames.launcher://apps/" + (ns.empty() || item.empty() ? "" : ns + "%3A" + item + "%3A") + name + "?action=launch&silent=true", {}, ""};
     }
-    return {"Rockstar Games Launcher", ""};
+    std::error_code ec; const fs::path rgl = s.rockstar.empty() ? fs::path() : canonicalDir(s.rockstar) / "Launcher.exe";
+    if (rgl.empty() || !fs::is_regular_file(rgl, ec)) return {"Rockstar Games Launcher", "", {}, ""};
+    return {"Rockstar Games Launcher", "", rgl, "-minmodeApp=rdr2"};   // o mesmo pedido que o RDR2.exe faz ao launcher quando e aberto direto: ele pode cair nisso
 }
 
 // ================================================================== pastas do app e configuracao

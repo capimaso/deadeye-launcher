@@ -2698,6 +2698,24 @@ es Primero se abre el launcher de Rockstar
 fr Le launcher de Rockstar s'ouvre d'abord
 de Zuerst öffnet sich der Rockstar-Launcher
 
+= Com mods, o Windows pede permissão de administrador
+en With mods, Windows asks for administrator permission
+es Con mods, Windows pide permiso de administrador
+fr Avec des mods, Windows demande l'autorisation d'administrateur
+de Mit Mods fragt Windows nach Administratorrechten
+
+= FECHE O LAUNCHER DA ROCKSTAR
+en CLOSE THE ROCKSTAR LAUNCHER
+es CIERRA EL LAUNCHER DE ROCKSTAR
+fr FERMEZ LE LAUNCHER DE ROCKSTAR
+de ROCKSTAR-LAUNCHER SCHLIESSEN
+
+= Com mods, o jogo só abre se o launcher da Rockstar for administrador, e ele já está aberto sem essa permissão.\n\nFeche o launcher, também no ícone perto do relógio, e clique em JOGAR de novo.
+en With mods, the game only starts if the Rockstar launcher runs as administrator, and it is already open without that permission.\n\nClose the launcher, including its icon near the clock, and click PLAY again.
+es Con mods, el juego solo se abre si el launcher de Rockstar es administrador, y ya está abierto sin ese permiso.\n\nCierra el launcher, también en el icono junto al reloj, y haz clic en JUGAR de nuevo.
+fr Avec des mods, le jeu ne s'ouvre que si le launcher de Rockstar est administrateur, et il est déjà ouvert sans cette autorisation.\n\nFermez le launcher, y compris son icône près de l'horloge, puis cliquez de nouveau sur JOUER.
+de Mit Mods startet das Spiel nur, wenn der Rockstar-Launcher als Administrator läuft, und er ist bereits ohne dieses Recht geöffnet.\n\nSchließe den Launcher, auch über das Symbol neben der Uhr, und klicke noch einmal auf SPIELEN.
+
 = Não consegui abrir o jogo
 en I couldn't start the game
 es No pude abrir el juego

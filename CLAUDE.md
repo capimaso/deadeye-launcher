@@ -25,7 +25,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   restauração, permissão de administrador, ferramentas 7-Zip/tar.
 - `src/tabs.inc` — abas SESSÃO (com CONVITES dentro dela) e MODS, sessão privada (startup.meta com código), convite, arquivo para
   amigo, lista "quem tem o código", bloqueio da sessão (cópia pirata ou mods na pasta do jogo).
-- `src/jogar.inc` — botão JOGAR, embaixo das abas: `mm::launchOf` diz a loja (Steam, Epic ou `RDR2.exe` direto), `gameLook` olha a cada 5 s se o jogo está aberto.
+- `src/jogar.inc` — botão JOGAR, embaixo das abas: `mm::launchOf` diz a loja (Steam, Epic ou `Launcher.exe -minmodeApp=rdr2` da Rockstar; `RDR2.exe` direto só sem o launcher, porque ele pode cair ao repassar o pedido). App como administrador: `openByDesktop` abre sem herdar essa permissão. Com mods em pasta protegida o launcher precisa ser administrador (sem isso o `RDR2.exe` cai em ~8 s, c0000409): `modsNeedAdmin` e `launcherWithoutAdmin`. O launcher sempre abre pelo Explorer: filho direto do DeadEye, ele foi barrado pelo Acesso Controlado a Pastas, `gameLook` olha a cada 5 s se o jogo está aberto.
   No `--shot` nada abre, só anota (`jogar`, `mouse`, `jogo:1`); o passo `abre` abre de verdade: usar só com jogo falso.
 - `src/lang.inc` + `src/lang.txt` — idiomas. `T()` texto fixo, `F()` frase com partes variáveis (`{}`), `TR()`/`C8()` mensagem
   pronta do núcleo (seção `[nucleo]`, reconhecida pelo modelo). `"contexto|TEXTO"` separa sentidos da mesma palavra.
@@ -50,8 +50,8 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
 - `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
-- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (112, abre o exe em `--shot` com o servidor falso
-  `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (182 verificações no Windows: pasta do jogo, importação,
+- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (120, abre o exe em `--shot` com o servidor falso
+  `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (185 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
   `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
   relatório, e desfaz tudo).
@@ -71,7 +71,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
-- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`; fora das telas da conta: `aba:nome`, `pulso` (lê o servidor), `aviso` (clica no último aviso), `windows` (mostra um aviso de verdade), `numero:n` (número nas abas), `perfil`, `seleciona:nome`, `acao:n`, `colar:texto`, `ctrl:C`, `tempo:ms`) e
+- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`; fora das telas da conta: `aba:nome`, `pulso` (lê o servidor), `aviso` (clica no último aviso), `windows` (mostra um aviso de verdade), `numero:n` (número nas abas), `rockstar:pasta` (launcher falso), `adm:1` (finge app como administrador), `protegida:1` (pasta do jogo protegida), `launcher:normal` ou `launcher:admin` (launcher já aberto), `registro:chave|valor` (lê o registro como o app), `perfil`, `seleciona:nome`, `acao:n`, `colar:texto`, `ctrl:C`, `tempo:ms`) e
   `--nuvem http://127.0.0.1:porta` (servidor falso). Sem `--nuvem`, o `--shot` não usa a internet; `--nuvem real` fala com o servidor de verdade.
 - `--check-header` também anota `NAO CABE` para texto que estoura o espaço: conferir nos cinco idiomas.
 - `python tests/check_lang.py` confere as traduções (frase faltando, sobrando, `{}` diferente); `--lista` mostra as que faltam.
@@ -108,5 +108,6 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Versão 0.3.0: amigos, pedidos, copiar e colar, perfil acima das abas, logo próprio e estado dos mods na aba MODS. Amigos ainda não foi testado com duas pessoas de verdade.
 - Versão 0.4.0: convite para a sessão com um clique, número nas abas, notificações do Windows e "Adicionar mods" (`mm::addMod`; as pastas ficam só em AJUSTES).
   Convites ainda não foram testados com duas pessoas de verdade.
-- Versão 0.5.0: botão JOGAR, Special Elite em todo o app (escolha do Tiago) e correções de segurança. O JOGAR só foi testado com jogo falso.
+- Versão 0.5.0: botão JOGAR, Special Elite em todo o app (escolha do Tiago) e correções de segurança. No PC do Tiago o JOGAR não abriu o jogo: o `RDR2.exe` aberto direto caiu.
+- Versão 0.5.1: JOGAR abre pelo launcher da Rockstar, como administrador quando há mods em pasta protegida. O Tiago testou com o jogo de verdade e mods, e abriu. Steam e Epic continuam sem teste.
 - Próximos passos em `docs/ROADMAP.md`.

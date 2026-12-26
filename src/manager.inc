@@ -219,13 +219,16 @@ static void setupTools() {
 
 // ------------------------------------------------------------ pasta do jogo: procurar, confirmar, lembrar
 static std::wstring regStr(HKEY root, const wchar_t* key, const wchar_t* val) {
-    wchar_t b[1024]; DWORD sz = sizeof b;
-    for (REGSAM v : {KEY_WOW64_64KEY, KEY_WOW64_32KEY}) { sz = sizeof b; if (RegGetValueW(root, key, val, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | v, nullptr, b, &sz) == ERROR_SUCCESS) return b; }
+    for (REGSAM v : {KEY_WOW64_64KEY, KEY_WOW64_32KEY}) {   // a parte de 32 bits se escolhe ao abrir a chave: o RegGetValueW nao entende KEY_WOW64_*
+        HKEY k; if (RegOpenKeyExW(root, key, 0, KEY_READ | v, &k) != ERROR_SUCCESS) continue;
+        wchar_t b[1024]; DWORD sz = sizeof b; LSTATUS e = RegGetValueW(k, nullptr, val, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ, nullptr, b, &sz); RegCloseKey(k);
+        if (e == ERROR_SUCCESS) return b; }
     return L"";
 }
 static mm::Sources windowsSources() {
     mm::Sources s;
     for (auto v : {regStr(HKEY_CURRENT_USER, L"Software\\Valve\\Steam", L"SteamPath"), regStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Valve\\Steam", L"InstallPath")}) if (!v.empty()) s.steamRoots.push_back(fs::path(v));
+    s.rockstar = regStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Rockstar Games\\Launcher", L"InstallFolder");
     wchar_t pd[MAX_PATH]; if (GetEnvironmentVariableW(L"ProgramData", pd, MAX_PATH)) s.epicManifestDirs.push_back(fs::path(pd) / L"Epic" / L"EpicGamesLauncher" / L"Data" / L"Manifests");
     for (auto v : {regStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Rockstar Games\\Red Dead Redemption 2", L"InstallFolder"), regStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Rockstar Games\\Red Dead Redemption 2", L"InstallFolderSteam"), regStr(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Rockstar Games\\Red Dead Redemption 2", L"InstallFolderEpic")}) if (!v.empty()) s.registered.push_back(fs::path(v));
     // desinstaladores registrados (Rockstar Launcher)

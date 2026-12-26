@@ -115,7 +115,9 @@ Click **Play**, below the tabs. The app opens Red Dead Redemption 2 through the 
 
 The Rockstar launcher still opens first, and may ask you to sign in. You choose Story Mode or Online inside the game, as usual.
 
-The button has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, start the game from the store and [tell us](https://github.com/capimaso/deadeye-launcher/issues).
+**With mods installed**, a game from the Rockstar Games Launcher in a protected folder such as `Program Files` only starts if the launcher runs as administrator. The app opens it that way, and Windows asks you first. If the launcher is already open without that permission, close it and click **Play** again.
+
+The button works with a real copy from the Rockstar Games Launcher. It has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, start the game from the store and [tell us](https://github.com/capimaso/deadeye-launcher/issues).
 
 ### Add friends
 

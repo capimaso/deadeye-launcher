@@ -2,6 +2,23 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.5.1
+
+The **Play** button now works with games from the Rockstar Games Launcher. Update if you use 0.5.0.
+
+It was tried with a real copy from the Rockstar Games Launcher, with mods installed. Steam and Epic Games copies have not been tried yet.
+
+### Fixed
+
+- For games installed with the Rockstar Games Launcher, **Play** now asks the launcher to start the game. Before, it opened `RDR2.exe` directly.
+- With mods in a protected folder such as `Program Files`, the game closed on its own when the Rockstar launcher was not running as administrator. **Play** now opens the launcher as administrator in that case, and Windows asks you first. If the launcher is already open without that permission, the app tells you to close it.
+- The Windows desktop now opens the Rockstar launcher, as if you had clicked its shortcut. When DeadEye opened it directly, the ransomware protection in Windows (Controlled folder access) could stop the launcher from saving its own files.
+- The app did not read the part of the Windows registry where the Rockstar Games Launcher and other 32-bit programs store their folders. It now finds them.
+
+### Security
+
+- With the app open as administrator, **Play** could run a file named `explorer.exe` from the game folder, if a mod had put one there, with administrator permission. The game no longer inherits that permission from the app: Windows always asks first.
+
 ## 0.5.0
 
 A button to start the game, a new typewriter look, and security fixes. Update if you use an account or invite friends.

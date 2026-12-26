@@ -43,10 +43,11 @@ struct Sources {
     std::vector<fs::path> epicManifestDirs;   // ...\Epic\EpicGamesLauncher\Data\Manifests
     std::vector<fs::path> registered;         // InstallFolder do Rockstar Launcher etc.
     std::vector<fs::path> common;             // locais comuns em cada disco
+    fs::path rockstar;                        // pasta do Rockstar Games Launcher (do registro)
 };
 struct Found { fs::path path; std::string source; };
 std::vector<Found> discover(const Sources& s);
-struct Launch { std::string store, url; };   // url vazio: abrir o RDR2.exe da pasta
+struct Launch { std::string store, url; fs::path launcher; std::string args; };   // abre o endereco da loja ou o launcher com args; sem os dois, o RDR2.exe da pasta
 Launch launchOf(const fs::path& game, const Sources& s);   // por onde abrir o jogo desta pasta
 fs::path canonicalDir(const fs::path& p);
 
