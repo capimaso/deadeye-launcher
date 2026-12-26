@@ -121,6 +121,23 @@ static std::vector<std::string> jsonStrings(const std::string& text, const std::
     return out;
 }
 
+static std::vector<std::string> epicItems(const Sources& s) {   // fichas da Epic que sao do Red Dead Redemption 2
+    std::vector<std::string> out; std::error_code ec;
+    for (auto& dir : s.epicManifestDirs) {
+        if (!fs::is_directory(dir, ec)) continue;
+        int n = 0;
+        for (auto& e : fs::directory_iterator(dir, ec)) {
+            if (++n > 500) break;
+            if (lower(u8(e.path().extension())) != ".item") continue;
+            std::string j; if (!readText(e.path(), j, 1 << 20)) continue;
+            bool rdr = false; for (auto& v : jsonStrings(j, "DisplayName")) if (lower(v).find("red dead redemption 2") != std::string::npos) rdr = true;
+            for (auto& v : jsonStrings(j, "AppName")) if (lower(v) == "heather") rdr = true;
+            if (rdr) out.push_back(j);
+        }
+    }
+    return out;
+}
+
 std::vector<Found> discover(const Sources& s) {
     std::vector<Found> cand; std::error_code ec;
     for (auto& root : s.steamRoots) {
@@ -133,18 +150,7 @@ std::vector<Found> discover(const Sources& s) {
             cand.push_back({common / "Red Dead Redemption 2", "Steam"});
         }
     }
-    for (auto& dir : s.epicManifestDirs) {
-        if (!fs::is_directory(dir, ec)) continue;
-        int n = 0;
-        for (auto& e : fs::directory_iterator(dir, ec)) {
-            if (++n > 500) break;
-            if (lower(u8(e.path().extension())) != ".item") continue;
-            std::string j; if (!readText(e.path(), j, 1 << 20)) continue;
-            bool rdr = false; for (auto& v : jsonStrings(j, "DisplayName")) if (lower(v).find("red dead redemption 2") != std::string::npos) rdr = true;
-            for (auto& v : jsonStrings(j, "AppName")) if (lower(v) == "heather") rdr = true;
-            if (rdr) for (auto& v : jsonStrings(j, "InstallLocation")) cand.push_back({P(v), "Epic Games"});
-        }
-    }
+    for (auto& j : epicItems(s)) for (auto& v : jsonStrings(j, "InstallLocation")) cand.push_back({P(v), "Epic Games"});
     for (auto& r : s.registered) cand.push_back({r, "Rockstar Games Launcher"});
     for (auto& c : s.common) cand.push_back({c, "local comum"});
     std::vector<Found> out; std::set<std::string> seen;
@@ -156,6 +162,18 @@ std::vector<Found> discover(const Sources& s) {
         if (!dup) out.push_back({canonicalDir(c.path), c.source});
     }
     return out;
+}
+
+Launch launchOf(const fs::path& game, const Sources& s) {
+    const fs::path g = canonicalDir(game), apps = g.parent_path().parent_path(); std::string acf;
+    if (lower(u8(g.parent_path().filename())) == "common" && readText(apps / "appmanifest_1174180.acf", acf))
+        for (auto& d : quotedValues(acf, "installdir")) if (lower(d) == lower(u8(g.filename()))) return {"Steam", "steam://rungameid/1174180"};
+    for (auto& j : epicItems(s)) for (auto& v : jsonStrings(j, "InstallLocation")) if (dirKey(P(v)) == dirKey(g)) {
+        auto id = [&](const char* k) { auto a = jsonStrings(j, k); std::string r = a.empty() ? "" : a[0]; for (char c : r) if (!isalnum((unsigned char)c)) return std::string(); return r; };   // vai para um endereco: so letras e numeros
+        std::string ns = id("CatalogNamespace"), item = id("CatalogItemId"), name = id("AppName"); if (name.empty()) name = "Heather";
+        return {"Epic Games", "com.epicgames.launcher://apps/" + (ns.empty() || item.empty() ? "" : ns + "%3A" + item + "%3A") + name + "?action=launch&silent=true"};
+    }
+    return {"Rockstar Games Launcher", ""};
 }
 
 // ================================================================== pastas do app e configuracao

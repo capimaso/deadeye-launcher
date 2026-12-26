@@ -30,14 +30,13 @@ wait $T || { tail -20 build/release/testes.log; echo "ERRO: os testes falharam";
 tail -1 build/release/testes.log
 
 "$PY" -X utf8 - "$OUT" <<'PY'
-import hashlib, shutil, sys, zipfile
+import hashlib, os, shutil, sys, zipfile
 out = sys.argv[1]; exe = out + "/DeadEye-Launcher.exe"; zp = out + "/DeadEye-Launcher.zip"
 shutil.copyfile("build/DeadEye Launcher.exe", exe)
 with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
     z.write(exe, "DeadEye Launcher.exe"); z.write("LICENSE", "LICENSE.txt"); z.write("CHANGELOG.md", "CHANGELOG.md")
     z.write("core/LICENSE-miniz.txt", "licenses/miniz.txt")
-    import glob, os
-    for f in sorted(glob.glob("fonts/OFL*.txt")): z.write(f, "licenses/" + os.path.basename(f))
+    z.write("fonts/LICENSE-special-elite.txt", "licenses/special-elite.txt")
 sums = "".join(f"{hashlib.sha256(open(p, 'rb').read()).hexdigest()}  {os.path.basename(p)}\n" for p in (exe, zp))
 open(out + "/SHA256SUMS.txt", "w", newline="\n").write(sums); print(sums, end="")
 PY

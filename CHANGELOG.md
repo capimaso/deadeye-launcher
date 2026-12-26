@@ -2,6 +2,29 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.5.0
+
+A button to start the game, a new typewriter look, and security fixes. Update if you use an account or invite friends.
+
+The button passed the automated tests with a fake copy of the game. It has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, please [open an issue](https://github.com/capimaso/deadeye-launcher/issues).
+
+### Play button
+
+- **Play**, below the tabs, starts Red Dead Redemption 2 from any tab.
+- It opens the game through the store you bought it from: Steam, Epic Games or the Rockstar Games Launcher.
+- While the game is open, the button becomes **Game running**.
+- The Rockstar launcher still opens first and may ask you to sign in. You choose Story Mode or Online inside the game, as usual.
+
+### New look
+
+- The whole app now uses Special Elite, a typewriter font. It replaces Bebas Neue and Arvo.
+
+### Security
+
+- Inviting someone right after a person left your session could bring back the old code, which that person still knew. The new code now stays.
+- A friend's photo is only opened if it is a JPEG or PNG of up to 1024 x 1024. Before, a file made to be huge could freeze the window for a moment and use a lot of memory.
+- The limit of 30 searches per minute in **Friends** now also counts requests that end in an error, and errors no longer include nicknames. This change is on the server.
+
 ## 0.4.0
 
 One-click session invites, Windows notifications, and an easier way to add mods.

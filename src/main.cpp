@@ -136,8 +136,8 @@ static std::vector<MB> gMB; static RECT gMBR[4]; static std::wstring gMTitle; st
 // recursos de desenho
 static HDC gBack, gBg; static HBITMAP gBackBmp, gBgBmp; static void* gBackBits; static void* gBgBits;
 static HBITMAP gBrushRed, gBrushDark, gRule, gWhite1; static int gBrushW, gBrushH, gRuleW;
-static HFONT fTitle, fH2, fSection, fItem, fItemB, fBody, fSmall, fSmallB, fLog, fToast, fBtn, fTab;
-static const wchar_t* gDisplayFace = L"Bebas Neue";
+static HFONT fTitle, fH2, fH3, fN1, fN2, fSection, fItem, fItemB, fBody, fSmall, fSmallB, fLog, fToast, fBtn, fTab;
+static const wchar_t* FACE = L"Special Elite";   // unica fonte do app, embutida (fonts/)
 static RECT rList, rDetail, rFooter, rClose, rMin, gFootBtn[5];
 static std::vector<RECT> gRowRects; static RECT gBtn[3]; static int gBtnAct[3]; static int gNBtn = 0;
 static int gRowH, gSecH;
@@ -211,8 +211,8 @@ static void fillAlpha(HDC dst, RECT r, COLORREF c, int alpha) {   // retangulo t
     AlphaBlend(dst, r.left, r.top, r.right - r.left, r.bottom - r.top, m, 0, 0, 1, 1, bf);
     SelectObject(m, o); DeleteDC(m);
 }
-static HFONT mkFont(const wchar_t* face, float size, int weight = FW_NORMAL, bool italic = false) {
-    return CreateFontW(-P(size), 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, face);
+static HFONT mkFont(float size, int weight = FW_NORMAL, bool italic = false) {
+    return CreateFontW(-P(size), 0, 0, 0, weight, italic, 0, 0, DEFAULT_CHARSET, OUT_TT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY, DEFAULT_PITCH, FACE);
 }
 static SIZE textSize(HDC dc, HFONT f, const std::wstring& s) { HGDIOBJ o = SelectObject(dc, f); SIZE z{}; GetTextExtentPoint32W(dc, s.c_str(), (int)s.size(), &z); SelectObject(dc, o); return z; }
 static void text(HDC dc, HFONT f, int x, int y, const std::wstring& s, COLORREF c, int extra = 0) {
@@ -414,14 +414,10 @@ static void createResources() {
     gBrushDark = makeBrush(P(900), P(130), 6, 5, 4, 777, 1.0f);
     gRuleW = P(1184); gRule = makeRule(gRuleW, 2);
     void* b1; gWhite1 = makeDib(1, 1, &b1);
-    { HDC fdc = GetDC(nullptr); LOGFONTW lf{}; lf.lfCharSet = DEFAULT_CHARSET; wcscpy(lf.lfFaceName, L"Chinese Rocks"); bool has = false;   // fonte do estilo do RDR2, se o jogador instalou
-      EnumFontFamiliesExW(fdc, &lf, [](const LOGFONTW*, const TEXTMETRICW*, DWORD, LPARAM p) -> int { *(bool*)p = true; return 0; }, (LPARAM)&has, 0); ReleaseDC(nullptr, fdc);
-      if (has) gDisplayFace = L"Chinese Rocks"; }
-    float dk = wcscmp(gDisplayFace, L"Bebas Neue") ? 0.92f : 1.f;
-    fTitle = mkFont(gDisplayFace, 64 * dk); fH2 = mkFont(gDisplayFace, 46 * dk); fSection = mkFont(gDisplayFace, 21 * dk); fToast = mkFont(gDisplayFace, 52 * dk);
-    fBtn = mkFont(gDisplayFace, 25 * dk); fTab = mkFont(gDisplayFace, 29 * dk);
-    fItem = mkFont(L"Arvo", 16.5f); fItemB = mkFont(L"Arvo", 16.5f, FW_BOLD); fBody = mkFont(L"Arvo", 15.5f);
-    fSmall = mkFont(L"Arvo", 12.5f); fSmallB = mkFont(L"Arvo", 12.5f, FW_BOLD); fLog = mkFont(L"Arvo", 12.5f, FW_NORMAL, true);
+    fTitle = mkFont(51); fH2 = mkFont(37); fSection = mkFont(17); fToast = mkFont(42); fBtn = mkFont(20); fTab = mkFont(23);
+    fH3 = mkFont(29); fN1 = mkFont(15); fN2 = mkFont(12.6f);   // para o que e comprido demais em algum idioma
+    fItem = mkFont(16.5f); fItemB = mkFont(16.5f, FW_BOLD); fBody = mkFont(15.5f);
+    fSmall = mkFont(12.5f); fSmallB = mkFont(12.5f, FW_BOLD); fLog = mkFont(12.5f, FW_NORMAL, true);
     layout();
 }
 
@@ -488,8 +484,8 @@ static HBITMAP eyeBmp(int w, int h) {   // desenha 8 vezes maior e reduz, para a
 static void drawWinButtons(HDC dc);
 static void drawHeader(HDC dc, float open) {
     int dy = (int)((1 - open) * P(10));
-    Ink cap = inkOf(dc, fTitle, L"D"); int eh = cap.b - cap.t, ew = MulDiv(eh, OLHO_W, OLHO_H), tx = P(48) + ew + P(14);   // o olho tem a altura das letras
-    blendBmp(dc, P(48), P(20) + dy + cap.t, ew, eh, eyeBmp(ew, eh), ew, eh, 255);
+    Ink cap = inkOf(dc, fTitle, L"D"); int ch = cap.b - cap.t, eh = MulDiv(ch, 6, 5), ew = MulDiv(eh, OLHO_W, OLHO_H), tx = P(48) + ew + P(14);   // o olho e um pouco mais alto que as letras, no meio delas
+    blendBmp(dc, P(48), P(20) + dy + cap.t - (eh - ch) / 2, ew, eh, eyeBmp(ew, eh), ew, eh, 255);
     text(dc, fTitle, tx, P(20) + dy, L"DEADEYE LAUNCHER", C_WHITE, P(2)); ++gHeaderTitleTexts;
     drawWinButtons(dc);
     blendBmp(dc, P(48), P(HEADER_RULE_Y), gRuleW, 2, gRule, gRuleW, 2, (int)(255 * open));
@@ -716,9 +712,9 @@ static void drawModal(HDC dc) {
     fillAlpha(dc, RECT{x, y, x + bw, y + bh}, bg, (int)(250 * a));
     blendBmp(dc, x, y, bw, 2, gRule, gRuleW, 2, (int)(255 * a));
     blendBmp(dc, x, y + bh - 2, bw, 2, gRule, gRuleW, 2, (int)(255 * a));
-    SIZE z = textSize(dc, fH2, gMTitle);
+    HFONT tf = textW(dc, fH2, gMTitle, P(2)) > bw - P(40) ? fH3 : fH2; SIZE z = textSize(dc, tf, gMTitle);
     checkFit(L"titulo: " + gMTitle, z.cx + P(2) * (int)gMTitle.size(), bw - P(40)); checkFit(L"altura: " + gMTitle, textH, y + bh - P(70) - listH - pwdH - (y + P(84)));
-    text(dc, fH2, x + (bw - z.cx - P(2) * ((int)gMTitle.size() - 1)) / 2, y + P(20), gMTitle, mix(bg, C_WHITE, a), P(2));
+    text(dc, tf, x + (bw - z.cx - P(2) * ((int)gMTitle.size() - 1)) / 2, y + P(20) + (tf == fH3 ? P(5) : 0), gMTitle, mix(bg, C_WHITE, a), P(2));
     int cy = y + P(84);
     int maxText = y + bh - P(70) - listH - pwdH - cy;
     RECT tr = {x + P(40), cy, x + bw - P(40), cy + std::min(textH, maxText)};
@@ -837,6 +833,7 @@ static DWORD WINAPI reader(LPVOID p) {
 static void toast(const std::wstring& t, const std::wstring& s, bool bad) { gToastTitle = t; gToastSub = s; gToastBad = bad; gToastStart = now(); kick(); }
 static void startOp(int item, int act);
 #include "manager.inc"
+#include "jogar.inc"
 #include "tabs.inc"
 #include "idioma.inc"
 #include "nuvem.inc"
@@ -1025,7 +1022,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ERASEBKGND: return 1;
     case WM_MOUSELEAVE: gHoverRow = -1; gTabHover = -1; gTip.clear(); setHoverBtn(-1); kick(); return 0;
     case WM_TIMER: {
-        if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
+        if (wp == TIMER_GAME) { if (!IsIconic(h)) gameLook(); return 0; } if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
         if (!anyAnim()) { KillTimer(h, 1); gTimer = false; }
         if (aOpen.val() >= 1.f && (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED)) SetWindowLongW(h, GWL_EXSTYLE, GetWindowLongW(h, GWL_EXSTYLE) & ~WS_EX_LAYERED);
         else if (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED) SetLayeredWindowAttributes(h, 0, (BYTE)(255 * aOpen.val()), LWA_ALPHA);
@@ -1038,7 +1035,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         int r = rowAt(x, y); if (r != gHoverRow) { gHoverRow = r; kick(); }
         int b = PtInRect(&rMin, p) ? 100 : PtInRect(&rClose, p) ? 101 : btnAt(x, y);
         for (int k = 0; k < 5 && b < 0; ++k) if (PtInRect(&gFootBtn[k], p)) b = 200 + k;
-        int th = -1; for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) th = k; if (PtInRect(&gProfRect, p)) th = PROF_HOVER;
+        int th = -1; for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) th = k; if (PtInRect(&gProfRect, p)) th = PROF_HOVER; RECT pr = playRect(); if (PtInRect(&pr, p) && !gGameOpen && !gRunning) th = PLAY_HOVER;
         if (th != gTabHover) { gTabHover = th; kick(); }
         std::wstring tip = gSessionBlockedNow() && (th == TAB_SESSAO || (gTab == TAB_SESSAO && PtInRect(&rDetail, p))) ? blockText() : L"";
         if (tip != gTip || (!tip.empty() && (abs(p.x - gTipAt.x) > 2 || abs(p.y - gTipAt.y) > 2))) { gTip = tip; gTipAt = p; kick(); }
@@ -1057,7 +1054,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         int b = btnAt(x, y); if (b >= 0) { requestAct(gSel, gBtnAct[b]); return 0; }
         static const WPARAM footKeys[5] = {VK_RETURN, VK_DELETE, VK_DOWN, 'E', VK_ESCAPE};
         for (int k = 0; k < 5; ++k) if (PtInRect(&gFootBtn[k], p)) { SendMessageW(h, WM_KEYDOWN, footKeys[k], 0); return 0; }
-        if (PtInRect(&gProfRect, p)) { openConta(false); return 0; }
+        if (PtInRect(&gProfRect, p)) { openConta(false); return 0; } RECT pr = playRect(); if (PtInRect(&pr, p)) { playGame(); return 0; }
         for (int k = 0; k < TAB_N; ++k) if (PtInRect(&gTabRect[k], p)) { switchTab(k); return 0; }
         int r = rowAt(x, y); if (r >= 0) select(r);
         return 0;
@@ -1133,7 +1130,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         if (gLastRc == 0) toast(T(L"PRONTO"), gRunLabel, false); else toast(T(L"ALGO DEU ERRADO"), T(L"Veja as linhas em vermelho"), true);
         kick(); return 0;
     }
-    case WM_ACTIVATEAPP: if (wp) dropNotices(); if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
+    case WM_ACTIVATEAPP: if (wp) { dropNotices(); gameLook(); } if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
     case WM_CLOSE:
         if (gRunning) { toast(T(L"AGUARDE"), T(L"Espere a operação terminar antes de fechar"), true); return 0; }
         DestroyWindow(h); return 0;
@@ -1144,12 +1141,8 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
 }
 
 static void loadFonts() {
-    int ids[] = {IDR_FONT_BEBAS, IDR_FONT_ARVO, IDR_FONT_ARVOB, IDR_FONT_ARVOI};
-    for (int id : ids) {
-        HRSRC r = FindResourceW(nullptr, MAKEINTRESOURCEW(id), RT_RCDATA); if (!r) continue;
-        HGLOBAL g = LoadResource(nullptr, r); DWORD sz = SizeofResource(nullptr, r); DWORD n = 0;
-        AddFontMemResourceEx(LockResource(g), sz, nullptr, &n);
-    }
+    HRSRC r = FindResourceW(nullptr, MAKEINTRESOURCEW(IDR_FONT), RT_RCDATA); if (!r) return;
+    DWORD n = 0; AddFontMemResourceEx(LockResource(LoadResource(nullptr, r)), SizeofResource(nullptr, r), nullptr, &n);
 }
 static bool saveShot(const wchar_t* path) {
     BITMAPFILEHEADER fh{}; BITMAPINFOHEADER ih{}; ih.biSize = sizeof ih; ih.biWidth = W; ih.biHeight = -H; ih.biPlanes = 1; ih.biBitCount = 32;
@@ -1303,7 +1296,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     bool askConta = !askLang && contaAsk();   // depois do idioma, a propria tela dele abre a da conta
     if (askLang) openPicker(true); else if (askConta) openConta(true);   // antes de mostrar a janela
     SetLayeredWindowAttributes(gWnd, 0, 0, LWA_ALPHA);
-    ShowWindow(gWnd, SW_SHOW); UpdateWindow(gWnd); kick();
+    gameLook(); SetTimer(gWnd, TIMER_GAME, 5000, nullptr); ShowWindow(gWnd, SW_SHOW); UpdateWindow(gWnd); kick();
     startInbox(); contaResume();
     if (!askLang && !askConta) firstRun();
     MSG m;

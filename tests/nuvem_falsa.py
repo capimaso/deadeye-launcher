@@ -10,7 +10,7 @@ class Cloud:
         self.users, self.sessions, self.access, self.profiles, self.files, self.log, self.codes = {}, {}, {}, {}, {}, [], {}
         self.friends, self.beats, self.online = [], {}, {}   # friends: [quem pediu, quem recebeu, status]; online: o que cada um mostra
         self.rooms, self.members, self.invites = {}, {}, []   # sessoes: dono -> {id, code}; members: pessoa -> dono; convites: {id, de, para, status}
-        self.on_answer = None; self.on_beat = []   # o que muda no servidor a cada "estou aqui": um item por vez, None = nada
+        self.on_answer = None; self.on_room = []; self.on_beat = []   # o que muda no servidor a cada "estou aqui": um item por vez, None = nada
         self.fail_password = 0   # quantas trocas de senha seguidas vao falhar
         cloud = self
         class H(BaseHTTPRequestHandler):
@@ -122,6 +122,7 @@ class Cloud:
             if o in self.rooms: self.rooms[o]["code"] = uuid.uuid4().hex
         if p == "/rest/v1/sessions":
             if m == "GET":
+                f = self.on_room.pop(0) if self.on_room else None; f and f()
                 o = uid if uid in self.rooms else self.members.get(uid)
                 if o not in self.rooms: return 200, []
                 r = self.rooms[o]; prof = lambda x: self.profiles[x]

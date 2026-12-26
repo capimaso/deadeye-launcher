@@ -61,7 +61,7 @@ template <class I> struct Com { I* p = nullptr; ~Com() { if (p) p->Release(); } 
 static const int PHOTO_PX = 256;
 static bool wicFactory(Com<IWICImagingFactory>& f) { return SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&f))); }
 // recorta o quadrado do meio, reduz para px e devolve BGRA; a transparencia vira preto
-static bool wicSquare(IWICImagingFactory* f, IWICBitmapDecoder* d, int px, std::vector<BYTE>& out) {
+static bool wicSquare(IWICImagingFactory* f, IWICBitmapDecoder* d, int px, std::vector<BYTE>& out, UINT most = 20000) {
     Com<IWICBitmapFrameDecode> fr; if (FAILED(d->GetFrame(0, &fr))) return false;
     WICBitmapTransformOptions turn = WICBitmapTransformRotate0;   // foto de celular deitada: a posicao certa vem no EXIF
     { Com<IWICMetadataQueryReader> q; PROPVARIANT v; PropVariantInit(&v);
@@ -69,7 +69,7 @@ static bool wicSquare(IWICImagingFactory* f, IWICBitmapDecoder* d, int px, std::
           static const int T[9] = {0, 0, WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate180, WICBitmapTransformFlipVertical, WICBitmapTransformRotate270 | WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate90, WICBitmapTransformRotate90 | WICBitmapTransformFlipHorizontal, WICBitmapTransformRotate270};
           if (v.uiVal <= 8) turn = (WICBitmapTransformOptions)T[v.uiVal]; }
       PropVariantClear(&v); }
-    UINT w = 0, h = 0; fr->GetSize(&w, &h); if (!w || !h || w > 20000 || h > 20000) return false; UINT q = std::min(w, h);
+    UINT w = 0, h = 0; fr->GetSize(&w, &h); if (!w || !h || w > most || h > most) return false; UINT q = std::min(w, h);
     Com<IWICBitmapClipper> c; Com<IWICBitmapScaler> s; Com<IWICFormatConverter> k; Com<IWICBitmapFlipRotator> t; Com<IWICBitmap> mem;
     WICRect rc = {(INT)(w - q) / 2, (INT)(h - q) / 2, (INT)q, (INT)q};
     if (FAILED(f->CreateBitmapClipper(&c)) || FAILED(c->Initialize(fr, &rc)) || FAILED(f->CreateFormatConverter(&k)) || FAILED(k->Initialize(c, GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0, WICBitmapPaletteTypeCustom)) ||
@@ -88,10 +88,11 @@ static bool photoToJpeg(const std::wstring& path, std::string& jpeg) {
     STATSTG ss{}; LARGE_INTEGER z{}; ULONG n = 0; if (FAILED(st->Stat(&ss, STATFLAG_NONAME)) || FAILED(st->Seek(z, STREAM_SEEK_SET, nullptr))) return false;
     jpeg.resize((size_t)ss.cbSize.QuadPart); return SUCCEEDED(st->Read(&jpeg[0], (ULONG)jpeg.size(), &n)) && n == jpeg.size();
 }
-static HBITMAP jpegBitmap(const std::string& jpeg, int px) {   // nullptr se nao for uma imagem
-    if (jpeg.empty()) return nullptr;
+static const UINT FACE_MOST = 1024;   // o app envia 256 x 256: maior que isto e estrago ou alguem querendo travar a janela dos amigos
+static HBITMAP jpegBitmap(const std::string& jpeg, int px) {   // foto que veio da internet. nullptr se nao for um JPEG ou PNG de tamanho normal
+    if (jpeg.compare(0, 3, "\xFF\xD8\xFF") && jpeg.compare(0, 8, "\x89PNG\r\n\x1A\n")) return nullptr;
     Com<IWICImagingFactory> f; Com<IWICStream> st; Com<IWICBitmapDecoder> d; std::vector<BYTE> b;
-    if (!wicFactory(f) || FAILED(f->CreateStream(&st)) || FAILED(st->InitializeFromMemory((BYTE*)jpeg.data(), (DWORD)jpeg.size())) || FAILED(f->CreateDecoderFromStream(st, nullptr, WICDecodeMetadataCacheOnDemand, &d)) || !wicSquare(f, d, px, b)) return nullptr;
+    if (!wicFactory(f) || FAILED(f->CreateStream(&st)) || FAILED(st->InitializeFromMemory((BYTE*)jpeg.data(), (DWORD)jpeg.size())) || FAILED(f->CreateDecoderFromStream(st, nullptr, WICDecodeMetadataCacheOnDemand, &d)) || !wicSquare(f, d, px, b, FACE_MOST)) return nullptr;
     void* bits; HBITMAP h = makeDib(px, px, &bits); for (size_t i = 3; i < b.size(); i += 4) b[i] = 255; memcpy(bits, b.data(), b.size()); return h;
 }
 static bool choosePhoto(std::wstring& path) {

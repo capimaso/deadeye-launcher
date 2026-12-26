@@ -223,8 +223,7 @@ std::string Cloud::invite(const std::string& id, const std::string& code) {
     if (s.id.empty()) {
         HttpRes r = authed("POST", "/rest/v1/sessions?select=id", "{\"code\":" + jsonStr(code) + "}", {{"Prefer", "return=representation"}}); e = apiError(r); if (!e.empty()) return e == "nick_taken" ? "server" : e;
         s.id = parseJson(r.body)[0]["id"].str(); if (!validId(s.id)) return "server";
-    } else if (s.owner != me.id) return "not_owner";
-    else if (s.code != code) { e = setCode(code); if (!e.empty()) return e; }
+    } else if (s.owner != me.id) return "not_owner";   // codigo diferente do deste PC: nao mexe. O servidor pode ter trocado porque alguem saiu, e quem saiu conhece o antigo
     e = uninvite(id); if (!e.empty()) return e;   // um convite recusado antes ocuparia o lugar
     e = apiError(authed("POST", "/rest/v1/invites", "{\"session_id\":" + jsonStr(s.id) + ",\"to_user\":" + jsonStr(id) + "}", {{"Prefer", "return=minimal"}})); return e == "nick_taken" ? "" : e;   // convidado ao mesmo tempo por outro PC meu
 }

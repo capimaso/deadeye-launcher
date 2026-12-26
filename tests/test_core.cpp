@@ -80,6 +80,14 @@ int main(int argc, char** argv) {
         Sources s1; s1.steamRoots = {T / "d1" / "Steam"};
         auto f1 = discover(s1); CHECK(f1.size() == 2, "Steam com 2 bibliotecas deveria achar 2 (achou " << f1.size() << ")");
         Sources s2; s2.epicManifestDirs = {epic}; auto f2 = discover(s2); CHECK(f2.size() == 1 && f2[0].source == "Epic Games", "Epic: 1 jogo");
+        std::cout << "== Abrir o jogo\n";
+        CHECK(launchOf(f2[0].path, s2).store == "Epic Games", "jogo da Epic abre pela Epic");
+        { std::ofstream(epic / "ids.item") << "{\"DisplayName\":\"Red Dead Redemption 2\",\"InstallLocation\":" << "\"" << jsonPath << "\"" << ",\"AppName\":\"Heather\",\"CatalogNamespace\":\"abc123\",\"CatalogItemId\":\"def456\"}"; for (auto& e : fs::directory_iterator(epic)) if (e.path().filename() != "ids.item") fs::remove(e.path());
+          CHECK(launchOf(c, s2).url == "com.epicgames.launcher://apps/abc123%3Adef456%3AHeather?action=launch&silent=true", "endereço da Epic com os três códigos");
+          std::ofstream(epic / "ids.item") << "{\"InstallLocation\":" << "\"" << jsonPath << "\"" << ",\"AppName\":\"Heather\",\"CatalogNamespace\":\"a b&c\",\"CatalogItemId\":\"x\"}"; CHECK(launchOf(c, s2).url == "com.epicgames.launcher://apps/Heather?action=launch&silent=true", "código estranho não entra no endereço"); }
+        { CHECK(launchOf(b, Sources{}).url == "steam://rungameid/1174180", "jogo da Steam abre pela Steam, mesmo sem achar a Steam no registro"); }
+        { fs::path r = T / "d1" / "Rockstar Games" / "Red Dead Redemption 2"; mkGame(r); auto l = launchOf(r, s2); CHECK(l.store == "Rockstar Games Launcher" && l.url.empty(), "o resto abre pelo RDR2.exe");
+          fs::path k = T / "d1" / "Copia" / "common" / "Red Dead Redemption 2"; mkGame(k); CHECK(launchOf(k, s1).url.empty(), "pasta common sem o registro da Steam não conta como Steam"); }
         Sources s3; s3.registered = {a, fs::path(a.string() + "/"), a / ".." / "Red Dead Redemption 2"}; s3.common = {shortcut, dl, T / "nao existe"};
         auto f3 = discover(s3); CHECK(f3.size() == 1, "caminhos duplicados viram 1; atalho e download não contam (achou " << f3.size() << ")");
         Sources s4; s4.common = {T / "vazio"}; CHECK(discover(s4).empty(), "sem jogo: lista vazia");

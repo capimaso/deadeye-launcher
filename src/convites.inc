@@ -100,7 +100,7 @@ struct Badge { HBITMAP bmp; int w, h; };
 static Badge badgeOf(int n) {
     static std::map<std::wstring, Badge> made; std::wstring t = n > 99 ? L"99+" : std::to_wstring(n); auto it = made.find(t); if (it != made.end()) return it->second;
     const int K = 4; int h = P(25), pad = P(3), W1 = 0, H1 = h * K; void* bits; HDC dc; HBITMAP big;
-    HFONT f = mkFont(gDisplayFace, 23.f * K); { HDC s = CreateCompatibleDC(nullptr); W1 = textSize(s, f, t).cx; DeleteDC(s); } int cw = W1 + 2 * K; big = makeDib(cw, H1 * 2, &bits, &dc); memset(bits, 0, (size_t)cw * H1 * 2 * 4);
+    HFONT f = mkFont(19.f * K); { HDC s = CreateCompatibleDC(nullptr); W1 = textSize(s, f, t).cx; DeleteDC(s); } int cw = W1 + 2 * K; big = makeDib(cw, H1 * 2, &bits, &dc); memset(bits, 0, (size_t)cw * H1 * 2 * 4);
     text(dc, f, K, H1 / 4, t, RGB(255, 255, 255)); GdiFlush(); const uint32_t* q = (uint32_t*)bits; int x0 = cw, x1 = -1, y0 = H1 * 2, y1 = -1;   // centro pelo desenho de verdade, nao pela caixa da fonte
     for (int y = 0; y < H1 * 2; ++y) for (int x = 0; x < cw; ++x) if ((q[y * cw + x] & 255) > 90) { x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y); }
     int gw = (x1 - x0 + 1 + K - 1) / K, w = std::max(h, gw + P(12)); Badge b{nullptr, w + 2 * pad, h + 2 * pad}; void* o; b.bmp = makeDib(b.w, b.h, &o); uint32_t* px = (uint32_t*)o;

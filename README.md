@@ -26,7 +26,7 @@ Install story mode mods, put them away before going Online, set up private Red D
 > [!WARNING]
 > **This is an early version.** It passes its automated tests against a fake copy of the game, but it has not been used with the real one enough yet. Friends, requests and invites have not been tried by two people together. Back up your saves and your game folder before you try it.
 
-**On this page:** [Mods](#manage-story-mode-mods) · [Going Online](#put-your-mods-away-before-going-online) · [Private sessions](#play-in-a-private-online-session) · [Friends](#add-friends) · [Notifications](#get-notified) · [Account](#create-an-account-if-you-want-one) · [Keyboard](#keyboard) · [Your data](#accounts-and-your-data) · [Install](#install) · [Questions](#questions) · [Build](#build-from-source)
+**On this page:** [Mods](#manage-story-mode-mods) · [Going Online](#put-your-mods-away-before-going-online) · [Private sessions](#play-in-a-private-online-session) · [Play button](#start-the-game) · [Friends](#add-friends) · [Notifications](#get-notified) · [Account](#create-an-account-if-you-want-one) · [Keyboard](#keyboard) · [Your data](#accounts-and-your-data) · [Install](#install) · [Questions](#questions) · [Build](#build-from-source)
 
 ## What it does
 
@@ -38,6 +38,8 @@ Install story mode mods, put them away before going Online, set up private Red D
 | **Friends** | Find people by nickname, see who is online, and invite them to your session |
 | **Requests** | Answer the friend requests you get and cancel the ones you sent |
 | **Settings** | Change the language and the game folder, and open the Mods folder |
+
+**Play**, below the tabs, [starts the game](#start-the-game).
 
 ### Manage story mode mods
 
@@ -107,6 +109,14 @@ You can also:
 
 This uses the `startup.meta` file, a method found by players. It is not a Rockstar feature, so use it at your own risk.
 
+### Start the game
+
+Click **Play**, below the tabs. The app opens Red Dead Redemption 2 through the store you bought it from: Steam, Epic Games or the Rockstar Games Launcher. While the game is open, the button becomes **Game running**.
+
+The Rockstar launcher still opens first, and may ask you to sign in. You choose Story Mode or Online inside the game, as usual.
+
+The button has not been tried with a real Steam or Epic Games copy yet. If it does not open yours, start the game from the store and [tell us](https://github.com/capimaso/deadeye-launcher/issues).
+
 ### Add friends
 
 <img src="docs/img/friends.jpg" alt="The Friends tab, with one friend playing, one in the app and one offline" width="860">
@@ -167,7 +177,7 @@ You can use the mouse or only the keyboard. The footer shows the main keys.
 
 ## What it never does
 
-- It does not read or change the game's memory.
+- It does not read or change the game's memory. To know if the game is open, it only looks at the list of running programs, like Task Manager.
 - It does not touch the game's network traffic.
 - It does not connect to the internet unless you create an account or sign in.
 - It does not bypass any protection, and private sessions are blocked when the game looks like a pirated copy.
@@ -310,7 +320,7 @@ Edit [`src/lang.txt`](src/lang.txt), run `python tests/check_lang.py`, and open 
 
 [MIT](LICENSE). The app also includes:
 
-- [Bebas Neue](fonts/) and [Arvo](fonts/), under the SIL Open Font License
+- [Special Elite](fonts/LICENSE-special-elite.txt) by Astigmatic, under the Apache License 2.0, with its declared height changed so accents are not cut
 - [miniz](core/LICENSE-miniz.txt), under the MIT License
 
 DeadEye Launcher is a fan project. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Red Dead Redemption is their trademark.

@@ -2,10 +2,7 @@
 #include "resource.h"
 #include "version.h"
 IDI_APP ICON "app.ico"
-IDR_FONT_BEBAS RCDATA "../fonts/BebasNeue-Regular.ttf"
-IDR_FONT_ARVO RCDATA "../fonts/Arvo-Regular.ttf"
-IDR_FONT_ARVOB RCDATA "../fonts/Arvo-Bold.ttf"
-IDR_FONT_ARVOI RCDATA "../fonts/Arvo-Italic.ttf"
+IDR_FONT RCDATA "../fonts/SpecialElite-Regular.ttf"
 IDR_LANG RCDATA "lang.txt"
 1 24 "app.manifest"
 

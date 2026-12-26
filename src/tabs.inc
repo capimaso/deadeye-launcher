@@ -8,7 +8,7 @@ static void drawTabCount(HDC dc, int t, int x, int top, int h, int right, float 
 static bool friendOp(const char* op); static void friendsTabOpened(); static int friendAsks();
 static void openPicker(bool first); static void openConta(bool first);
 
-static RECT gTabRect[TAB_N], gProfRect; static int gTabHover = -1; static const int PROF_HOVER = 50, PROF_SIDE = 72;
+static RECT gTabRect[TAB_N], gProfRect; static const int PROF_HOVER = 50, PROF_SIDE = 72;
 static void drawProfile(HDC dc, int x, int y, int w, float open);
 static std::wstring gTip; static POINT gTipAt{};
 
@@ -128,9 +128,10 @@ static void drawSidebar(HDC dc, float open) {
         if (!sel && t == gTabHover) fillAlpha(dc, r, C_WHITE, 14);
         COLORREF c = sel ? (dim ? RGB(214, 190, 182) : RGB(255, 250, 242)) : dim ? C_FAINT : t == gTabHover ? C_WHITE : C_DIM;
         int sp = P(2), tw = 0, room = P(218) - (r.left - ox + P(12)), cw = countWidth(t); if (cw) cw += P(4); else room = w - tabIn(t) - P(14);   // nome comprido em outro idioma: aperta as letras, depois diminui
-        for (int k = 0; k < 4; ++k) { if (k == 1) sp = P(1); if (k == 2) { tf = fSection; sp = P(1.5f); } if (k == 3) sp = P(0.5f); tw = textW(dc, tf, tabName(t), sp) - sp; if (tw + cw <= room) break; }
+        for (int k = 0; k < 6; ++k) { if (k == 1) sp = P(1); if (k == 2) { tf = fSection; sp = P(1.5f); } if (k == 3) sp = P(0.5f); if (k == 4) tf = fN1; if (k == 5) { tf = fN2; sp = 0; } tw = textW(dc, tf, tabName(t), sp) - sp; if (tw + cw <= room) break; }
         textCapsV(dc, tf, r.left + P(12), r.top, h, tabName(t), c, sp); checkFit(L"aba " + std::wstring(tabName(t)), tw + cw, room); drawTabCount(dc, t, r.left + P(12) + tw + P(4), r.top, h, P(218), open);
     }
+    drawPlay(dc, ox);
     fillAlpha(dc, RECT{P(222), P(HEADER_RULE_Y + 18), P(223), P(636)}, C_WHITE, 26);   // linha vertical
 }
 static void drawTip(HDC dc) {

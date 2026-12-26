@@ -2674,6 +2674,36 @@ es Recibiste {} invitaciones.
 fr Vous avez reçu {} invitations.
 de Du hast {} Einladungen erhalten.
 
+= JOGAR
+en PLAY
+es JUGAR
+fr JOUER
+de SPIELEN
+
+= JOGO ABERTO
+en GAME RUNNING
+es JUEGO ABIERTO
+fr JEU OUVERT
+de SPIEL LÄUFT
+
+= ABRINDO O JOGO
+en STARTING THE GAME
+es ABRIENDO EL JUEGO
+fr OUVERTURE DU JEU
+de SPIEL WIRD GESTARTET
+
+= O launcher da Rockstar abre primeiro
+en The Rockstar launcher opens first
+es Primero se abre el launcher de Rockstar
+fr Le launcher de Rockstar s'ouvre d'abord
+de Zuerst öffnet sich der Rockstar-Launcher
+
+= Não consegui abrir o jogo
+en I couldn't start the game
+es No pude abrir el juego
+fr Impossible d'ouvrir le jeu
+de Das Spiel konnte nicht gestartet werden
+
 [nucleo]
 = Pacote
 en Package

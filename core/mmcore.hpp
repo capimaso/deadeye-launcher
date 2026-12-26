@@ -46,6 +46,8 @@ struct Sources {
 };
 struct Found { fs::path path; std::string source; };
 std::vector<Found> discover(const Sources& s);
+struct Launch { std::string store, url; };   // url vazio: abrir o RDR2.exe da pasta
+Launch launchOf(const fs::path& game, const Sources& s);   // por onde abrir o jogo desta pasta
 fs::path canonicalDir(const fs::path& p);
 
 // ------------------------------------------------------------------ pastas do app

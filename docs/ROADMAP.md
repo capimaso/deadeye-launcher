@@ -51,6 +51,8 @@
   Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
 - Mudança 2 do banco (`docs/supabase-mudanca-2.sql`) aplicada em 26/12/2026: busca de pessoas (3 letras no mínimo, 10 respostas,
   30 buscas por minuto) e código novo sempre que alguém sai da sessão. Testes no `supabase_test.sql`.
+- Mudança 3 do banco (`docs/supabase-mudanca-3.sql`) aplicada em 26/12/2026: a busca conta também os pedidos que terminam em erro (um contador por perfil,
+  em sequência, que não volta atrás) e devolve um JSON só, para o apelido não sair no texto do erro. Os apps já publicados continuam funcionando.
 - O Tiago criou uma conta de verdade pelo app em 26/12/2026. Falta conferir a entrega dos e-mails em outros provedores além do Gmail.
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).
@@ -63,5 +65,7 @@
 - A chave pública (anon) do Supabase pode ficar no exe; a segurança vem das políticas RLS.
   A chave service_role nunca vai para o app nem para o repositório.
 
-## 6. Botão para abrir o jogo (só depois de o Tiago aprovar o desenho)
-- Estudar antes a diferença entre Steam, Epic Games e Rockstar Games Launcher.
+## 6. Botão para abrir o jogo (feito em 26/12/2026, versão 0.5.0)
+- JOGAR embaixo das abas, sempre visível; vira JOGO ABERTO com o jogo aberto. O desenho foi aprovado pelo Tiago.
+- Steam: `steam://rungameid/1174180`. Epic: endereço montado com a ficha `.item` da instalação. Rockstar e o resto: `RDR2.exe` direto.
+- Falta testar com o jogo de verdade, principalmente em cópias da Steam e da Epic. Há relatos de o launcher da Rockstar abrir a loja no lugar do jogo pela Epic.

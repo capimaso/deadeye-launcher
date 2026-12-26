@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Telas da conta de ponta a ponta: abre o exe de verdade no modo --shot, digita nos campos e conversa com o servidor falso deste PC.
 # Nao usa a internet, nem o jogo, nem os dados do app instalado. Uso: python tests/test_telas_conta.py  (depois do build.sh; so no Windows)
-import glob, os, re, struct, subprocess, sys, tempfile
+import glob, os, re, struct, subprocess, sys, tempfile, zlib
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nuvem_falsa import Cloud, CODE
@@ -152,6 +152,7 @@ def convites():   # convidar, aceitar, recusar, sessao que muda e avisos do Wind
     # o codigo muda
     c.rooms[ana]["code"] = "outro12345"; s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "outro12345", f"o código novo chega sozinho: {s[0]['codigo']} {s[0]['toast']}")
     s = run(c, "ca", ["aba:sessao"]); check(s[0]["codigo"] == "outro12345", "no dono também"); s = run(c, "ca", ["aba:sessao", "senha", D("trocado99"), E, "tempo:300"]); check(c.rooms[ana]["code"] == "trocado99", f"trocar o código no PC do dono muda no servidor: {c.rooms}")
+    c.on_room = [None, lambda: c.rooms[ana].update(code="girou5555")]; s = run(c, "ca", ["aba:amigos", S("Dutch"), "acao:0"]); check(c.rooms[ana]["code"] == "girou5555" and s[2]["codigo"] == "girou5555" and any(i["para"] == dut and i["status"] == "pending" for i in c.invites), f"convidar não traz de volta o código que o servidor acabou de trocar: {c.rooms[ana]['code']} {s[2]['codigo']}")
     s = run(c, "ca", ["aba:sessao", S("John_Marston"), "acao:0", "tecla:T"]); check(joh not in c.members and c.rooms[ana]["code"] != "trocado99" and s[3]["codigo"] == c.rooms[ana]["code"], f"tirar alguém troca o código: {s[3]['modal']} {s[3]['codigo']}")
     s = run(c, "cj", ["aba:sessao"]); check(s[0]["codigo"] == "" and not os.path.exists(mj), f"quem foi tirado volta ao público: {s[0]['toast']}")
     # codigo digitado a mao nunca e apagado nem enviado
@@ -166,8 +167,25 @@ def convites():   # convidar, aceitar, recusar, sessao que muda e avisos do Wind
     s = run(c2, "cv", ["aba:ajustes", "pulso", "aviso", "aba:ajustes", "pulso", "pulso", "aviso"]); av = [x["aviso"] for x in s]
     check(av[0] == "" and "Dutch" in av[1], f"avisa o pedido novo: {av}"); check(s[2]["aba"] == "4" and s[2]["itens"].split(";")[int(s[2]["sel2"])] == "Dutch", f"o clique abre o pedido: {s[2]['aba']}"); check(any("John_Marston" in x for x in av[4:]) and s[-1]["aba"] == "1" and s[-1]["itens"] == "John_Marston", f"avisa o convite, e o clique abre CONVITES: {av} {s[-1]['aba']}")
 
+def png(n):   # imagem preta de n x n: pesa pouco e abre enorme
+    z = zlib.compressobj(9); d = b"".join(z.compress(bytes(1 + n)) for _ in range(n)) + z.flush(); ch = lambda t, b: struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b))
+    return b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 0, 0, 0, 0)) + ch(b"IDAT", d) + ch(b"IEND", b"")
+def rostos():   # foto de amigo vem da internet: so abre JPEG ou PNG de tamanho normal
+    c = Cloud(); ana = c.add("ana@exemplo.com", "senha1234", "Ana"); bm = open(bmp(os.path.join(TMP, "r.bmp"), 64, 64, lambda x: (200, 40, 30)), "rb").read()
+    for nome, img in (("Normal", png(256)), ("Limite", png(1024)), ("Grande", png(1025)), ("Enorme", png(12000)), ("Outro_tipo", bm)):
+        u = c.add(nome + "@x.com", "x", nome); c.friends.append([ana, u, "accepted"]); c.profiles[u]["avatar_path"] = u + "/avatar.jpg"; c.files[u + "/avatar.jpg"] = img; assert len(img) < 512 * 1024
+    s = run(c, "rs", LOGIN("ana@exemplo.com", "senha1234") + ["tecla:ESC", "aba:amigos", "pulso", "tempo:300"]); check(s[-1]["rostos"] == "2", f"só as fotos de amigo de tamanho normal abrem: {s[-1]['rostos']} de 5")
+
+def jogar():   # botao de abrir o jogo: no modo de teste so anota o que abriria
+    jogo("jg"); g = os.path.join(TMP, "Jogo-jg"); c = Cloud(); s = run(c, "jg", ["aba:mods", "jogar", "jogar", "jogo:1", "jogar", "jogo:0", "jogar"])
+    check(s[0]["jogar"] == "JOGAR", f"botão pronto: {s[0]['jogar']}"); check(s[1]["abriu"] == "1 " + os.path.join(g, "RDR2.exe") and s[1]["jogar"] == "JOGAR" and s[1]["toast"] == "ABRINDO O JOGO", f"abre o RDR2.exe: {s[1]['abriu']} {s[1]['toast']}"); check(s[2]["abriu"][0] == "1", "clicar de novo enquanto abre não abre duas vezes")
+    check(s[3]["jogar"] == "JOGO ABERTO" and s[4]["abriu"][0] == "1", f"com o jogo aberto avisa e não abre outro: {s[3]['jogar']}"); check(s[6]["abriu"][0] == "2" and not c.log, "fechou o jogo: volta a abrir, e nada vai para a internet")
+    s = run(c, "jv", ["aba:sessao", "jogar"]); check(s[1]["abriu"] == "0 " and "pasta do jogo" in s[1]["modal"], f"sem a pasta do jogo pede para escolher: {s[1]['modal']}")
+    st = os.path.join(TMP, "Steam", "steamapps"); jogo("js"); os.makedirs(st + "/common"); os.rename(os.path.join(TMP, "Jogo-js"), st + "/common/Red Dead Redemption 2"); open(st + "/appmanifest_1174180.acf", "w").write('"AppState" {\n"installdir"\t"Red Dead Redemption 2"\n}'); open(os.path.join(TMP, "js", "config.txt"), "w", encoding="utf-8").write("jogo\t" + os.path.join(st, "common", "Red Dead Redemption 2") + "\n")
+    s = run(c, "js", ["jogar"]); check(s[0]["abriu"] == "1 steam://rungameid/1174180", f"jogo da Steam abre pela Steam: {s[0]['abriu']}")
+
 with ThreadPoolExecutor(6) as ex:   # cada grupo tem o seu servidor e as suas pastas
-    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, convites, logo, estado)]:
+    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, convites, rostos, jogar, logo, estado)]:
         try: f.result()
         except Exception as e: bad.append(repr(e)); print("  FALHOU:", type(e).__name__, e)
 print(f"telas da conta: {ok} ok, {len(bad)} falha(s)"); sys.exit(bool(bad))

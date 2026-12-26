@@ -8,7 +8,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Nunca mexer na instalação real do jogo para testar. Testes usam jogo falso, pacotes inofensivos e app data isolado.
 - Nunca publicar nada (Nexus, GitHub release, push) sem ele pedir.
 - Nada que leia a memória do jogo, intercepte a rede do jogo ou contorne proteção: dá ban e não é o objetivo do projeto.
-- Não colocar mods de terceiros (zips, .asi) dentro do repositório. Fontes só com licença livre (OFL/MIT).
+- Não colocar mods de terceiros (zips, .asi) dentro do repositório. Fontes só com licença livre (OFL, MIT ou Apache 2.0).
 - Downloads de mods para ele: guardar também em `D:\#Jogos\Mods RDR2`.
 - Os textos da interface ficam em PT-BR no código e passam por `T()` (tradução em `src/lang.txt`). Texto novo ou mudado:
   traduzir para en, es, fr e de na mesma mudança e rodar `python tests/check_lang.py`.
@@ -17,7 +17,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 
 ## Estrutura
 - `src/main.cpp` — janela Win32 + GDI pura (sem navegador, 0% de CPU parada). Lista + painel de detalhes,
-  modais genéricos (`openModal`), barra lateral, rodapé com atalhos, fontes embutidas (Bebas Neue, Arvo).
+  modais genéricos (`openModal`), barra lateral, rodapé com atalhos, uma fonte só, embutida: Special Elite (`FACE`; o arquivo em `fonts/` sai de `tools/make_font.py`, que sobe a altura para o til não ser cortado).
   O array `CURATED` é o catálogo pessoal do Tiago (só aparece se o `INSTALAR.bat` e a pasta `arquivos`
   estiverem ao lado do exe); sem eles, o app mostra só mods baixados.
 - `src/manager.inc` — liga a janela ao núcleo: pasta do jogo (descoberta e confirmação), Pasta de mods
@@ -25,6 +25,8 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   restauração, permissão de administrador, ferramentas 7-Zip/tar.
 - `src/tabs.inc` — abas SESSÃO (com CONVITES dentro dela) e MODS, sessão privada (startup.meta com código), convite, arquivo para
   amigo, lista "quem tem o código", bloqueio da sessão (cópia pirata ou mods na pasta do jogo).
+- `src/jogar.inc` — botão JOGAR, embaixo das abas: `mm::launchOf` diz a loja (Steam, Epic ou `RDR2.exe` direto), `gameLook` olha a cada 5 s se o jogo está aberto.
+  No `--shot` nada abre, só anota (`jogar`, `mouse`, `jogo:1`); o passo `abre` abre de verdade: usar só com jogo falso.
 - `src/lang.inc` + `src/lang.txt` — idiomas. `T()` texto fixo, `F()` frase com partes variáveis (`{}`), `TR()`/`C8()` mensagem
   pronta do núcleo (seção `[nucleo]`, reconhecida pelo modelo). `"contexto|TEXTO"` separa sentidos da mesma palavra.
   Nomes de arquivo e caminhos não passam por `T()`. O catálogo pessoal continua em português, menos o que todos veem.
@@ -48,14 +50,14 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
 - `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
-- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (103, abre o exe em `--shot` com o servidor falso
-  `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (176 verificações no Windows: pasta do jogo, importação,
+- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (112, abre o exe em `--shot` com o servidor falso
+  `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (182 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
   `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
   relatório, e desfaz tudo).
 - O que trava a sessão do Online é decidido por `mm::onlineBlockers`; "Salvar dados e desinstalar" tira exatamente isso, com ou sem dono conhecido.
   "Para sempre" nunca apaga o que foi instalado fora do app.
-- `docs/supabase.sql` — banco das contas, já criado no projeto do Supabase. As mudanças 1 e 2 já foram aplicadas lá (26/12/2026). Mudou o banco: rodar a mudança no SQL Editor,
+- `docs/supabase.sql` — banco das contas, já criado no projeto do Supabase. As mudanças 1, 2 e 3 já foram aplicadas lá (26/12/2026). Mudou o banco: rodar a mudança no SQL Editor,
   atualizar este arquivo e rodar `supabase_test.sql`.
 
 ## Build e teste
@@ -106,4 +108,5 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Versão 0.3.0: amigos, pedidos, copiar e colar, perfil acima das abas, logo próprio e estado dos mods na aba MODS. Amigos ainda não foi testado com duas pessoas de verdade.
 - Versão 0.4.0: convite para a sessão com um clique, número nas abas, notificações do Windows e "Adicionar mods" (`mm::addMod`; as pastas ficam só em AJUSTES).
   Convites ainda não foram testados com duas pessoas de verdade.
+- Versão 0.5.0: botão JOGAR, Special Elite em todo o app (escolha do Tiago) e correções de segurança. O JOGAR só foi testado com jogo falso.
 - Próximos passos em `docs/ROADMAP.md`.

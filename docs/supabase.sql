@@ -69,12 +69,6 @@ create table public.presence (
   updated_at timestamptz not null default now()        -- hora do servidor
 );
 
-create table private.search_usage (                    -- freio contra quem quiser copiar a lista de apelidos
-  user_id uuid primary key references public.profiles(id) on delete cascade,
-  since   timestamptz not null default now(),
-  n       int not null default 1
-);
-
 -- ================================================================ funcoes de apoio das politicas
 create function private.are_friends(a uuid, b uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
@@ -97,27 +91,40 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- ================================================================ acoes
+-- Freio da busca: um contador por perfil, guardado numa sequencia porque sequencia nao volta atras quando o pedido termina em erro.
+-- O valor e "segundo em que a contagem comecou" x 1000000 + buscas feitas desde entao.
+create function private.search_counter() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'DELETE' then execute format('drop sequence if exists private.%I', 'busca_' || replace(old.id::text, '-', '')); return null; end if;
+  execute format('create sequence private.%I', 'busca_' || replace(new.id::text, '-', ''));
+  execute format('revoke all on sequence private.%I from public, anon, authenticated', 'busca_' || replace(new.id::text, '-', ''));
+  return null;
+end;
+$$;
+create trigger profiles_search_counter after insert or delete on public.profiles for each row execute function private.search_counter();
+
 -- pessoas cujo apelido comeca com o texto: minimo de 3 letras, no maximo 10 respostas e 30 buscas por minuto.
 -- Mostra so apelido, foto e a relacao com quem procura (none, sent, received, friend).
-create function private.search_people(prefix text) returns table (user_id uuid, nickname text, avatar_path text, relation text)
+-- Devolve a lista num JSON so, de proposito: numa tabela, a API deixa converter uma coluna e o apelido volta no texto do erro.
+create function private.search_people(prefix text) returns json
 language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); q text := lower(trim(prefix)); used int;
+declare me uuid := auth.uid(); q text := lower(trim(prefix)); seq text; v bigint; s bigint := extract(epoch from now())::bigint; r json;
 begin
   if not exists (select 1 from public.profiles p where p.id = me) then raise exception 'NO_PROFILE'; end if;
-  if q is null or q !~ '^[a-z0-9_]{3,20}$' then return; end if;
-  insert into private.search_usage as u (user_id) values (me)
-    on conflict on constraint search_usage_pkey do update set
-      n = case when u.since < now() - interval '1 minute' then 1 else u.n + 1 end,
-      since = case when u.since < now() - interval '1 minute' then now() else u.since end
-    returning u.n into used;
-  if used > 30 then raise exception 'TOO_MANY_SEARCHES'; end if;
-  return query
-    select p.id, p.nickname, p.avatar_path,
-           case when f.status is null then 'none' when f.status = 'accepted' then 'friend' when f.requester = me then 'sent' else 'received' end
+  if q is null or q !~ '^[a-z0-9_]{3,20}$' then return '[]'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('busca ' || me, 0));   -- buscas ao mesmo tempo contam uma por uma
+  seq := 'private.busca_' || replace(me::text, '-', ''); v := nextval(seq::regclass);
+  if v / 1000000 <= s - 60 then v := setval(seq::regclass, s * 1000000 + 1); end if;
+  if v % 1000000 > 30 then raise exception 'TOO_MANY_SEARCHES'; end if;
+  select coalesce(json_agg(x), '[]') into r from (
+    select p.id as user_id, p.nickname, p.avatar_path,
+           case when f.status is null then 'none' when f.status = 'accepted' then 'friend' when f.requester = me then 'sent' else 'received' end as relation
     from public.profiles p
     left join public.friendships f on (f.requester = me and f.addressee = p.id) or (f.requester = p.id and f.addressee = me)
     where lower(p.nickname) like replace(q, '_', '\_') || '%' and p.id <> me   -- "_" e uma letra do apelido, nao um curinga
-    order by lower(p.nickname) limit 10;
+    order by lower(p.nickname) limit 10) x;
+  return r;
 end;
 $$;
 
@@ -209,8 +216,7 @@ $$;
 create trigger session_members_left after delete or update of session_id on public.session_members for each row execute function private.member_left();
 
 -- o que a API expoe
-create function public.search_people(prefix text) returns table (user_id uuid, nickname text, avatar_path text, relation text)
-language sql security invoker set search_path = '' as $$ select * from private.search_people(prefix); $$;
+create function public.search_people(prefix text) returns json language sql security invoker set search_path = '' as $$ select private.search_people(prefix); $$;
 create function public.request_friend(nick text) returns text language sql security invoker set search_path = '' as $$ select private.request_friend(nick); $$;
 create function public.answer_invite(invite uuid, accept boolean) returns text language sql security invoker set search_path = '' as $$ select private.answer_invite(invite, accept); $$;
 create function public.kick_member(member uuid, new_code text) returns void language sql security invoker set search_path = '' as $$ select private.kick_member(member, new_code); $$;
@@ -229,7 +235,7 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- ================================================================ permissoes (o que nao esta aqui e negado)
-revoke all on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence, private.search_usage from public, anon, authenticated;
+revoke all on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence from public, anon, authenticated;
 grant select on public.profiles, public.friendships, public.sessions, public.session_members, public.invites, public.presence to authenticated;
 grant insert (nickname, avatar_path), update (nickname, avatar_path) on public.profiles to authenticated;
 grant update (status), delete on public.friendships to authenticated;
@@ -253,6 +259,7 @@ create trigger friendships_unfriend after delete on public.friendships for each 
 
 revoke all on all functions in schema private from public, anon, authenticated;
 grant execute on all functions in schema private to authenticated;
+revoke all on function private.search_counter() from authenticated;   -- so o gatilho usa
 revoke all on function public.search_people(text), public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() from public, anon;
 grant execute on function public.search_people(text), public.request_friend(text), public.answer_invite(uuid, boolean), public.kick_member(uuid, text), public.heartbeat(text, boolean), public.delete_my_account(), public.my_friends() to authenticated;
 
@@ -263,7 +270,6 @@ alter table public.sessions enable row level security;
 alter table public.session_members enable row level security;
 alter table public.invites enable row level security;
 alter table public.presence enable row level security;
-alter table private.search_usage enable row level security;   -- sem politica: so a funcao de busca mexe aqui
 
 create policy "ve o proprio perfil e os de quem conhece" on public.profiles for select to authenticated using (id = (select auth.uid()) or private.can_see_profile(id, (select auth.uid())));
 create policy "cria o proprio perfil" on public.profiles for insert to authenticated with check (id = (select auth.uid()));
