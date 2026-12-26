@@ -1,0 +1,3 @@
+LIBRARY ScriptHookRDR2.dll
+EXPORTS
+nativeInit

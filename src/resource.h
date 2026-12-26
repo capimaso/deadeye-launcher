@@ -1,0 +1,5 @@
+#define IDI_APP 1
+#define IDR_FONT_BEBAS 101
+#define IDR_FONT_ARVO 102
+#define IDR_FONT_ARVOB 103
+#define IDR_FONT_ARVOI 104

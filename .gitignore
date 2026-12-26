@@ -1,0 +1,7 @@
+build/
+*.o
+*.exe
+*.bmp
+*.png
+tests/fx/*.a
+tests/fx/*.asi
