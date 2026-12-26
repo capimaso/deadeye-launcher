@@ -21,7 +21,14 @@ static mm::Layout gL; static mm::State gS; static mm::Curated gCur;
 static bool gHaveGame = false;            // pasta do jogo confirmada e valida
 static std::wstring gMissingGame, gMissingWhy;   // configurada mas inacessivel (disco desconectado?)
 static bool gAskFolder = false;           // primeira vez: procurar e perguntar
-static HANDLE gMutex = nullptr;
+// uma janela so. O nome antigo tambem e reservado: o "Mods do RDR2" antigo nao abre junto e nao mexe no mesmo jogo ao mesmo tempo
+static const wchar_t WND_CLASS[] = L"DeadEyeLauncher";
+static HANDLE gMutex = nullptr, gMutexOld = nullptr;
+static int takeInstance() {   // 0 = livre; 1 = este app ja esta aberto; 2 = o app antigo esta aberto
+    gMutex = CreateMutexW(nullptr, TRUE, L"Local\\DeadEyeLauncher_Janela"); if (GetLastError() == ERROR_ALREADY_EXISTS) return 1;
+    gMutexOld = CreateMutexW(nullptr, TRUE, L"Local\\ModsDoRDR2_Janela"); return GetLastError() == ERROR_ALREADY_EXISTS ? 2 : 0;
+}
+static void releaseInstance() { for (HANDLE* h : {&gMutex, &gMutexOld}) if (*h) { CloseHandle(*h); *h = nullptr; } }
 static bool gShotMode = false;
 static bool gSearching = false;   // procurando a pasta do jogo
 
@@ -173,10 +180,10 @@ static bool ensureGameWritable() {
 }
 static void relaunchAdmin() {
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
-    if (gMutex) { CloseHandle(gMutex); gMutex = nullptr; }
+    releaseInstance();
     SHELLEXECUTEINFOW sei{sizeof sei}; sei.lpVerb = L"runas"; sei.lpFile = exe; sei.lpParameters = L"--admin"; sei.nShow = SW_SHOWNORMAL;
     if (ShellExecuteExW(&sei)) { DestroyWindow(gWnd); return; }
-    gMutex = CreateMutexW(nullptr, TRUE, L"Local\\ModsDoRDR2_Janela");
+    takeInstance();
     toast(T(L"SEM PERMISSÃO"), T(L"O Windows não deu permissão de administrador"), true);
 }
 

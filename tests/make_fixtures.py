@@ -57,7 +57,7 @@ open(OUT + "/pacotes/Fake.rar", "wb").write(b"Rar!\x1a\x07\x00" + b"\x00" * 30)
 os.makedirs(OUT + "/src7/Seven", exist_ok=True)
 open(OUT + "/src7/Seven/Seven.asi", "wb").write(PLAIN + b"7")
 open(OUT + "/src7/Seven/Seven.ini", "w").write("s=1\n")
-subprocess.check_call(["bsdtar", "--format", "7zip", "-cf", OUT + "/pacotes/Seven.7z", "-C", OUT + "/src7", "Seven"])
+subprocess.check_call([os.environ.get("BSDTAR", "bsdtar"), "--format", "7zip", "-cf", OUT + "/pacotes/Seven.7z", "-C", OUT + "/src7", "Seven"])
 # pasta extraida e asi solto com companheiro
 os.makedirs(OUT + "/pacotes/FolderMod/FolderModData", exist_ok=True)
 open(OUT + "/pacotes/FolderMod/FolderMod.asi", "wb").write(PLAIN + b"F")

@@ -50,7 +50,7 @@ fs::path canonicalDir(const fs::path& p);
 
 // ------------------------------------------------------------------ pastas do app
 struct Layout {
-    fs::path app;        // %LOCALAPPDATA%\RDR2ModManager
+    fs::path app;        // %LOCALAPPDATA%\DeadEyeLauncher
     fs::path inbox;      // ...\Mods  (do jogador)
     fs::path lib;        // ...\biblioteca (cache da analise)
     fs::path inst;       // ...\dados\<id da instalacao>
@@ -65,6 +65,9 @@ struct Layout {
     fs::path snapshot() const { return inst / "restauracao"; }
     fs::path journal() const { return inst / "operacao.txt"; }
 };
+// Pasta de dados dentro de base (%LOCALAPPDATA%). Se so existir a do nome antigo (RDR2ModManager), muda o nome dela.
+// Se nao der para mudar (arquivo em uso, sem permissao), devolve a antiga, intacta, e explica em why: tenta de novo na proxima vez.
+fs::path appDataRoot(const fs::path& base, std::string* why = nullptr);
 bool loadConfig(const fs::path& appRoot, fs::path& game);
 bool saveConfig(const fs::path& appRoot, const fs::path& game);
 

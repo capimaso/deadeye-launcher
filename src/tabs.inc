@@ -30,7 +30,7 @@ static std::wstring pirateText() {
 }
 static std::wstring inviteText() {
     return T(L"Sessão privada no Red Dead Online\r\nCódigo: ") + gPrivatePwd +
-           T(L"\r\n\r\nCom o app Mods do RDR2: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.") +
+           T(L"\r\n\r\nCom o DeadEye Launcher: aba SESSÃO > CRIAR OU ENTRAR, digite o mesmo código.") +
            L"\r\nSem o app: ponha o arquivo startup.meta que eu te mandar em <pasta do jogo>\\x64\\data e abra o Online." +
            T(L"\r\nQuem entrar primeiro abre a sessão; os outros caem nela.");
 }

@@ -159,6 +159,19 @@ std::vector<Found> discover(const Sources& s) {
 }
 
 // ================================================================== pastas do app e configuracao
+fs::path appDataRoot(const fs::path& base, std::string* why) {
+    const fs::path cur = base / "DeadEyeLauncher", old = base / "RDR2ModManager";
+    std::error_code ec;
+    if (!fs::is_directory(old, ec)) return cur;
+    if (fs::is_directory(cur, ec)) {
+        if (!fs::is_empty(cur, ec) || ec) return cur;   // ja tem dados com o nome novo: a antiga fica como esta
+        fs::remove(cur, ec);                            // vazia: sai da frente (remove nunca apaga pasta com arquivos)
+    }
+    fs::rename(old, cur, ec);   // mesmo disco: ou muda tudo de uma vez ou nada
+    if (!ec) return cur;
+    if (why) *why = "Não consegui mudar o nome da pasta " + u8(old) + " para DeadEyeLauncher. Seus dados continuam nela e o app tenta de novo na próxima vez que abrir.";
+    return old;
+}
 bool Layout::init(const fs::path& appRoot, std::string* err) {
     app = appRoot; inbox = app / "Mods"; lib = app / "biblioteca";
     std::error_code ec;

@@ -1,4 +1,4 @@
-// Mods do RDR2 - janela no estilo dos menus do Red Dead Redemption 2.
+// DeadEye Launcher - janela no estilo dos menus do Red Dead Redemption 2.
 // Win32 + GDI puro: sem navegador embutido, sem .NET. Fica parado (0% de CPU) quando nada anima;
 // o timer de animacao so existe enquanto alguma animacao esta em andamento.
 // Executa as opcoes do INSTALAR.bat (mesma pasta) no modo "gui", sem janela de console.
@@ -439,7 +439,7 @@ static void drawPrompt(HDC dc, int x, int yMid, const std::wstring& label, const
 
 static void drawHeader(HDC dc, float open) {
     int dy = (int)((1 - open) * P(10));
-    text(dc, fTitle, P(46), P(20) + dy, T(L"MODS DO RDR2"), C_WHITE, P(2)); ++gHeaderTitleTexts;
+    text(dc, fTitle, P(46), P(20) + dy, T(L"DEADEYE LAUNCHER"), C_WHITE, P(2)); ++gHeaderTitleTexts;
     // estado do carregador
     bool savedHdr = gSavedMode();
     std::wstring st = savedHdr ? T(L"MODS GUARDADOS") : gLoaderOn ? T(L"MODS LIGADOS") : T(L"MODS DESLIGADOS");
@@ -1072,7 +1072,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     QueryPerformanceFrequency(&gFreq);
     int argc; LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     const wchar_t* shot = nullptr; int shotSel = -1; const wchar_t* autoOp = nullptr; bool shotModal = false, shotToast = false, shotModalPwd = false, checkHeader = false; const wchar_t* senhaArg = nullptr;
-    const wchar_t* appArg = nullptr; const wchar_t* selName = nullptr; bool meioTroca = false; std::vector<std::wstring> coreOps;
+    const wchar_t* appArg = nullptr; const wchar_t* baseArg = nullptr; const wchar_t* selName = nullptr; bool meioTroca = false; std::vector<std::wstring> coreOps;
     for (int i = 1; i < argc; ++i) {   // opcoes de teste (nao aparecem para o usuario)
         if (!wcscmp(argv[i], L"--shot") && i + 1 < argc) shot = argv[++i];
         else if (!wcscmp(argv[i], L"--sel") && i + 1 < argc) shotSel = _wtoi(argv[++i]);
@@ -1080,6 +1080,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--auto") && i + 1 < argc) autoOp = argv[++i];
         else if (!wcscmp(argv[i], L"--core") && i + 1 < argc) coreOps.push_back(argv[++i]);
         else if (!wcscmp(argv[i], L"--appdata") && i + 1 < argc) appArg = argv[++i];
+        else if (!wcscmp(argv[i], L"--base") && i + 1 < argc) baseArg = argv[++i];   // teste: faz o papel do %LOCALAPPDATA%
         else if (!wcscmp(argv[i], L"--modal")) shotModal = true;
         else if (!wcscmp(argv[i], L"--modal-senha")) shotModalPwd = true;
         else if (!wcscmp(argv[i], L"--scale") && i + 1 < argc) gForceScale = (float)_wtof(argv[++i]);
@@ -1091,24 +1092,25 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--meio-troca")) { meioTroca = true; }
     }
     gShotMode = shot != nullptr;
-    gMutex = CreateMutexW(nullptr, TRUE, L"Local\\ModsDoRDR2_Janela");
-    if (!shot && GetLastError() == ERROR_ALREADY_EXISTS) {
-        HWND o = FindWindowW(L"ModsDoRDR2", nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0;
-    }
+    int other = takeInstance();
+    if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0; }
+    if (!shot && other == 2) { MessageBoxW(nullptr, T(L"O app antigo, Mods do RDR2, está aberto. Feche-o e abra o DeadEye Launcher de novo."), L"DeadEye Launcher", MB_OK | MB_ICONINFORMATION); return 0; }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     gDir = exe; gDir = gDir.substr(0, gDir.find_last_of(L"\\/"));
     gBat = gDir + T(L"\\INSTALAR.bat");
-    // pasta do app: %LOCALAPPDATA%\RDR2ModManager (resolvida pelo Windows)
-    fs::path appRoot;
+    // pasta do app: %LOCALAPPDATA%\DeadEyeLauncher (resolvida pelo Windows); a do nome antigo e renomeada
+    fs::path appRoot; std::string moveErr;
     if (appArg) appRoot = appArg;
-    else { PWSTR la = nullptr; if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &la))) { appRoot = fs::path(la) / L"RDR2ModManager"; CoTaskMemFree(la); } }
+    else if (baseArg) appRoot = mm::appDataRoot(baseArg, &moveErr);
+    else { PWSTR la = nullptr; if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &la))) { appRoot = mm::appDataRoot(la, &moveErr); CoTaskMemFree(la); } }
     std::string initErr; gL.init(appRoot, &initErr);
     gHasLauncher = exists(gBat) && exists(gDir + T(L"\\arquivos"));
     loadGuests();
     setupTools(); setupProgress();
     gCur.build(fs::path(gDir) / T(L"arquivos"));
     { fs::path g; if (mm::loadConfig(gL.app, g)) { std::string why; if (mm::isGameRoot(g, &why)) bindGame(g); else { gMissingGame = g.wstring(); gMissingWhy = W8(why); gLog.push_back(T(L" ERRO  Pasta do jogo não encontrada: ") + gMissingGame); gLog.push_back(L"       " + gMissingWhy); gLastRc = 1; } } else gAskFolder = true; }
+    if (!moveErr.empty()) gLog.push_back(T(L" AVISO ") + W8(moveErr));
     if (gShotMode) scanInboxNow();
     loadFonts();
     buildDyn(); buildItems();
@@ -1121,12 +1123,12 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     aDetail.go(1, 1, 0.001); aScroll.go(0, 0, 0.001); aModal.go(0, 0, 0.001);
 
     WNDCLASSEXW wc{sizeof wc}; wc.style = CS_DBLCLKS | CS_DROPSHADOW; wc.lpfnWndProc = wndProc; wc.hInstance = hi;
-    wc.hCursor = LoadCursor(nullptr, IDC_ARROW); wc.lpszClassName = L"ModsDoRDR2";
+    wc.hCursor = LoadCursor(nullptr, IDC_ARROW); wc.lpszClassName = WND_CLASS;
     wc.hIcon = LoadIconW(hi, MAKEINTRESOURCEW(IDI_APP)); wc.hIconSm = wc.hIcon;
     RegisterClassExW(&wc);
     RECT wa; SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0);
     int x = wa.left + ((wa.right - wa.left) - W) / 2, y = wa.top + ((wa.bottom - wa.top) - H) / 2;
-    gWnd = CreateWindowExW(shot ? 0 : WS_EX_LAYERED, wc.lpszClassName, T(L"Mods do RDR2"), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, x, y, W, H, nullptr, nullptr, hi, nullptr);
+    gWnd = CreateWindowExW(shot ? 0 : WS_EX_LAYERED, wc.lpszClassName, L"DeadEye Launcher", WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, x, y, W, H, nullptr, nullptr, hi, nullptr);
     if (shot) {
         aOpen.go(1, 1, 0.001);
         for (auto& op : coreOps) { testCore(op); if (selName) selectByName(selName); }
@@ -1172,6 +1174,6 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     else if (!gMissingGame.empty()) ensureGameWritable();
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0)) { TranslateMessage(&m); DispatchMessageW(&m); }
-    if (gMutex) CloseHandle(gMutex);
+    releaseInstance();
     return 0;
 }

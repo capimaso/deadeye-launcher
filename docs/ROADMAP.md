@@ -1,6 +1,6 @@
 # Próximos passos (pedidos do Tiago, em ordem)
 
-## 1. Renomear para DeadEye Launcher
+## 1. Renomear para DeadEye Launcher (feito)
 - Título no cabeçalho "DEADEYE LAUNCHER", título da janela, nome do exe, mutex de instância única.
 - Pasta de dados `%LOCALAPPDATA%\DeadEyeLauncher`: se só existir a antiga `RDR2ModManager`, mover.
 - Atualizar o caminho da trava no INSTALAR.bat dele (`mods-guardados.txt`).
@@ -33,6 +33,8 @@
 
 ## 5. Perfis (Supabase)
 - Login por e-mail e senha (permite recuperar a senha); apelido único para mostrar. Confirmar com o Tiago.
+- Antes de rodar o SQL, corrigir as permissões: quem é expulso consegue voltar com o convite já aceito, e em
+  `friendships` e `invites` quem responde pode mudar as outras colunas (de quem, para quem, qual sessão), não só o status.
 - Esquema inicial em `docs/supabase.sql` (tabelas, RLS, bucket de fotos, apagar conta).
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).

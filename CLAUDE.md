@@ -27,29 +27,34 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   estado com dono de cada arquivo, instalar/ligar/desligar/desinstalar, inventário, "salvar dados e
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
-- `tests/` — `run.sh` compila e roda `test_core.cpp` (132 verificações: pasta do jogo, importação,
-  instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria).
+- `tests/` — `run.sh` compila e roda `test_core.cpp` (148 verificações no Windows: pasta do jogo, importação,
+  instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
 
 ## Build e teste
 - `./build.sh` → `build/DeadEye Launcher.exe` (MinGW-w64, estático).
-- `bash tests/run.sh` → testes do núcleo no Linux.
+- `bash tests/run.sh` → testes do núcleo, no Linux e no Windows (Git Bash; precisa de MinGW e Python).
+- No PC do Tiago o MinGW veio do Scoop (`scoop install mingw`); os scripts rodam no Git Bash.
 - Telas: o exe tem modo de teste `--shot arquivo.bmp` com `--appdata`, `--aba sessao|mods`, `--selnome`,
-  `--core <op>` (salvar, restaurar, apagar, i@Nome, off@Nome...), `--check-header`, `--scale`.
+  `--core <op>` (salvar, restaurar, apagar, i@Nome, off@Nome...), `--check-header`, `--scale`,
+  `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
 ## Dados no PC do usuário
-- `%LOCALAPPDATA%\RDR2ModManager\` — `config.txt` (pasta do jogo), `Mods\` (Pasta de mods),
+- `%LOCALAPPDATA%\DeadEyeLauncher\` — `config.txt` (pasta do jogo), `Mods\` (Pasta de mods),
   `dados\<id da instalação>\` (estado, desligados, cópia de restauração, configurações),
   `mods-guardados.txt` (trava lida pelo INSTALAR.bat), `sessao-convidados.txt`.
-  Ao renomear para DeadEye, migrar essa pasta (ver ROADMAP).
+  Antes era `RDR2ModManager`: ao abrir, `mm::appDataRoot` muda o nome dela se a nova não existir (ou estiver vazia);
+  se não conseguir, continua usando a antiga e tenta de novo na próxima vez. O app também reserva o mutex do nome
+  antigo, para o "Mods do RDR2" antigo e o DeadEye não rodarem juntos.
 - O `INSTALAR.bat` do Tiago fica em `D:\#Jogos\Mods RDR2` (não está no repositório: tem caminhos
   pessoais e depende dos zips dele). Ele aceita a pasta do jogo pela variável `RDR2_JOGO` e se recusa
-  a instalar quando existe `mods-guardados.txt`.
+  a instalar quando existe `mods-guardados.txt` (na pasta nova ou na antiga).
 
 ## Estado atual (25/12/2026)
 - Funciona e foi testado no Wine: mods baixados, os dois modos do "Desinstalar todos", restauração
   exata (testada com 3289 arquivos reais), sessão privada com código, convite, bloqueio por pirataria e
   por mods instalados, barra lateral animada.
 - O exe mais recente está no HD do Tiago como `D:\#Jogos\Mods RDR2\Mods do RDR2 novo.exe` (ainda com o
-  nome antigo). Nunca foi testado no Windows dele de verdade.
+  nome antigo). O DeadEye Launcher compila e abre no Windows dele e passa nos testes com jogo falso; ainda não foi
+  usado com o jogo de verdade.
 - `T()` existe mas ainda devolve o português. Próximos passos em `docs/ROADMAP.md`.

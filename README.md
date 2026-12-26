@@ -15,10 +15,10 @@ O que o app **não** faz: não lê a memória do jogo, não mexe na rede do jogo
 traz mods de terceiros. Arquivos que não foram instalados por ele nunca são apagados.
 
 ## Compilar
-Precisa do MinGW-w64. No Linux: `./build.sh` → `build/DeadEye Launcher.exe` (um único exe, sem instalador).
+Precisa do MinGW-w64. No Linux, ou no Windows pelo Git Bash: `./build.sh` → `build/DeadEye Launcher.exe` (um único exe, sem instalador).
 
 ## Testes
-`bash tests/run.sh` roda os testes do núcleo com um jogo falso e pacotes inofensivos.
+`bash tests/run.sh` roda os testes do núcleo com um jogo falso e pacotes inofensivos, no Linux e no Windows (Git Bash, com MinGW-w64 e Python).
 
 ## Licenças de terceiros
 - Fontes Bebas Neue e Arvo: SIL Open Font License (`fonts/OFL*.txt`).

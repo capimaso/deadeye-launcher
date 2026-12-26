@@ -20,10 +20,22 @@ static void mkGame(const fs::path& g) {
     { std::ofstream f(g / "RDR2.exe", std::ios::binary); } fs::resize_file(g / "RDR2.exe", 2u << 20);
     wr(g / "common_0.rpf", "rpf"); wr(g / "data_0.rpf", "rpf"); wr(g / "x64" / "a.rpf", "rpf"); wr(g / "bink2w64.dll", "bink");
 }
-static int sh(const std::string& c) { return std::system(c.c_str()); }
+static std::string envOr(const char* k, const char* d) { const char* v = std::getenv(k); return v && *v ? v : d; }
+static const std::string TAR = envOr("BSDTAR", "bsdtar");
+#ifdef _WIN32   // cmd.exe: aspas duplas, e um par a mais em volta da linha inteira
+static const char* NULO = " 2>nul";
+static std::string cmdline(const std::string& c) { return "\"" + c + "\""; }
+static std::string q(const fs::path& p) { return "\"" + u8(p) + "\""; }
+static int sh(const std::string& c) { return _wsystem(P(cmdline(c)).c_str()); }   // em Unicode, por causa das pastas com acento
+static FILE* openCmd(const std::string& c) { return _wpopen(P(cmdline(c)).c_str(), L"rb"); }
+#else
+static const char* NULO = " 2>/dev/null";
 static std::string q(const fs::path& p) { std::string s = p.string(), o = "'"; for (char c : s) { if (c == '\'') o += "'\\''"; else o += c; } return o + "'"; }
+static int sh(const std::string& c) { return std::system(c.c_str()); }
+static FILE* openCmd(const std::string& c) { return popen(c.c_str(), "r"); }
+#endif
 static void bat(const fs::path& g, const std::string& zip, const std::string& extra = "") {   // imita o INSTALAR.bat: tar -xf zip -C jogo
-    sh("bsdtar -xf " + q(FX + "/arquivos/" + zip) + " " + extra + " -C " + q(g));
+    sh(q(TAR) + " -xf " + q(FX + "/arquivos/" + zip) + " " + extra + " -C " + q(g));
 }
 static std::map<std::string, std::string> tree(const fs::path& d) {   // caminho -> hash (pastas com "D")
     std::map<std::string, std::string> m;
@@ -50,8 +62,8 @@ static fs::path drop(Env& e, const std::string& name) {   // copia o pacote para
 int main(int argc, char** argv) {
     FX = argc > 1 ? argv[1] : "/tmp/mmfx";
     T = fs::temp_directory_path() / "mmtest"; fs::remove_all(T); fs::create_directories(T);
-    H.run = [](const std::vector<std::string>& a, std::string& out) { std::string c; for (auto& x : a) c += q(x) + " "; c += "2>/dev/null"; FILE* p = popen(c.c_str(), "r"); if (!p) return -1; char b[4096]; size_t n; out.clear(); while ((n = fread(b, 1, sizeof b, p)) > 0) out.append(b, n); return pclose(p); };
-    H.archiveTools = {{"bsdtar"}};
+    H.run = [](const std::vector<std::string>& a, std::string& out) { std::string c; for (auto& x : a) c += q(x) + " "; c += NULO; FILE* p = openCmd(c); if (!p) return -1; char b[4096]; size_t n; out.clear(); while ((n = fread(b, 1, sizeof b, p)) > 0) out.append(b, n); return pclose(p); };
+    H.archiveTools = {{TAR}};
 
     std::cout << "== 1. pasta do jogo\n";
     {
@@ -61,7 +73,8 @@ int main(int argc, char** argv) {
         std::string esc = lib2.string(); std::string e2; for (char ch : esc) { if (ch == '\\') e2 += "\\\\"; else e2 += ch; }
         wr(T / "d1" / "Steam" / "steamapps" / "libraryfolders.vdf", "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"" + (T / "d1" / "Steam").string() + "\"\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"" + e2 + "\"\n\t}\n}\n");
         fs::path epic = T / "d1" / "Epic"; fs::path c = T / "d1" / "Epic Games" / "RedDeadRedemption2"; mkGame(c);
-        wr(epic / "x.item", "{\n \"DisplayName\": \"Red Dead Redemption 2\",\n \"InstallLocation\": \"" + c.string() + "\"\n}");
+        std::string jsonPath; for (char ch : c.string()) { if (ch == '\\') jsonPath += ch; jsonPath += ch; }   // no JSON a barra invertida vem dobrada
+        wr(epic / "x.item", "{\n \"DisplayName\": \"Red Dead Redemption 2\",\n \"InstallLocation\": \"" + jsonPath + "\"\n}");
         fs::path shortcut = T / "d1" / "Atalhos" / "Red Dead Redemption 2"; fs::create_directories(shortcut); wr(shortcut / "RDR2.lnk", "lnk");
         fs::path dl = T / "d1" / "Steam" / "steamapps" / "downloading" / "1174180"; mkGame(dl);
         Sources s1; s1.steamRoots = {T / "d1" / "Steam"};
@@ -162,7 +175,7 @@ int main(int argc, char** argv) {
 
     auto scenario4 = [&](const std::string& name, fs::path appBase) {
         Env e = env(name, true, appBase);
-        bat(e.game, "6 Dynamic Seasons.zip"); bat(e.game, "9 RDO Improvements.zip", "--strip-components=1 --exclude '*.txt'"); bat(e.game, "21 No Wanted in Blackwater.zip"); bat(e.game, "16 Masked.zip");
+        bat(e.game, "6 Dynamic Seasons.zip"); bat(e.game, "9 RDO Improvements.zip", "--strip-components=1 --exclude " + q("*.txt")); bat(e.game, "21 No Wanted in Blackwater.zip"); bat(e.game, "16 Masked.zip");
         fs::rename(e.game / "Masked.asi", e.game / "Masked.asi.off");   // mod da lista desligado como o bat faz
         fs::create_directories(e.game / "mods_desligados"); fs::rename(e.game / "lml" / "Red Dead Online Improvements", e.game / "mods_desligados" / "Red Dead Online Improvements");
         wr(e.game / "NoWantedInBlackwater.ini", "[General]\nEnabled=1\n[FastTravel]\nEnabled=1\n");   // config personalizada
@@ -204,7 +217,7 @@ int main(int argc, char** argv) {
     std::cout << "== 4. guardar tudo, reiniciar, restaurar offline (mesmo disco: links)\n";
     scenario4("e4", {});
     std::cout << "== 4b. idem com app data em outro disco (cópia)\n";
-    scenario4("e4b", "/dev/shm/mmtest");
+    scenario4("e4b", envOr("MM_OUTRO_DISCO", "/dev/shm/mmtest"));
 
     std::cout << "== 5. cancelar, para sempre, falhas\n";
     {
@@ -289,6 +302,42 @@ int main(int argc, char** argv) {
         std::string low; auto deals = parseCheapSharkDeals("{\"info\":{\"title\":\"Red Dead Redemption 2\"},\"cheapestPriceEver\":{\"price\":\"14.99\",\"date\":1}, \"deals\":[{\"storeID\":\"1\",\"dealID\":\"a+b=\",\"price\":\"19.79\",\"retailPrice\":\"59.99\",\"savings\":\"67.010\"},{\"storeID\":\"25\",\"dealID\":\"xyz\",\"price\":\"14.99\",\"retailPrice\":\"59.99\",\"savings\":\"75.0\"}]}", st, &low);
         CHECK(deals.size() == 2 && deals[0].store == "Epic Games Store" && deals[0].price == "US$ 14.99" && deals[1].link.find("a%2Bb%3D") != std::string::npos && low == "US$ 14.99", "ofertas ordenadas, link da CheapShark codificado");
         bool ok = true; parseJson("{\"a\":[1,2,{\"b\":\"\\u00e7\"}]}", &ok); CHECK(ok, "JSON com \\u e aninhado");
+    }
+
+    std::cout << "== 8. pasta de dados com o nome novo\n";
+    {
+        auto base = [&](const std::string& n) { fs::path b = T / "e8" / n; fs::create_directories(b); return b; };
+        std::string why;
+        { fs::path b = base("limpo"); CHECK(appDataRoot(b, &why) == b / "DeadEyeLauncher" && fs::is_empty(b) && why.empty(), "PC sem nada: usa o nome novo e não cria a antiga"); }
+        {   // instalacao de verdade na pasta antiga: um mod ligado, um desligado, tudo guardado; muda o nome e restaura
+            Env e = env("e8jogo"); fs::path b = base("antiga"), old = b / "RDR2ModManager", cur = b / "DeadEyeLauncher";
+            e.L.init(old); e.L.bind(e.game); e.s = State(); loadState(e.L, e.s); saveConfig(old, e.game);
+            drop(e, "ModA-1234-1-0-1700000000.zip"); drop(e, "ModSH.zip");
+            CHECK(install(e.L, e.s, analyze({e.L.inbox / "ModA-1234-1-0-1700000000.zip"}), 0, e.c).ok, "instala ModA");
+            Package p = analyze({e.L.inbox / "ModSH.zip"}); CHECK(install(e.L, e.s, p, 0, e.c).ok && setEnabled(e.L, e.s, p.id(), false).ok, "instala e desliga ModSH");
+            wr(e.game / "ModA.ini", "[ModA]\nSpeed=9\n"); wr(old / "sessao-convidados.txt", "Fulano\n");
+            auto before = tree(e.game); CHECK(saveAndRemove(e.L, e.s, e.c).ok, "guarda");
+            auto data = tree(old);
+            CHECK(appDataRoot(b, &why) == cur && why.empty() && !fs::exists(old), "a antiga vira a nova");
+            CHECK(tree(cur) == data, "nada se perde na mudança:" << diffTrees(data, tree(cur)));
+            fs::path g; CHECK(loadConfig(cur, g) && canonicalDir(g) == canonicalDir(e.game), "pasta do jogo continua configurada");
+            Layout L; L.init(cur); L.bind(g); State s; loadState(L, s);
+            CHECK(s.mode == "guardado" && hasSnapshot(L), "continua guardado"); Result r = restore(L, s, false);
+            CHECK(r.ok && tree(e.game) == before, "restaura igual depois da mudança: " << r.msg << diffTrees(before, tree(e.game)));
+            CHECK(setEnabled(L, s, p.id(), true).ok && fs::exists(e.game / "ModSH.asi"), "liga o mod que estava desligado");
+            CHECK(appDataRoot(b, &why) == cur && fs::exists(cur / "config.txt"), "segunda abertura não muda nada");
+        }
+        { fs::path b = base("vazia"); wr(b / "RDR2ModManager" / "config.txt", "x"); fs::create_directories(b / "DeadEyeLauncher");
+          CHECK(appDataRoot(b, &why) == b / "DeadEyeLauncher" && rd(b / "DeadEyeLauncher" / "config.txt") == "x", "nova vazia não atrapalha"); }
+        { fs::path b = base("duas"); wr(b / "RDR2ModManager" / "config.txt", "velho"); wr(b / "DeadEyeLauncher" / "config.txt", "novo"); auto t0 = tree(b);
+          CHECK(appDataRoot(b, &why) == b / "DeadEyeLauncher" && tree(b) == t0 && why.empty(), "com as duas, usa a nova e não toca em nenhuma"); }
+        { fs::path b = base("falha"); wr(b / "RDR2ModManager" / "config.txt", "x"); wr(b / "DeadEyeLauncher", "arquivo no lugar da pasta"); auto t0 = tree(b);
+          CHECK(appDataRoot(b, &why) == b / "RDR2ModManager" && !why.empty() && tree(b) == t0, "se não der para mudar, continua na antiga, intacta"); }
+#ifdef _WIN32
+        { fs::path b = base("em uso"); wr(b / "RDR2ModManager" / "config.txt", "x"); why.clear();
+          { std::ifstream f(b / "RDR2ModManager" / "config.txt"); CHECK(appDataRoot(b, &why) == b / "RDR2ModManager" && !why.empty() && rd(b / "RDR2ModManager" / "config.txt") == "x", "arquivo em uso: continua na antiga"); }
+          CHECK(appDataRoot(b, &why) == b / "DeadEyeLauncher" && rd(b / "DeadEyeLauncher" / "config.txt") == "x", "na próxima abertura, muda"); }
+#endif
     }
 
     std::cout << "\n" << pass << " ok, " << fail << " falha(s)\n";
