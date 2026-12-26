@@ -29,14 +29,24 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   pronta do núcleo (seção `[nucleo]`, reconhecida pelo modelo). `"contexto|TEXTO"` separa sentidos da mesma palavra.
   Nomes de arquivo e caminhos não passam por `T()`. O catálogo pessoal continua em português, menos o que todos veem.
 - `src/idioma.inc` — tela de escolha do idioma (bandeiras desenhadas com GDI) e aba AJUSTES.
+- `src/conta.inc` — telas da conta. Cada tela é uma lista (`ctBuild`) com a mesma pincelada da lista de mods; campo de texto também é linha.
+  `ctGo` troca de tela, `ctOp` executa o comando, `ctRun` faz o pedido em segundo plano, `ctError` traduz o código de erro.
+- `src/nuvem.inc` — parte do Windows da conta: WinHTTP, sessão cifrada (DPAPI, `conta.dat`) e foto (WIC, `foto.jpg`).
+  Sem conta, o app não abre conexão nenhuma: manter assim.
 - `src/version.h` — versão do app (propriedades do exe e nome da release).
 - `core/mmcore.*` — núcleo portátil (Windows/Linux): análise segura de pacotes (zip via miniz, 7z/rar via
   ferramenta, pasta, .asi solto), plano de instalação, dependências (imports do .asi lidos como dados),
   estado com dono de cada arquivo, instalar/ligar/desligar/desinstalar, inventário, "salvar dados e
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
-- `tests/` — `run.sh` compila e roda `test_core.cpp` (148 verificações no Windows: pasta do jogo, importação,
+- `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
+- `tests/` — `test_conta.cpp` (84 verificações, roda no `run.sh`) e `test_telas_conta.py` (38, abre o exe em `--shot` com o servidor falso
+  `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (148 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
+  `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
+  relatório, e desfaz tudo).
+- `docs/supabase.sql` — banco das contas, já criado no projeto do Supabase. Mudou o banco: rodar a mudança no SQL Editor,
+  atualizar este arquivo e rodar `supabase_test.sql`.
 
 ## Build e teste
 - `./build.sh` → `build/DeadEye Launcher.exe` (MinGW-w64, estático).
@@ -47,6 +57,8 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
+- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`) e
+  `--nuvem http://127.0.0.1:porta` (servidor falso). Sem `--nuvem`, o `--shot` não usa a internet; `--nuvem real` fala com o servidor de verdade.
 - `--check-header` também anota `NAO CABE` para texto que estoura o espaço: conferir nos cinco idiomas.
 - `python tests/check_lang.py` confere as traduções (frase faltando, sobrando, `{}` diferente); `--lista` mostra as que faltam.
 
@@ -60,7 +72,8 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 ## Dados no PC do usuário
 - `%LOCALAPPDATA%\DeadEyeLauncher\` — `config.txt` (pasta do jogo), `idioma.txt` (sem ele, o app pergunta o idioma), `Mods\` (Pasta de mods),
   `dados\<id da instalação>\` (estado, desligados, cópia de restauração, configurações),
-  `mods-guardados.txt` (trava lida pelo INSTALAR.bat), `sessao-convidados.txt`.
+  `mods-guardados.txt` (trava lida pelo INSTALAR.bat), `sessao-convidados.txt`,
+  `conta.dat` (sessão cifrada; só existe com conta) e `foto.jpg`.
   Antes era `RDR2ModManager`: ao abrir, `mm::appDataRoot` muda o nome dela se a nova não existir (ou estiver vazia);
   se não conseguir, continua usando a antiga e tenta de novo na próxima vez. O app também reserva o mutex do nome
   antigo, para o "Mods do RDR2" antigo e o DeadEye não rodarem juntos.

@@ -4,7 +4,7 @@
 
 static const wchar_t* tabName(int t) { return t == TAB_SESSAO ? T(L"SESSÃO") : t == TAB_MODS ? T(L"MODS") : T(L"AJUSTES"); }
 static int gTabSel[TAB_N] = {0, -1, 0};
-static void openPicker(bool first);
+static void openPicker(bool first); static void openConta(bool first);
 
 static RECT gTabRect[TAB_N]; static int gTabHover = -1;
 static std::wstring gTip; static POINT gTipAt{};
@@ -83,6 +83,7 @@ static bool tabOp(const char* op) {
         if (!gPrivate) { info(T(L"CONVIDAR AMIGOS"), T(L"Crie a sessão privada primeiro (CRIAR OU ENTRAR).")); return true; }
         saveFriendFile(); return true; }
     if (!strcmp(op, "#idioma")) { if (!gRunning) openPicker(false); return true; }
+    if (!strcmp(op, "#conta")) { openConta(false); return true; }
     if (!strcmp(op, "#addconv")) { gPwdInput.clear(); openModal(M_TEXTNAME, T(L"ANOTAR CONVIDADO"), T(L"Nome de quem recebeu o código:"), {{T(L"ANOTAR"), L"ENTER", B_ADDGUEST}, {T(L"CANCELAR"), L"ESC", B_CANCEL}}); return true; }
     if (!strncmp(op, "#rmconv:", 8)) { size_t k = (size_t)atoi(op + 8); if (k < gGuests.size()) { gGuests.erase(gGuests.begin() + k); saveGuests(); rebuildAll(); kick(); } return true; }
     return false;

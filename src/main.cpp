@@ -16,17 +16,20 @@
 #include <shellapi.h>
 #include <filesystem>
 #include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 #include <cmath>
 #include <cstdio>
 #include <cstdint>
+#include <ctime>
 #include "resource.h"
+#include "version.h"
 
 #include "lang.inc"   // T(), F() e TR(): textos no idioma escolhido
 
 // ============================================================ dados
-enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG };
+enum Kind { K_NONE, K_ASI, K_LML, K_BASE, K_GLOBAL, K_RDO, K_WHY, K_CLOTHOFF, K_FOLDER, K_MARK, K_PRIVATE, K_DYN, K_RESTORE, K_REMOVEALL, K_SESSION, K_GUEST, K_LANG, K_CONTA };
 struct Act { const wchar_t* label; const char* op; };
 struct Item {
     const wchar_t* section;   // nao-nulo = comeca uma secao
@@ -107,7 +110,7 @@ struct Anim { double t0 = 0, dur = 0; float from = 0, to = 0; bool on = false;
     void go(float f, float t, double d) { from = f; to = t; t0 = now(); dur = d; on = true; }
     float val() const { if (!on) return to; double k = (now() - t0) / dur; if (k >= 1) return to; float e = 1 - (float)pow(1 - k, 3); return from + (to - from) * e; }
     bool live() { if (on && now() - t0 >= dur) on = false; return on; } };
-static Anim aOpen, aSel, aScroll, aDetail, aToast, aModal, aHover[8], aTab;
+static Anim aOpen, aSel, aScroll, aDetail, aToast, aModal, aHover[8], aTab, aConta;
 static int gSel = 5, gPrevSel = 5, gHoverRow = -1, gHoverBtn = -1;
 static float gScrollTarget = 0;
 static bool gTimer = false;
@@ -227,6 +230,7 @@ static COLORREF mix(COLORREF a, COLORREF b, float t) {
 static const COLORREF C_WHITE = RGB(236, 230, 218), C_DIM = RGB(150, 142, 128), C_FAINT = RGB(96, 90, 80), C_RED = RGB(178, 24, 22),
                       C_REDHI = RGB(220, 52, 44), C_GOLD = RGB(206, 176, 108), C_BG = RGB(14, 12, 11);
 
+static std::wstring contaMark();
 static const wchar_t* langMark() { static std::wstring s; s = LANG_NAME[gLang]; CharUpperBuffW(&s[0], (DWORD)s.size()); return s.c_str(); }
 // autoteste (--check-header): anota textos que nao cabem no lugar, em qualquer idioma
 static std::vector<std::wstring> gNoFit;
@@ -287,7 +291,7 @@ static void refreshStatus() {
             case K_WHY: s = exists(lml + L"WhyEm's DLC") ? ST_ON : exists(guarda + L"WhyEm's DLC") ? ST_OFF : ST_ABSENT; break;
             case K_CLOTHOFF: s = (exists(lml + L"Red Dead Online Improvements") || exists(lml + L"WhyEm's DLC")) ? ST_ON : ST_OFF; break;
             case K_REMOVEALL: s = gSavedMode() ? ST_ON : ST_OFF; break;
-            case K_RESTORE: case K_LANG: s = ST_ON; break;
+            case K_RESTORE: case K_LANG: case K_CONTA: s = ST_ON; break;
             case K_DYN: s = dynState(it.dyn); break;
             case K_PRIVATE: s = gPrivate ? ST_ON : ST_OFF; break;
             case K_MARK: { int r = fileHasMarker(i, g + it.probe, it.marker); s = r == 1 ? ST_ON : r == 0 ? ST_OFF : ST_ABSENT; break; }
@@ -302,7 +306,7 @@ static const wchar_t* statusText(int i) {
     if (it.kind == K_CLOTHOFF) return gSt[i] == ST_ON ? T(L"HÁ UM MOD DE ROUPA LIGADO") : T(L"NENHUM MOD DE ROUPA LIGADO");
     if (it.kind == K_RDO && (it.acts[0].op[0] == 'O' || it.acts[0].op[0] == 'V')) return gSt[i] == ST_ON ? T(L"RDO LIGADO (VERSÃO NÃO IDENTIFICADA)") : T(L"RDO NÃO ESTÁ LIGADO");
     if (it.kind == K_DYN) return dynStatusAt(it.dyn);
-    if (it.kind == K_LANG) return nullptr;   // o idioma atual ja aparece na lista
+    if (it.kind == K_LANG || it.kind == K_CONTA) return nullptr;   // o idioma atual ja aparece na lista
     if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gPirateNow()) return T(L"CÓPIA PIRATA: O ONLINE NÃO FUNCIONA");
     if ((it.kind == K_PRIVATE || it.kind == K_SESSION) && gSessionBlockedNow()) return T(L"MODS INSTALADOS: DESINSTALE ANTES DO ONLINE");
     if (it.kind == K_SESSION || it.kind == K_GUEST) return nullptr;
@@ -324,7 +328,7 @@ static int visibleActs(int i, int out[3]) {
         if (op[0] == '+' && gSt[i] == ST_ON) continue;
         if (op[0] == '+' && gSt[i] == ST_ABSENT) continue;
         if (op[0] == '-' && it.kind != K_NONE && gSt[i] != ST_ON) continue;
-        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
+        if (saved && strcmp(op, "#restaurar") && strcmp(op, "#remover") && strcmp(op, "!privada") && strcmp(op, "!publica") && strcmp(op, "!jogo") && strcmp(op, "!mods") && strcmp(op, "#inbox") && strcmp(op, "#idioma") && strcmp(op, "#conta") && strcmp(op, "#trocarjogo") && strncmp(op, "#p:", 3)) continue;
         if (!strcmp(op, "!publica") && !gPrivate) continue;
         out[n++] = k;
     }
@@ -416,37 +420,47 @@ static void createResources() {
 }
 
 // ============================================================ desenho
-static int keyW(HDC dc, const std::wstring& key);
-static void drawKeyCap(HDC dc, int x, int yMid, const std::wstring& key, bool hot) {   // [ENTER] no estilo dos atalhos do jogo
-    SIZE z = textSize(dc, fSmallB, key); int w = keyW(dc, key), h = P(22);
-    RECT r = {x, yMid - h / 2, x + w, yMid + h / 2};
-    HBRUSH b = CreateSolidBrush(hot ? C_WHITE : RGB(214, 208, 196)); HGDIOBJ ob = SelectObject(dc, b);
-    HGDIOBJ op = SelectObject(dc, GetStockObject(NULL_PEN));
-    RoundRect(dc, r.left, r.top, r.right, r.bottom, P(5), P(5));
-    SelectObject(dc, ob); SelectObject(dc, op); DeleteObject(b);
-    if (key == L"LFRT") {
-        HBRUSH k = CreateSolidBrush(RGB(16, 14, 12)); HGDIOBJ o2 = SelectObject(dc, k), p2 = SelectObject(dc, GetStockObject(NULL_PEN)); int s = P(5);
-        POINT lf[3] = {{x + P(16), yMid - s}, {x + P(16), yMid + s}, {x + P(9), yMid}}, rt[3] = {{x + P(24), yMid - s}, {x + P(24), yMid + s}, {x + P(31), yMid}};
-        Polygon(dc, lf, 3); Polygon(dc, rt, 3); SelectObject(dc, o2); SelectObject(dc, p2); DeleteObject(k); return;
-    }
-    if (key == L"UPDN") {   // setas desenhadas (as fontes nao tem o glifo)
-        HBRUSH k = CreateSolidBrush(RGB(16, 14, 12)); HGDIOBJ o2 = SelectObject(dc, k); HGDIOBJ p2 = SelectObject(dc, GetStockObject(NULL_PEN));
-        int cx1 = x + P(13), cx2 = x + P(27), s = P(5);
-        POINT up[3] = {{cx1 - s, yMid + P(3)}, {cx1 + s, yMid + P(3)}, {cx1, yMid - P(4)}};
-        POINT dn[3] = {{cx2 - s, yMid - P(3)}, {cx2 + s, yMid - P(3)}, {cx2, yMid + P(4)}};
-        Polygon(dc, up, 3); Polygon(dc, dn, 3);
-        SelectObject(dc, o2); SelectObject(dc, p2); DeleteObject(k);
-        return;
-    }
-    text(dc, fSmallB, x + P(6), yMid - z.cy / 2, key, RGB(16, 14, 12));
+// Onde a tinta do texto cai de verdade, em pixels a partir do ponto em que ele e desenhado. O retangulo da fonte tem folga
+// diferente em cada lado: centralizar por ele deixa a letra torta dentro da tecla.
+struct Ink { int l, t, r, b; };
+static Ink inkOf(HDC dc, HFONT f, const std::wstring& s) {
+    static std::map<std::pair<HFONT, std::wstring>, Ink> cache; auto it = cache.find({f, s}); if (it != cache.end()) return it->second;
+    SIZE z = textSize(dc, f, s); int m = P(8), w = z.cx + 2 * m, h = z.cy + 2 * m; void* bits; HDC d; HBITMAP bmp = makeDib(w, h, &bits, &d);
+    RECT all = {0, 0, w, h}; FillRect(d, &all, (HBRUSH)GetStockObject(WHITE_BRUSH)); text(d, f, m, m, s, RGB(0, 0, 0)); GdiFlush();
+    Ink k = {w, h, 0, 0}; const uint32_t* px = (const uint32_t*)bits;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) { uint32_t p = px[y * w + x]; if (((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255) > 384) continue;
+        k.l = std::min(k.l, x); k.t = std::min(k.t, y); k.r = std::max(k.r, x + 1); k.b = std::max(k.b, y + 1); }
+    if (k.r <= k.l) k = {m, m, m + (int)z.cx, m + (int)z.cy};
+    k.l -= m; k.r -= m; k.t -= m; k.b -= m; DeleteDC(d); DeleteObject(bmp); return cache[{f, s}] = k;
 }
-static int keyW(HDC dc, const std::wstring& key) { return key == L"UPDN" || key == L"LFRT" ? P(40) : textSize(dc, fSmallB, key).cx + P(12); }
+static int capsTop(HDC dc, int yMid) { Ink e = inkOf(dc, fSmallB, L"E"); return yMid - (e.b - e.t) / 2 - e.t; }   // y do texto para as MAIUSCULAS ficarem no meio de yMid
+static void drawRound(HDC dc, int x, int y, int w, int h, float r, COLORREF c) {   // retangulo de cantos lisos (o RoundRect do GDI serrilha)
+    static std::map<std::vector<int>, HBITMAP> cache; HBITMAP& bmp = cache[{w, h, (int)(r * 16), (int)c}];
+    if (!bmp) { void* bits; bmp = makeDib(w, h, &bits); uint32_t* px = (uint32_t*)bits;
+        for (int j = 0; j < h; ++j) for (int i = 0; i < w; ++i) {
+            float dx = std::max({r - (i + .5f), (i + .5f) - (w - r), 0.f}), dy = std::max({r - (j + .5f), (j + .5f) - (h - r), 0.f}), a = std::min(1.f, std::max(0.f, r + .5f - sqrtf(dx * dx + dy * dy)));
+            px[j * w + i] = ((uint32_t)(a * 255 + .5f) << 24) | ((uint32_t)(GetRValue(c) * a) << 16) | ((uint32_t)(GetGValue(c) * a) << 8) | (uint32_t)(GetBValue(c) * a); }
+        GdiFlush(); }
+    blendBmp(dc, x, y, w, h, bmp, w, h, 255);
+}
+static int keyW(HDC dc, const std::wstring& key) { if (key == L"UPDN" || key == L"LFRT") return P(40); Ink k = inkOf(dc, fSmallB, key); return k.r - k.l + 2 * P(7); }
+static void drawKeyCap(HDC dc, int x, int yMid, const std::wstring& key) {   // [ENTER] no estilo dos atalhos do jogo
+    Ink e = inkOf(dc, fSmallB, L"E"); int w = keyW(dc, key), cap = e.b - e.t, h = cap + 2 * P(6.5f), top = yMid - cap / 2 - P(6.5f);   // mesma folga em cima e embaixo
+    const COLORREF ink = RGB(16, 14, 12); drawRound(dc, x, top, w, h, 3.f * S, RGB(214, 208, 196));
+    if (key == L"UPDN" || key == L"LFRT") {   // setas desenhadas (as fontes nao tem o glifo)
+        HBRUSH k = CreateSolidBrush(ink); HGDIOBJ o2 = SelectObject(dc, k), p2 = SelectObject(dc, GetStockObject(NULL_PEN));
+        int s = P(5), t = P(7), g = P(2.5f), cx = x + w / 2, cy = top + h / 2;
+        if (key == L"LFRT") { POINT lf[3] = {{cx - g, cy - s}, {cx - g, cy + s}, {cx - g - t, cy}}, rt[3] = {{cx + g, cy - s}, {cx + g, cy + s}, {cx + g + t, cy}}; Polygon(dc, lf, 3); Polygon(dc, rt, 3); }
+        else { int u = t / 2; POINT up[3] = {{cx - g - 2 * s, cy + u}, {cx - g, cy + u}, {cx - g - s, cy + u - t}}, dn[3] = {{cx + g, cy + u - t}, {cx + g + 2 * s, cy + u - t}, {cx + g + s, cy + u}}; Polygon(dc, up, 3); Polygon(dc, dn, 3); }
+        SelectObject(dc, o2); SelectObject(dc, p2); DeleteObject(k); return;
+    }
+    text(dc, fSmallB, x + P(7) - inkOf(dc, fSmallB, key).l, capsTop(dc, yMid), key, ink);
+}
 static int labelW(HDC dc, const std::wstring& label) { return textSize(dc, fSmallB, label).cx + P(1) * (int)label.size(); }
 static int promptWidth(HDC dc, const std::wstring& label, const std::wstring& key) { return labelW(dc, label) + P(10) + keyW(dc, key); }
 static void drawPrompt(HDC dc, int x, int yMid, const std::wstring& label, const std::wstring& key, COLORREF c) {
-    SIZE z = textSize(dc, fSmallB, label);
-    text(dc, fSmallB, x, yMid - z.cy / 2, label, c, P(1));
-    drawKeyCap(dc, x + labelW(dc, label) + P(10), yMid, key, false);
+    text(dc, fSmallB, x, capsTop(dc, yMid), label, c, P(1));
+    drawKeyCap(dc, x + labelW(dc, label) + P(10), yMid, key);
 }
 
 static void drawWinButtons(HDC dc);
@@ -503,17 +517,18 @@ static void drawList(HDC dc, float open) {
         int nameRight = r.right - P(18);   // nome corta com "..." antes do marcador da direita
         { const wchar_t* mk = it.kind == K_DYN ? dynMarkAt(it.dyn) : (gSt[i] == ST_ON || gSt[i] == ST_OFF) ? T(L"DESLIGADO") : nullptr;
           if (it.kind == K_PRIVATE && gPrivate) mk = T(L"PRIVADA");
-          if (it.kind == K_LANG) mk = langMark();
+          std::wstring who; if (it.kind == K_LANG) mk = langMark(); if (it.kind == K_CONTA) { who = contaMark(); mk = who.empty() ? nullptr : who.c_str(); }
           if (mk) nameRight -= textW(dc, fSection, mk, P(2)) + P(14); }
         { RECT nr = {r.left + P(14), ty - P(2), nameRight, ty + P(26)}; HGDIOBJ of = SelectObject(dc, sel ? fItemB : fItem); SetTextColor(dc, c); SetBkMode(dc, TRANSPARENT);
           DrawTextW(dc, it.name, -1, &nr, DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | DT_TOP); SelectObject(dc, of); }
         // marcador de estado a direita
-        const wchar_t* mark = nullptr; COLORREF mc = C_FAINT;
+        const wchar_t* mark = nullptr; COLORREF mc = C_FAINT; std::wstring who;
         if (it.kind == K_ASI || it.kind == K_LML || it.kind == K_BASE || it.kind == K_RDO || it.kind == K_WHY || it.kind == K_MARK) {
             if (gSt[i] == ST_ON) { mark = T(L"LIGADO"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
             else if (gSt[i] == ST_OFF) { mark = T(L"DESLIGADO"); mc = sel ? RGB(240, 220, 214) : C_DIM; }
         }
         if (it.kind == K_PRIVATE && gPrivate) { mark = T(L"PRIVADA"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
+        if (it.kind == K_CONTA && !(who = contaMark()).empty()) { mark = who.c_str(); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
         if (it.kind == K_LANG) { mark = langMark(); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
         if (it.kind == K_REMOVEALL && gSavedMode()) { mark = T(L"GUARDADOS"); mc = sel ? RGB(255, 236, 200) : C_GOLD; }
         if (it.kind == K_DYN) { mark = dynMarkAt(it.dyn); int s2 = gSt[i]; mc = s2 == ST_ON ? (sel ? RGB(255, 236, 200) : C_GOLD) : s2 == ST_OFF ? (sel ? RGB(240, 220, 214) : C_DIM) : dynBad(it.dyn) ? (sel ? RGB(255, 210, 200) : C_REDHI) : (sel ? RGB(255, 236, 200) : C_GOLD); }
@@ -724,11 +739,12 @@ static void drawModal(HDC dc) {
     }
 }
 
-static void drawSidebar(HDC dc, float open); static void drawTip(HDC dc); static void drawPicker(HDC dc, float open); static bool pickerOpen();
+static void drawSidebar(HDC dc, float open); static void drawTip(HDC dc); static void drawPicker(HDC dc, float open); static bool pickerOpen(); static void drawConta(HDC dc, float open); static bool contaOpen();
 static void render() {
     BitBlt(gBack, 0, 0, W, H, gBg, 0, 0, SRCCOPY);
     float open = aOpen.val();
     if (pickerOpen()) { drawPicker(gBack, open); return; }
+    if (contaOpen()) { drawConta(gBack, open); return; }
     drawHeader(gBack, open);
     drawSidebar(gBack, open);
     drawList(gBack, open);
@@ -741,12 +757,13 @@ static void render() {
 }
 
 // ============================================================ animacao: timer so quando precisa
+static bool contaBusy();
 static bool anyAnim() {
     bool a = false;
-    for (Anim* x : {&aOpen, &aSel, &aScroll, &aDetail, &aModal, &aTab}) a |= x->live();
+    for (Anim* x : {&aOpen, &aSel, &aScroll, &aDetail, &aModal, &aTab, &aConta}) a |= x->live();
     for (auto& h : aHover) a |= h.live();
     if (now() - gToastStart < 3.3) a = true;
-    if (gRunning) a = true;
+    if (gRunning || contaBusy()) a = true;
     return a;
 }
 static void kick() {
@@ -801,6 +818,8 @@ static void startOp(int item, int act);
 #include "manager.inc"
 #include "tabs.inc"
 #include "idioma.inc"
+#include "nuvem.inc"
+#include "conta.inc"
 static bool pickerOpen() { return gPick; }
 static bool onSettingsTab() { return gTab == TAB_AJUSTES; }
 static bool gPirateNow() { return gPirate.pirate; }
@@ -933,6 +952,7 @@ static void setHoverBtn(int k) {
 // ============================================================ janela
 static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     if (gPick && pickInput(msg, wp, lp)) return 0;
+    if (!gPick && contaOpen() && contaInput(msg, wp, lp)) return 0;
     switch (msg) {
     case WM_NCHITTEST: {
         POINT p{GET_X_LPARAM(lp), GET_Y_LPARAM(lp)}; ScreenToClient(h, &p);
@@ -1041,6 +1061,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
         kick(); return 0;
     }
     case WM_APP_CORE: coreDone((CoreJob*)lp); return 0;
+    case WM_APP_CONTA: contaDone((CtJob*)lp); return 0;
     case WM_APP_PROG: { if (gRunning && !gLog.empty()) { gLog.resize(1); gLog.push_back(F(L"       {} arquivo(s)...", {std::to_wstring((int)wp)})); kick(); } return 0; }
     case WM_APP_FOUND: { auto* v = (std::vector<mm::Found>*)lp; if (gSearching) { gSearching = false; gLog.clear(); } showFound(*v); delete v; kick(); return 0; }
     case WM_APP_INBOX: {
@@ -1111,7 +1132,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     QueryPerformanceFrequency(&gFreq);
     int argc; LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     const wchar_t* shot = nullptr; int shotSel = -1; const wchar_t* autoOp = nullptr; bool shotModal = false, shotToast = false, shotModalPwd = false, checkHeader = false; const wchar_t* senhaArg = nullptr;
-    const wchar_t* appArg = nullptr; const wchar_t* baseArg = nullptr; const wchar_t* langArg = nullptr; bool shotPick = false; const wchar_t* selName = nullptr; bool meioTroca = false; std::vector<std::wstring> coreOps;
+    const wchar_t* appArg = nullptr; const wchar_t* baseArg = nullptr; const wchar_t* langArg = nullptr; bool shotPick = false; const wchar_t* selName = nullptr; bool meioTroca = false; std::vector<std::wstring> coreOps, contaSteps; bool testCloud = false;
     for (int i = 1; i < argc; ++i) {   // opcoes de teste (nao aparecem para o usuario)
         if (!wcscmp(argv[i], L"--shot") && i + 1 < argc) shot = argv[++i];
         else if (!wcscmp(argv[i], L"--sel") && i + 1 < argc) shotSel = _wtoi(argv[++i]);
@@ -1129,10 +1150,12 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         else if (!wcscmp(argv[i], L"--aba") && i + 1 < argc) { std::wstring a = argv[++i]; gTab = a == L"sessao" ? TAB_SESSAO : a == L"ajustes" ? TAB_AJUSTES : TAB_MODS; }
         else if (!wcscmp(argv[i], L"--lang") && i + 1 < argc) langArg = argv[++i];
         else if (!wcscmp(argv[i], L"--tela-idioma")) shotPick = true;
+        else if (!wcscmp(argv[i], L"--conta") && i + 1 < argc) contaSteps.push_back(argv[++i]);
+        else if (!wcscmp(argv[i], L"--nuvem") && i + 1 < argc) testCloud = cloudTestServer(argv[++i]);   // teste: servidor falso neste PC
         else if (!wcscmp(argv[i], L"--tip-pirata")) { gTip = L"#"; }
         else if (!wcscmp(argv[i], L"--meio-troca")) { meioTroca = true; }
     }
-    gShotMode = shot != nullptr;
+    gShotMode = shot != nullptr; gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
     int other = takeInstance();
     if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0; }
     if (!shot && other == 2) { MessageBoxW(nullptr, L"O app antigo, Mods do RDR2, está aberto. Feche-o e abra o DeadEye Launcher de novo." /* o app antigo so existe em portugues */, L"DeadEye Launcher", MB_OK | MB_ICONINFORMATION); return 0; }
@@ -1158,6 +1181,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     loadFonts();
     buildDyn(); buildItems();
     createResources(); buildFlags();
+    contaStart();   // depois da escala: a foto ja e lida no tamanho certo
     refreshStatus();
     rebuildAll();   // de novo, agora com o estado lido (sessao privada, mods no jogo)
     if (selName) selectByName(selName);
@@ -1194,6 +1218,8 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
         if (gModal) aModal.go(1, 1, 0.001);
         if (meioTroca) { switchTab(TAB_SESSAO); Sleep(90); aDetail.go(1, 1, 0.001); }
         if (gTip == L"#") { gTip = blockText(); gTipAt = {gTabRect[TAB_SESSAO].left + P(60), gTabRect[TAB_SESSAO].top + P(20)}; }
+        if (testCloud) contaResume();
+        for (auto& st : contaSteps) contaTest(st, shot);
         if (shotPick) { openPicker(true); aOpen.go(1, 1, 0.001); }
         gHoverBtn = -1;
         gHeaderTitleTexts = 0; gNoFit.clear();
@@ -1215,7 +1241,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     if (askLang) openPicker(true);   // antes de mostrar a janela
     SetLayeredWindowAttributes(gWnd, 0, 0, LWA_ALPHA);
     ShowWindow(gWnd, SW_SHOW); UpdateWindow(gWnd); kick();
-    startInbox();
+    startInbox(); contaResume();
     if (!askLang) firstRun();
     MSG m;
     while (GetMessageW(&m, nullptr, 0, 0)) { TranslateMessage(&m); DispatchMessageW(&m); }

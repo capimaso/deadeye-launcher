@@ -11,7 +11,7 @@
 - Traduções em `src/lang.txt`; o catálogo pessoal (`CURATED`) continua em português.
 - Falta: revisão por falantes nativos.
 
-## 3. Tela de configuração na primeira vez
+## 3. Tela de configuração na primeira vez (feito)
 1. Idioma (feito).
 2. Conta: explica o que ganha criando conta (perfil com foto e apelido, lista de amigos, convidar amigos
    para a sessão com um clique sem passar código, ver quem está online e em qual sessão).
@@ -29,9 +29,23 @@
 
 ## 5. Perfis (Supabase)
 - Login por e-mail e senha (permite recuperar a senha); apelido único para mostrar. Confirmar com o Tiago.
-- Antes de rodar o SQL, corrigir as permissões: quem é expulso consegue voltar com o convite já aceito, e em
-  `friendships` e `invites` quem responde pode mudar as outras colunas (de quem, para quem, qual sessão), não só o status.
-- Esquema inicial em `docs/supabase.sql` (tabelas, RLS, bucket de fotos, apagar conta).
+- Banco (feito em 26/12/2026): `docs/supabase.sql` já rodou no projeto `https://tvnnfqrrpdpudnjdtned.supabase.co`
+  (São Paulo). Permissões conferidas com `tests/supabase_test.sql` (55 verificações). Senha mínima de 8 caracteres e
+  confirmação de e-mail ligada.
+- Chave pública (vai no exe, no cabeçalho `apikey`): `sb_publishable_G_kUYhaAkwnDZV44dpyBbw_3CwA6e9V`. As chaves antigas
+  (anon e service_role) saem de uso no começo de 2027; a secreta nunca vai para o app nem para o repositório.
+- E-mails: servidor escolhido pelo Tiago, um Gmail só do launcher com senha de app (smtp.gmail.com, porta 465; uns 500 por dia).
+  Sem servidor próprio, os e-mails só chegam para a equipe do projeto. A senha fica só no Supabase, nunca no repositório.
+  Trocar a senha do Google cancela a senha de app: aí é preciso gerar outra e colar no Supabase.
+- Textos em `docs/emails/`, já colocados no Supabase ("Confirm sign up" e "Reset password"; até 30 e-mails por hora), com assunto `DeadEye Launcher: {{ .Token }}`. A pessoa digita
+  o código de 8 números no app (não há link: o app não tem site). O app manda o idioma em `data.lang` ao criar a conta (en, pt, es, fr, de).
+- O app não usa o tempo real do Supabase (o aviso de linha apagada ignora as políticas): consulta de tempos em tempos.
+  Amigos: `my_friends()`. Presença: `heartbeat()` a cada 60 s; sem sinal por 150 s, aparece offline.
+- Contas e perfil no app (feito em 26/12/2026): criar, código, entrar, esqueci a senha, apelido, foto, trocar senha, sair e apagar.
+  O README já explica o que vai para o servidor.
+- Falta: 1) amigos e quem está online; 2) convite para a sessão com um clique. Quando ficarem prontos, tirar o "chegam nas
+  próximas versões" do texto de "Criar conta" (`src/conta.inc`) e do README.
+- Falta testar com e-mail de verdade pelo app (os testes usam servidor falso) e a entrega em outros provedores além do Gmail.
 - No app: criar conta, entrar, foto, apelido, apagar conta, amigos (pedir, aceitar, remover),
   convidar para a sessão (o amigo aceita e o app dele grava o startup.meta com o código).
 - Depois de criar a sessão: só "Encerrar sessão" e "Quem está na sessão" (foto + apelido).

@@ -2,6 +2,22 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## Unreleased
+
+### Accounts
+
+- Create an optional account with a nickname and a photo. The first time the app opens it offers one, and you can skip it and create it later in **Settings**.
+- Confirm your email with an 8-digit code, and recover a forgotten password the same way.
+- Change your nickname, photo and password, sign out, or delete the account and its data from the profile screen.
+- You stay signed in. The app keeps only a token, encrypted by Windows, and never the password.
+- Photos are cropped to 256 x 256, and hidden data such as location is removed before sending.
+- Without an account the app still makes no connections to the internet.
+
+### Fixed
+
+- Key hints such as ESC are now centered, with smooth corners.
+- **Change language** no longer disappears while your mods are stored.
+
 ## 0.1.0
 
 The first public version.

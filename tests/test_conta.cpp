@@ -1,0 +1,113 @@
+// Testes da conta (core/conta.cpp) com respostas prontas no formato do Supabase. Nao usa a rede.
+#include "../core/conta.hpp"
+#include "../core/mmcore.hpp"
+#include <iostream>
+#include <vector>
+using namespace mm;
+static int pass = 0, fail = 0;
+#define CHECK(c, m) do { if (c) { ++pass; } else { ++fail; std::cout << "  FALHOU (" << __LINE__ << "): " << m << "\n"; } } while (0)
+
+static std::string session(const std::string& refresh, const std::string& id = "u1") {
+    return "{\"access_token\":\"acc-" + refresh + "\",\"expires_in\":3600,\"refresh_token\":\"" + refresh + "\",\"user\":{\"id\":\"" + id + "\",\"email\":\"ana@exemplo.com\"}}";
+}
+static HttpRes err(int st, const std::string& code) { return {st, "{\"code\":" + std::to_string(st) + ",\"error_code\":\"" + code + "\",\"msg\":\"x\"}"}; }
+
+// servidor de mentira: responde pela rota e anota os pedidos
+struct Fake {
+    std::map<std::string, std::vector<HttpRes>> routes;   // "METODO /rota" (sem ?...) -> respostas na ordem; a ultima se repete
+    std::vector<HttpReq> log; std::vector<Account> saved; int64_t t = 1000; Cloud c;
+    Fake() {
+        c.key = "chave"; c.clock = [this] { return t; }; c.save = [this](const Account& a) { saved.push_back(a); };
+        c.http = [this](const HttpReq& q) { log.push_back(q); auto it = routes.find(q.method + " " + q.path.substr(0, q.path.find('?')));
+            if (it == routes.end()) return HttpRes{404, "{}"};
+            HttpRes r = it->second.front(); if (it->second.size() > 1) it->second.erase(it->second.begin()); return r; };
+    }
+    void on(const std::string& r, std::vector<HttpRes> v) { routes[r] = std::move(v); }
+    int count(const std::string& path) { int n = 0; for (auto& q : log) n += q.path.find(path) != std::string::npos; return n; }
+    const HttpReq* last(const std::string& path) { for (size_t k = log.size(); k--;) if (log[k].path.find(path) != std::string::npos) return &log[k]; return nullptr; }
+    void login(const std::string& nick = "Ana") { on("POST /auth/v1/token", {{200, session("r1")}}); on("GET /rest/v1/profiles", {{200, nick.empty() ? "[]" : "[{\"nickname\":\"" + nick + "\",\"avatar_path\":null}]"}}); c.signIn("ana@exemplo.com", "senha1234"); }
+};
+
+int main() {
+    std::cout << "== conta: texto\n";
+    CHECK(jsonStr("a\"b\\c\n\x01") == "\"a\\\"b\\\\c\\n\\u0001\"", "escapes: " << jsonStr("a\"b\\c\n\x01"));
+    CHECK(parseJson(jsonStr("ção \"x\"\t")).s == "ção \"x\"\t", "ida e volta");
+    CHECK(validEmail("ana@exemplo.com") && validEmail("a.b+c@x.co"), "e-mails bons");
+    for (auto s : {"", "ana", "ana@", "@x.com", "a@b", "a b@x.com", "a@x..com", "a@x.com.", "a@@x.com"}) CHECK(!validEmail(s), "e-mail ruim aceito: " << s);
+    CHECK(validNick("Ana_99") && validNick("abc") && validNick(std::string(20, 'a')), "apelidos bons");
+    for (auto s : {"", "ab", "com espaco", "a-b-c", "joão"}) CHECK(!validNick(s), "apelido ruim aceito: " << s);
+    CHECK(!validNick(std::string(21, 'a')), "apelido longo aceito");
+    CHECK(onlyDigits(" 1234 5678\r\n") == "12345678", "codigo colado com espacos");
+    { Account a{"u1", "ana@exemplo.com", "Ana", "u1/avatar.jpg", "r\"1"}, b; CHECK(unpackAccount(packAccount(a), b) && b.id == a.id && b.email == a.email && b.nick == a.nick && b.avatar == a.avatar && b.refresh == a.refresh, "guarda e le a conta");
+      CHECK(!unpackAccount("lixo", b) && !unpackAccount("{}", b), "arquivo estragado e recusado"); }
+
+    std::cout << "== conta: erros do servidor\n";
+    struct { int st; const char *code, *want; } e[] = {{400, "invalid_credentials", "bad_login"}, {400, "email_not_confirmed", "not_confirmed"}, {422, "user_already_exists", "email_taken"}, {422, "weak_password", "weak_password"},
+        {422, "same_password", "same_password"}, {403, "otp_expired", "bad_code"}, {429, "over_email_send_rate_limit", "wait"}, {429, "over_request_rate_limit", "wait"}, {400, "email_address_invalid", "bad_email"},
+        {400, "refresh_token_not_found", "signed_out"}, {403, "session_not_found", "signed_out"}, {403, "bad_jwt", "signed_out"}, {400, "user_banned", "blocked"}, {500, "unexpected_failure", "server"}};
+    for (auto& x : e) CHECK(apiError(err(x.st, x.code)) == x.want, x.code << " -> " << apiError(err(x.st, x.code)));
+    CHECK(apiError({0, ""}) == "offline", "sem internet"); CHECK(apiError({200, ""}).empty() && apiError({204, ""}).empty(), "sucesso");
+    CHECK(apiError({429, "<html>"}) == "wait" && apiError({502, "<html>"}) == "server", "resposta que nao e JSON");
+    CHECK(apiError({409, "{\"code\":\"23505\",\"message\":\"duplicate key value violates unique constraint \\\"profiles_nickname\\\"\"}"}) == "nick_taken", "apelido em uso");
+    CHECK(apiError({400, "{\"code\":\"23514\"}"}) == "bad_nick", "apelido fora da regra");
+    CHECK(apiError({401, "{\"code\":\"PGRST303\"}"}) == "signed_out", "token vencido");
+    CHECK(apiError({400, "{\"code\":\"invalid_credentials\",\"message\":\"x\"}"}) == "bad_login", "formato novo do erro");
+
+    std::cout << "== conta: criar\n";
+    { Fake f; f.on("POST /auth/v1/signup", {{200, "{\"id\":\"u1\",\"identities\":[{\"id\":\"1\"}]}"}});
+      CHECK(f.c.signUp("ana@exemplo.com", "senha1234", "pt").empty() && !f.c.signedIn(), "envia o codigo e ainda nao entra");
+      auto q = f.last("signup"); Json j = parseJson(q->body);
+      CHECK(j["email"].s == "ana@exemplo.com" && j["password"].s == "senha1234" && j["data"]["lang"].s == "pt", "corpo do pedido: " << q->body);
+      CHECK(q->headers.at("apikey") == "chave" && !q->headers.count("Authorization"), "chave publica no lugar certo");
+      f.on("POST /auth/v1/verify", {err(403, "otp_expired"), {200, session("r1")}}); f.on("PUT /auth/v1/user", {err(422, "same_password")}); f.on("GET /rest/v1/profiles", {{200, "[]"}});
+      CHECK(f.c.confirmSignUp("ana@exemplo.com", "00000000", "senha1234") == "bad_code" && !f.c.signedIn(), "codigo errado");
+      CHECK(f.c.confirmSignUp("ana@exemplo.com", "12345678", "senha1234").empty() && f.c.signedIn() && f.c.me.nick.empty(), "codigo certo entra, sem perfil ainda");
+      CHECK(parseJson(f.last("verify")->body)["type"].s == "signup", "tipo do codigo"); CHECK(!f.saved.empty() && f.saved.back().refresh == "r1" && f.saved.back().email == "ana@exemplo.com", "guarda a sessao");
+      CHECK(parseJson(f.last("auth/v1/user")->body)["password"].s == "senha1234", "a senha que vale e a digitada por ultimo"); }
+    { Fake f; f.on("POST /auth/v1/signup", {{200, "{\"id\":\"x\",\"identities\":[]}"}}); CHECK(f.c.signUp("ana@exemplo.com", "senha1234", "pt") == "email_taken", "e-mail que ja tem conta"); }
+    { Fake f; CHECK(f.c.signUp("ana", "senha1234", "pt") == "bad_email" && f.c.signUp("ana@exemplo.com", "1234567", "pt") == "weak_password" && f.log.empty(), "confere antes de usar a rede"); }
+    { Fake f; CHECK(f.c.confirmSignUp("ana@exemplo.com", "1234", "senha1234") == "bad_code" && f.log.empty(), "codigo incompleto nem sai"); }
+
+    std::cout << "== conta: entrar\n";
+    { Fake f; f.login(); CHECK(f.c.signedIn() && f.c.me.nick == "Ana" && f.c.me.id == "u1", "entra e le o perfil");
+      CHECK(f.last("profiles")->path.find("id=eq.u1") != std::string::npos && f.last("profiles")->headers.at("Authorization") == "Bearer acc-r1", "le so o proprio perfil"); }
+    { Fake f; f.on("POST /auth/v1/token", {err(400, "invalid_credentials")}); CHECK(f.c.signIn("ana@exemplo.com", "errada12") == "bad_login" && !f.c.signedIn() && f.saved.empty(), "senha errada"); }
+    { Fake f; f.on("POST /auth/v1/token", {{200, "<html>portal do wifi</html>"}}); CHECK(f.c.signIn("ana@exemplo.com", "senha1234") == "server" && !f.c.signedIn(), "pagina de login do wifi nao e sessao"); }
+    { Fake f; f.on("POST /auth/v1/token", {{200, session("r1")}}); f.on("GET /rest/v1/profiles", {{0, ""}}); CHECK(f.c.signIn("ana@exemplo.com", "senha1234") == "offline" && f.c.signedIn(), "caiu a internet depois de entrar: a sessao fica"); }
+
+    std::cout << "== conta: senha esquecida e troca\n";
+    { Fake f; f.on("POST /auth/v1/recover", {{200, "{}"}}); f.on("POST /auth/v1/verify", {{200, session("r5")}}); f.on("GET /rest/v1/profiles", {{200, "[]"}}); f.on("PUT /auth/v1/user", {err(422, "same_password"), {200, "{}"}}); f.on("POST /auth/v1/logout", {{204, ""}});
+      CHECK(f.c.recover("ana@exemplo.com").empty(), "pede o codigo"); CHECK(f.c.confirmRecover("ana@exemplo.com", "1234 5678").empty() && parseJson(f.last("verify")->body)["type"].s == "recovery" && parseJson(f.last("verify")->body)["token"].s == "12345678", "confirma o codigo");
+      CHECK(f.c.setPassword("senha1234") == "same_password" && f.count("logout") == 0, "senha repetida"); CHECK(f.c.setPassword("outra1234").empty() && f.last("logout")->path.find("scope=others") != std::string::npos, "troca e sai dos outros PCs"); }
+    { Fake f; f.login(); f.on("POST /auth/v1/token", {err(400, "invalid_credentials")}); f.on("PUT /auth/v1/user", {{200, "{}"}});
+      CHECK(f.c.changePassword("errada12", "outra1234") == "bad_login" && f.count("auth/v1/user") == 0 && f.c.signedIn(), "senha atual errada nao troca nem sai"); }
+
+    std::cout << "== conta: sessao guardada\n";
+    { Fake f; f.c.me = {"u1", "ana@exemplo.com", "Ana", "", "r1"}; f.on("POST /auth/v1/token", {{200, session("r2")}}); f.on("GET /rest/v1/profiles", {{200, "[{\"nickname\":\"Ana2\",\"avatar_path\":\"u1/avatar.jpg\"}]"}});
+      CHECK(f.c.resume().empty() && f.c.me.refresh == "r2" && f.c.me.nick == "Ana2" && f.c.me.avatar == "u1/avatar.jpg", "renova e atualiza o perfil"); CHECK(f.saved.front().refresh == "r2", "guarda o token novo antes de qualquer outra coisa"); }
+    { Fake f; f.c.me = {"u1", "ana@exemplo.com", "Ana", "", "r1"}; f.on("POST /auth/v1/token", {{0, ""}}); CHECK(f.c.resume() == "offline" && f.c.signedIn() && f.c.me.nick == "Ana" && f.saved.empty(), "sem internet continua conectado"); }
+    { Fake f; f.c.me = {"u1", "ana@exemplo.com", "Ana", "", "r1"}; f.on("POST /auth/v1/token", {{503, ""}}); CHECK(f.c.resume() == "server" && f.c.signedIn(), "servidor fora do ar nao desconecta"); }
+    { Fake f; f.c.me = {"u1", "ana@exemplo.com", "Ana", "", "r1"}; f.on("POST /auth/v1/token", {err(400, "refresh_token_not_found")}); CHECK(f.c.resume() == "signed_out" && !f.c.signedIn() && f.saved.back().refresh.empty(), "sessao encerrada: apaga do PC"); }
+    { Fake f; CHECK(f.c.resume() == "signed_out" && f.log.empty(), "sem conta nao usa a rede"); }
+    { Fake f; f.login(); f.t += 3590; f.on("POST /auth/v1/token", {{200, session("r2")}}); f.on("PATCH /rest/v1/profiles", {{204, ""}}); CHECK(f.c.saveNick("Bia").empty() && f.last("profiles")->headers.at("Authorization") == "Bearer acc-r2", "renova o token perto de vencer"); }
+    { Fake f; f.login(); f.on("POST /auth/v1/token", {{200, session("r2")}}); f.on("PATCH /rest/v1/profiles", {{401, "{\"code\":\"PGRST303\"}"}, {204, ""}}); CHECK(f.c.saveNick("Bia").empty() && f.c.me.refresh == "r2", "token recusado: renova e tenta mais uma vez"); }
+
+    std::cout << "== conta: perfil\n";
+    { Fake f; f.login(""); f.on("POST /rest/v1/profiles", {{409, "{\"code\":\"23505\",\"message\":\"profiles_nickname\"}"}, {201, ""}});
+      CHECK(f.c.saveNick("a b") == "bad_nick" && f.c.saveNick("Ana") == "nick_taken" && f.c.me.nick.empty(), "apelido ruim ou em uso"); CHECK(f.c.saveNick("Ana9").empty() && f.c.me.nick == "Ana9" && f.saved.back().nick == "Ana9", "cria o perfil"); }
+    { Fake f; f.login(""); f.on("POST /rest/v1/profiles", {{409, "{\"code\":\"23505\",\"message\":\"duplicate key value violates unique constraint \\\"profiles_pkey\\\"\"}"}}); f.on("PATCH /rest/v1/profiles", {{204, ""}});
+      CHECK(f.c.saveNick("Ana9").empty() && f.c.me.nick == "Ana9", "perfil ja criado em outro PC: so atualiza"); }
+    { Fake f; f.login(); f.on("POST /storage/v1/object/avatars/u1/avatar.jpg", {{200, "{}"}}); f.on("PATCH /rest/v1/profiles", {{204, ""}});
+      CHECK(f.c.savePhoto(std::string(PHOTO_MAX + 1, 'x')) == "photo_too_big" && f.count("storage") == 0, "foto grande nem sai");
+      CHECK(f.c.savePhoto("jpeg").empty() && f.c.me.avatar == "u1/avatar.jpg", "envia a foto"); auto q = f.last("storage"); CHECK(q->body == "jpeg" && q->headers.at("Content-Type") == "image/jpeg" && q->headers.at("x-upsert") == "true", "troca a foto antiga"); }
+    { Fake f; f.login(); f.c.me.avatar = "u1/avatar.jpg"; f.on("GET /storage/v1/object/public/avatars/u1/avatar.jpg", {{200, "bytes"}}); std::string b; CHECK(f.c.fetchPhoto(b).empty() && b == "bytes" && !f.last("storage")->headers.count("Authorization"), "baixa a foto"); }
+
+    std::cout << "== conta: sair e apagar\n";
+    { Fake f; f.login(); f.on("POST /auth/v1/logout", {{0, ""}}); f.c.signOut(); CHECK(!f.c.signedIn() && f.c.me.email.empty() && f.saved.back().refresh.empty() && f.last("logout")->path.find("scope=local") != std::string::npos, "sai mesmo sem internet"); }
+    { Fake f; f.login(); f.on("DELETE /storage/v1/object/avatars", {{200, "[]"}}); f.on("POST /rest/v1/rpc/delete_my_account", {{204, ""}});
+      f.on("POST /auth/v1/token", {err(400, "invalid_credentials"), {200, session("r3")}}); CHECK(f.c.deleteAccount("errada12") == "bad_login" && f.count("delete_my_account") == 0 && f.c.signedIn(), "senha errada nao apaga nada");
+      CHECK(f.c.deleteAccount("senha1234").empty() && !f.c.signedIn() && f.count("delete_my_account") == 1, "apaga a conta"); CHECK(f.last("object/avatars")->body.find("u1/avatar.jpg") != std::string::npos && f.last("object/avatars")->body.find("u1/avatar.png") != std::string::npos, "a foto vai junto"); }
+    { Fake f; f.login(); f.on("DELETE /storage/v1/object/avatars", {{500, ""}}); f.on("POST /rest/v1/rpc/delete_my_account", {{204, ""}}); CHECK(f.c.deleteAccount("senha1234") == "server" && f.c.signedIn() && f.count("delete_my_account") == 0, "se a foto nao sair, a conta fica"); }
+
+    std::cout << "\nconta: " << pass << " ok, " << fail << " falha(s)\n"; return fail ? 1 : 0;
+}

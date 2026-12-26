@@ -1434,6 +1434,631 @@ es Anotaste que le mandaste el código a {}.\n\nEsta lista es tuya: el juego no 
 fr Vous avez noté avoir envoyé le code à {}.\n\nCette liste est la vôtre : le jeu n'indique pas qui est dans la session. Voir qui est vraiment en ligne dépendra des profils, qui n'existent pas encore ici.\n\nVous avez changé le code ? Les personnes listées ont besoin du nouveau.
 de Du hast notiert, dass du den Code an {} geschickt hast.\n\nDas ist deine eigene Liste: Das Spiel zeigt nicht, wer in der Sitzung ist. Wer wirklich online ist, wird man erst mit Profilen sehen, die es in dieser App noch nicht gibt.\n\nCode geändert? Dann brauchen die Leute hier den neuen.
 
+# ------------------------------------------------------------ conta
+= Conta
+en Account
+es Cuenta
+fr Compte
+de Konto
+
+= Apelido, foto e senha da sua conta.
+en Your account's nickname, photo and password.
+es El apodo, la foto y la contraseña de tu cuenta.
+fr Le pseudo, la photo et le mot de passe de votre compte.
+de Spitzname, Foto und Passwort deines Kontos.
+
+= Opcional. Os mods e a sessão privada funcionam sem conta, e sem ela o app não usa a internet.
+en Optional. Mods and private sessions work without an account, and without one the app does not use the internet.
+es Opcional. Los mods y la sesión privada funcionan sin cuenta, y sin ella la app no usa internet.
+fr Facultatif. Les mods et la session privée fonctionnent sans compte, et sans lui l'application n'utilise pas Internet.
+de Optional. Mods und private Sitzungen funktionieren ohne Konto, und ohne Konto nutzt die App kein Internet.
+
+= ABRIR PERFIL
+en OPEN PROFILE
+es ABRIR PERFIL
+fr OUVRIR LE PROFIL
+de PROFIL ÖFFNEN
+
+= ENTRAR OU CRIAR CONTA
+en SIGN IN OR CREATE ACCOUNT
+es ENTRAR O CREAR CUENTA
+fr SE CONNECTER OU CRÉER UN COMPTE
+de ANMELDEN ODER KONTO ERSTELLEN
+
+= Imagens
+en Images
+es Imágenes
+fr Images
+de Bilder
+
+= Escolha a sua foto
+en Choose your photo
+es Elige tu foto
+fr Choisissez votre photo
+de Wähle dein Foto
+
+= SEM PERFIL
+en NO PROFILE
+es SIN PERFIL
+fr SANS PROFIL
+de KEIN PROFIL
+
+= Sem conexão com o servidor. Confira a internet e tente de novo.
+en No connection to the server. Check your internet and try again.
+es Sin conexión con el servidor. Revisa internet e inténtalo de nuevo.
+fr Pas de connexion au serveur. Vérifiez Internet et réessayez.
+de Keine Verbindung zum Server. Prüfe dein Internet und versuche es erneut.
+
+= Muitos pedidos seguidos. Espere um minuto e tente de novo.
+en Too many requests in a row. Wait a minute and try again.
+es Demasiadas solicitudes seguidas. Espera un minuto e inténtalo de nuevo.
+fr Trop de demandes à la suite. Attendez une minute et réessayez.
+de Zu viele Anfragen hintereinander. Warte eine Minute und versuche es erneut.
+
+= Confira o e-mail: ele não parece completo.
+en Check the email: it does not look complete.
+es Revisa el correo: no parece completo.
+fr Vérifiez l'e-mail : il semble incomplet.
+de Prüfe die E-Mail-Adresse: Sie scheint unvollständig zu sein.
+
+= Este e-mail já tem conta. Volte e escolha "Já tenho conta".
+en This email already has an account. Go back and choose "I have an account".
+es Este correo ya tiene cuenta. Vuelve y elige "Ya tengo cuenta".
+fr Cet e-mail a déjà un compte. Revenez et choisissez "J'ai déjà un compte".
+de Für diese E-Mail gibt es schon ein Konto. Geh zurück und wähle "Ich habe ein Konto".
+
+= E-mail ou senha incorretos.
+en Wrong email or password.
+es Correo o contraseña incorrectos.
+fr E-mail ou mot de passe incorrect.
+de E-Mail oder Passwort falsch.
+
+= Senha incorreta.
+en Wrong password.
+es Contraseña incorrecta.
+fr Mot de passe incorrect.
+de Falsches Passwort.
+
+= Falta confirmar o e-mail. Mandamos um código novo.
+en Your email is not confirmed yet. We sent a new code.
+es Falta confirmar el correo. Te enviamos un código nuevo.
+fr L'e-mail n'est pas encore confirmé. Nous avons envoyé un nouveau code.
+de Die E-Mail ist noch nicht bestätigt. Wir haben einen neuen Code geschickt.
+
+= A senha precisa ter pelo menos 8 caracteres.
+en The password needs at least 8 characters.
+es La contraseña debe tener al menos 8 caracteres.
+fr Le mot de passe doit comporter au moins 8 caractères.
+de Das Passwort braucht mindestens 8 Zeichen.
+
+= A senha nova é igual à atual. Escolha outra.
+en The new password is the same as the current one. Choose another.
+es La contraseña nueva es igual a la actual. Elige otra.
+fr Le nouveau mot de passe est identique à l'actuel. Choisissez-en un autre.
+de Das neue Passwort ist dasselbe wie das aktuelle. Wähle ein anderes.
+
+= Código errado ou vencido. Confira os 8 números ou peça outro.
+en Wrong or expired code. Check the 8 digits or ask for another.
+es Código incorrecto o caducado. Revisa los 8 números o pide otro.
+fr Code incorrect ou expiré. Vérifiez les 8 chiffres ou demandez-en un autre.
+de Code falsch oder abgelaufen. Prüfe die 8 Ziffern oder fordere einen neuen an.
+
+= O apelido precisa ter de 3 a 20 letras sem acento, números ou _.
+en The nickname needs 3 to 20 letters without accents, numbers or _.
+es El apodo debe tener de 3 a 20 letras sin acento, números o _.
+fr Le pseudo doit comporter de 3 à 20 lettres sans accent, chiffres ou _.
+de Der Spitzname braucht 3 bis 20 Buchstaben ohne Umlaute, Ziffern oder _.
+
+= Esse apelido já está em uso. Escolha outro.
+en That nickname is taken. Choose another.
+es Ese apodo ya está en uso. Elige otro.
+fr Ce pseudo est déjà pris. Choisissez-en un autre.
+de Dieser Spitzname ist schon vergeben. Wähle einen anderen.
+
+= A sua sessão terminou. Entre de novo.
+en You have been signed out. Sign in again.
+es Tu sesión terminó. Vuelve a entrar.
+fr Vous avez été déconnecté. Reconnectez-vous.
+de Du wurdest abgemeldet. Melde dich wieder an.
+
+= Esta conta está bloqueada.
+en This account is blocked.
+es Esta cuenta está bloqueada.
+fr Ce compte est bloqué.
+de Dieses Konto ist gesperrt.
+
+= A foto ficou grande demais. Escolha outra.
+en The photo is too large. Choose another.
+es La foto es demasiado grande. Elige otra.
+fr La photo est trop volumineuse. Choisissez-en une autre.
+de Das Foto ist zu groß. Wähle ein anderes.
+
+= O servidor não respondeu como esperado. Tente de novo daqui a pouco.
+en The server did not answer as expected. Try again in a little while.
+es El servidor no respondió como se esperaba. Inténtalo de nuevo en un rato.
+fr Le serveur n'a pas répondu comme prévu. Réessayez dans un moment.
+de Der Server hat nicht wie erwartet geantwortet. Versuche es gleich noch einmal.
+
+= CRIAR CONTA
+en CREATE ACCOUNT
+es CREAR CUENTA
+fr CRÉER UN COMPTE
+de KONTO ERSTELLEN
+
+= CÓDIGO DO E-MAIL
+en EMAIL CODE
+es CÓDIGO DEL CORREO
+fr CODE REÇU PAR E-MAIL
+de CODE AUS DER E-MAIL
+
+= SEU PERFIL
+en YOUR PROFILE
+es TU PERFIL
+fr VOTRE PROFIL
+de DEIN PROFIL
+
+= ENTRAR
+en SIGN IN
+es ENTRAR
+fr CONNEXION
+de ANMELDEN
+
+= SENHA NOVA
+en NEW PASSWORD
+es CONTRASEÑA NUEVA
+fr NOUVEAU MOT DE PASSE
+de NEUES PASSWORT
+
+= PERFIL
+en PROFILE
+es PERFIL
+fr PROFIL
+de PROFIL
+
+= APELIDO
+en NICKNAME
+es APODO
+fr PSEUDO
+de SPITZNAME
+
+= TROCAR SENHA
+en CHANGE PASSWORD
+es CAMBIAR CONTRASEÑA
+fr CHANGER LE MOT DE PASSE
+de PASSWORT ÄNDERN
+
+= APAGAR CONTA
+en DELETE ACCOUNT
+es BORRAR CUENTA
+fr SUPPRIMER LE COMPTE
+de KONTO LÖSCHEN
+
+= CONTA
+en ACCOUNT
+es CUENTA
+fr COMPTE
+de KONTO
+
+= Mostrar senha
+en Show password
+es Mostrar contraseña
+fr Afficher le mot de passe
+de Passwort anzeigen
+
+= Mostra na tela as letras da senha.
+en Shows the letters of the password on screen.
+es Muestra en pantalla las letras de la contraseña.
+fr Affiche à l'écran les lettres du mot de passe.
+de Zeigt die Zeichen des Passworts auf dem Bildschirm.
+
+= Mandar outro código
+en Send another code
+es Enviar otro código
+fr Envoyer un autre code
+de Neuen Code schicken
+
+= O código novo substitui o anterior.
+en The new code replaces the previous one.
+es El código nuevo sustituye al anterior.
+fr Le nouveau code remplace le précédent.
+de Der neue Code ersetzt den vorherigen.
+
+= De 3 a 20 letras sem acento, números ou _. É por ele que os seus amigos vão achar você.
+en 3 to 20 letters without accents, numbers or _. It is how your friends will find you.
+es De 3 a 20 letras sin acento, números o _. Con él te encontrarán tus amigos.
+fr De 3 à 20 lettres sans accent, chiffres ou _. C'est grâce à lui que vos amis vous trouveront.
+de 3 bis 20 Buchstaben ohne Umlaute, Ziffern oder _. So werden dich deine Freunde finden.
+
+= Pelo menos 8 caracteres. Use uma senha que você não usa em outros sites.
+en At least 8 characters. Use a password you do not use on other sites.
+es Al menos 8 caracteres. Usa una contraseña que no uses en otros sitios.
+fr Au moins 8 caractères. Utilisez un mot de passe que vous n'utilisez pas sur d'autres sites.
+de Mindestens 8 Zeichen. Nimm ein Passwort, das du auf keiner anderen Website benutzt.
+
+= A foto é cortada em um quadrado e reduzida. Ela é pública: quem tiver o endereço dela consegue ver.
+en The photo is cropped to a square and made smaller. It is public: anyone with its address can see it.
+es La foto se recorta en un cuadrado y se reduce. Es pública: quien tenga su dirección puede verla.
+fr La photo est recadrée en carré et réduite. Elle est publique : toute personne ayant son adresse peut la voir.
+de Das Foto wird quadratisch zugeschnitten und verkleinert. Es ist öffentlich: Wer seine Adresse hat, kann es sehen.
+
+= Mandamos um código de 8 números para {}. Ele vale por 1 hora.\n\nSe não chegar em alguns minutos, olhe a caixa de spam.
+en We sent an 8-digit code to {}. It is valid for 1 hour.\n\nIf it does not arrive in a few minutes, check your spam folder.
+es Enviamos un código de 8 números a {}. Vale durante 1 hora.\n\nSi no llega en unos minutos, mira la carpeta de spam.
+fr Nous avons envoyé un code à 8 chiffres à {}. Il est valable 1 heure.\n\nS'il n'arrive pas d'ici quelques minutes, regardez dans les spams.
+de Wir haben einen 8-stelligen Code an {} geschickt. Er gilt 1 Stunde.\n\nFalls er nach ein paar Minuten nicht da ist, sieh im Spam-Ordner nach.
+
+= Criar conta
+en Create account
+es Crear cuenta
+fr Créer un compte
+de Konto erstellen
+
+= Escolha um apelido e uma foto. A conta vai servir para adicionar amigos, ver quem está online e chamar para a sessão privada sem passar o código. Essas partes chegam nas próximas versões.\n\nEla é opcional: os mods e a sessão privada funcionam sem conta.
+en Choose a nickname and a photo. The account will let you add friends, see who is online and invite people to your private session without sharing the code. Those parts are coming in the next versions.\n\nIt is optional: mods and private sessions work without an account.
+es Elige un apodo y una foto. La cuenta servirá para añadir amigos, ver quién está en línea e invitar a la sesión privada sin pasar el código. Esas partes llegarán en las próximas versiones.\n\nEs opcional: los mods y la sesión privada funcionan sin cuenta.
+fr Choisissez un pseudo et une photo. Le compte servira à ajouter des amis, à voir qui est en ligne et à inviter dans la session privée sans donner le code. Ces fonctions arriveront dans les prochaines versions.\n\nIl est facultatif : les mods et la session privée fonctionnent sans compte.
+de Wähle einen Spitznamen und ein Foto. Mit dem Konto kannst du später Freunde hinzufügen, sehen, wer online ist, und in die private Sitzung einladen, ohne den Code weiterzugeben. Das kommt in den nächsten Versionen.\n\nEs ist optional: Mods und private Sitzungen funktionieren ohne Konto.
+
+= Já tenho conta
+en I have an account
+es Ya tengo cuenta
+fr J'ai déjà un compte
+de Ich habe ein Konto
+
+= Entre com o e-mail e a senha da sua conta do DeadEye Launcher.
+en Sign in with the email and password of your DeadEye Launcher account.
+es Entra con el correo y la contraseña de tu cuenta de DeadEye Launcher.
+fr Connectez-vous avec l'e-mail et le mot de passe de votre compte DeadEye Launcher.
+de Melde dich mit E-Mail und Passwort deines DeadEye-Launcher-Kontos an.
+
+= Continuar sem conta
+en Continue without an account
+es Seguir sin cuenta
+fr Continuer sans compte
+de Ohne Konto weiter
+
+= O app continua sem usar a internet. Dá para criar a conta depois, na aba AJUSTES.
+en The app keeps working without the internet. You can create an account later, in the SETTINGS tab.
+es La app sigue sin usar internet. Puedes crear la cuenta después, en la pestaña AJUSTES.
+fr L'application continue sans utiliser Internet. Vous pourrez créer un compte plus tard, dans l'onglet OPTIONS.
+de Die App nutzt weiterhin kein Internet. Du kannst das Konto später im Tab OPTIONEN erstellen.
+
+= E-mail
+en Email
+es Correo
+fr E-mail
+de E-Mail
+
+= Serve para entrar e recuperar a senha. As outras pessoas não veem o seu e-mail.
+en Used to sign in and recover your password. Other people do not see your email.
+es Sirve para entrar y recuperar la contraseña. Las demás personas no ven tu correo.
+fr Il sert à se connecter et à récupérer le mot de passe. Les autres ne voient pas votre e-mail.
+de Zum Anmelden und zum Zurücksetzen des Passworts. Andere sehen deine E-Mail-Adresse nicht.
+
+= Senha
+en Password
+es Contraseña
+fr Mot de passe
+de Passwort
+
+= Mandamos um código para o seu e-mail, para confirmar que ele é seu. A senha não fica guardada neste computador.
+en We send a code to your email to confirm it is yours. The password is not saved on this computer.
+es Enviamos un código a tu correo para confirmar que es tuyo. La contraseña no se guarda en este ordenador.
+fr Nous envoyons un code à votre e-mail pour confirmer qu'il est bien à vous. Le mot de passe n'est pas enregistré sur cet ordinateur.
+de Wir schicken einen Code an deine E-Mail, um zu bestätigen, dass sie dir gehört. Das Passwort wird nicht auf diesem Computer gespeichert.
+
+= Código
+en Code
+es Código
+fr Code
+de Code
+
+= Confirmar
+en Confirm
+es Confirmar
+fr Confirmer
+de Bestätigen
+
+= Apelido
+en Nickname
+es Apodo
+fr Pseudo
+de Spitzname
+
+= Escolher foto
+en Choose photo
+es Elegir foto
+fr Choisir une photo
+de Foto wählen
+
+= OPCIONAL
+en OPTIONAL
+es OPCIONAL
+fr FACULTATIF
+de OPTIONAL
+
+= ESCOLHIDA
+en CHOSEN
+es ELEGIDA
+fr CHOISIE
+de GEWÄHLT
+
+= Salvar perfil
+en Save profile
+es Guardar perfil
+fr Enregistrer le profil
+de Profil speichern
+
+= Dá para trocar o apelido e a foto depois.
+en You can change the nickname and the photo later.
+es Puedes cambiar el apodo y la foto después.
+fr Vous pourrez changer le pseudo et la photo plus tard.
+de Spitzname und Foto kannst du später ändern.
+
+= O e-mail da sua conta.
+en Your account's email.
+es El correo de tu cuenta.
+fr L'e-mail de votre compte.
+de Die E-Mail-Adresse deines Kontos.
+
+= A senha do DeadEye Launcher, não a da Rockstar.
+en Your DeadEye Launcher password, not your Rockstar one.
+es La contraseña de DeadEye Launcher, no la de Rockstar.
+fr Le mot de passe de DeadEye Launcher, pas celui de Rockstar.
+de Das Passwort für DeadEye Launcher, nicht das von Rockstar.
+
+= Entrar
+en Sign in
+es Entrar
+fr Se connecter
+de Anmelden
+
+= Você continua conectado neste computador até sair da conta.
+en You stay signed in on this computer until you sign out.
+es Sigues conectado en este ordenador hasta que cierres la sesión.
+fr Vous restez connecté sur cet ordinateur jusqu'à ce que vous vous déconnectiez.
+de Du bleibst auf diesem Computer angemeldet, bis du dich abmeldest.
+
+= Esqueci a senha
+en I forgot my password
+es Olvidé la contraseña
+fr Mot de passe oublié
+de Passwort vergessen
+
+= Mandamos um código para o seu e-mail e você escolhe outra senha.
+en We send a code to your email and you choose another password.
+es Enviamos un código a tu correo y eliges otra contraseña.
+fr Nous envoyons un code à votre e-mail et vous choisissez un autre mot de passe.
+de Wir schicken einen Code an deine E-Mail und du wählst ein neues Passwort.
+
+= Mandar código
+en Send code
+es Enviar código
+fr Envoyer le code
+de Code schicken
+
+= Se este e-mail tiver conta, o código chega em alguns minutos.
+en If this email has an account, the code arrives in a few minutes.
+es Si este correo tiene cuenta, el código llega en unos minutos.
+fr Si cet e-mail a un compte, le code arrive d'ici quelques minutes.
+de Wenn es zu dieser E-Mail ein Konto gibt, kommt der Code in ein paar Minuten.
+
+= Senha nova
+en New password
+es Contraseña nueva
+fr Nouveau mot de passe
+de Neues Passwort
+
+= Salvar senha
+en Save password
+es Guardar contraseña
+fr Enregistrer le mot de passe
+de Passwort speichern
+
+= Os outros computadores saem da conta.
+en Your other computers are signed out.
+es Los demás ordenadores salen de la cuenta.
+fr Les autres ordinateurs sont déconnectés du compte.
+de Deine anderen Computer werden abgemeldet.
+
+= Foto
+en Photo
+es Foto
+fr Photo
+de Foto
+
+= Para trocar a senha, você confirma a atual.
+en To change the password, you confirm the current one.
+es Para cambiar la contraseña, confirmas la actual.
+fr Pour changer le mot de passe, vous confirmez l'actuel.
+de Um das Passwort zu ändern, bestätigst du das aktuelle.
+
+= Sair da conta
+en Sign out
+es Cerrar sesión
+fr Se déconnecter
+de Abmelden
+
+= A conta continua existindo. Para voltar, entre com o e-mail e a senha.
+en The account still exists. To come back, sign in with your email and password.
+es La cuenta sigue existiendo. Para volver, entra con el correo y la contraseña.
+fr Le compte continue d'exister. Pour revenir, connectez-vous avec l'e-mail et le mot de passe.
+de Das Konto bleibt bestehen. Zum Zurückkehren meldest du dich mit E-Mail und Passwort an.
+
+= Apagar conta
+en Delete account
+es Borrar cuenta
+fr Supprimer le compte
+de Konto löschen
+
+= Apaga do servidor o e-mail, o apelido, a foto e a lista de amigos. Os seus mods não mudam.
+en Deletes your email, nickname, photo and friends list from the server. Your mods do not change.
+es Borra del servidor el correo, el apodo, la foto y la lista de amigos. Tus mods no cambian.
+fr Supprime du serveur l'e-mail, le pseudo, la photo et la liste d'amis. Vos mods ne changent pas.
+de Löscht E-Mail, Spitznamen, Foto und Freundesliste vom Server. Deine Mods bleiben, wie sie sind.
+
+= Salvar apelido
+en Save nickname
+es Guardar apodo
+fr Enregistrer le pseudo
+de Spitznamen speichern
+
+= O apelido antigo fica livre para outra pessoa usar.
+en Your old nickname becomes free for someone else to use.
+es El apodo anterior queda libre para que otra persona lo use.
+fr L'ancien pseudo devient disponible pour quelqu'un d'autre.
+de Dein alter Spitzname wird für andere frei.
+
+= Senha atual
+en Current password
+es Contraseña actual
+fr Mot de passe actuel
+de Aktuelles Passwort
+
+= A senha que você usa hoje para entrar.
+en The password you use today to sign in.
+es La contraseña que usas hoy para entrar.
+fr Le mot de passe que vous utilisez aujourd'hui pour vous connecter.
+de Das Passwort, mit dem du dich heute anmeldest.
+
+= Digite a senha para confirmar que a conta é sua.
+en Type the password to confirm the account is yours.
+es Escribe la contraseña para confirmar que la cuenta es tuya.
+fr Saisissez le mot de passe pour confirmer que le compte est à vous.
+de Gib das Passwort ein, um zu bestätigen, dass es dein Konto ist.
+
+= Apagar para sempre
+en Delete forever
+es Borrar para siempre
+fr Supprimer définitivement
+de Endgültig löschen
+
+= Apaga do servidor o e-mail, o apelido, a foto e a lista de amigos. Não dá para desfazer.
+en Deletes your email, nickname, photo and friends list from the server. This cannot be undone.
+es Borra del servidor el correo, el apodo, la foto y la lista de amigos. No se puede deshacer.
+fr Supprime du serveur l'e-mail, le pseudo, la photo et la liste d'amis. C'est irréversible.
+de Löscht E-Mail, Spitznamen, Foto und Freundesliste vom Server. Das lässt sich nicht rückgängig machen.
+
+= Não consegui abrir essa imagem. Escolha um arquivo JPG ou PNG.
+en Could not open that image. Choose a JPG or PNG file.
+es No se pudo abrir esa imagen. Elige un archivo JPG o PNG.
+fr Impossible d'ouvrir cette image. Choisissez un fichier JPG ou PNG.
+de Das Bild lässt sich nicht öffnen. Wähle eine JPG- oder PNG-Datei.
+
+= Enviando a foto...
+en Sending the photo...
+es Enviando la foto...
+fr Envoi de la photo...
+de Foto wird gesendet...
+
+= Foto trocada.
+en Photo changed.
+es Foto cambiada.
+fr Photo changée.
+de Foto geändert.
+
+= Mandando o código...
+en Sending the code...
+es Enviando el código...
+fr Envoi du code...
+de Code wird geschickt...
+
+= Conferindo o código...
+en Checking the code...
+es Comprobando el código...
+fr Vérification du code...
+de Code wird geprüft...
+
+= Mandamos outro código.
+en We sent another code.
+es Enviamos otro código.
+fr Nous avons envoyé un autre code.
+de Wir haben einen neuen Code geschickt.
+
+= Entrando...
+en Signing in...
+es Entrando...
+fr Connexion...
+de Anmeldung läuft...
+
+= Salvando a senha...
+en Saving the password...
+es Guardando la contraseña...
+fr Enregistrement du mot de passe...
+de Passwort wird gespeichert...
+
+= Senha trocada.
+en Password changed.
+es Contraseña cambiada.
+fr Mot de passe changé.
+de Passwort geändert.
+
+= Salvando o perfil...
+en Saving the profile...
+es Guardando el perfil...
+fr Enregistrement du profil...
+de Profil wird gespeichert...
+
+= O apelido foi salvo, mas a foto não.
+en The nickname was saved, but the photo was not.
+es El apodo se guardó, pero la foto no.
+fr Le pseudo a été enregistré, mais pas la photo.
+de Der Spitzname wurde gespeichert, das Foto aber nicht.
+
+= Salvando o apelido...
+en Saving the nickname...
+es Guardando el apodo...
+fr Enregistrement du pseudo...
+de Spitzname wird gespeichert...
+
+= Apelido trocado.
+en Nickname changed.
+es Apodo cambiado.
+fr Pseudo changé.
+de Spitzname geändert.
+
+= Saindo...
+en Signing out...
+es Cerrando sesión...
+fr Déconnexion...
+de Abmeldung läuft...
+
+= Você saiu da conta.
+en You signed out.
+es Cerraste la sesión.
+fr Vous êtes déconnecté.
+de Du bist abgemeldet.
+
+= Apagando a conta...
+en Deleting the account...
+es Borrando la cuenta...
+fr Suppression du compte...
+de Konto wird gelöscht...
+
+= A conta foi apagada.
+en The account was deleted.
+es La cuenta se borró.
+fr Le compte a été supprimé.
+de Das Konto wurde gelöscht.
+
+= AVANÇAR
+en NEXT
+es SEGUIR
+fr CONTINUER
+de WEITER
+
+= PULAR
+en SKIP
+es OMITIR
+fr PASSER
+de ÜBERSPRINGEN
+
+= VOLTAR
+en BACK
+es VOLVER
+fr RETOUR
+de ZURÜCK
+
 # ============================================================ mensagens do nucleo (core/mmcore.cpp)
 [nucleo]
 = Pacote

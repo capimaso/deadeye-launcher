@@ -51,6 +51,12 @@ Create a session code, share it with your friends, and only people with the same
 
 This uses the `startup.meta` file, a method found by players. It is not a Rockstar feature, so use it at your own risk.
 
+### Create an account, if you want one
+
+An account is optional and gives you a nickname and a photo. It is the base for what comes next: friends, seeing who is online, and inviting people to your session without sharing the code. **Those parts are not ready yet.**
+
+Mods and private sessions work without an account.
+
 ### Use it in your language
 
 <img src="docs/img/languages.jpg" alt="The language screen, with flags for English, Brazilian Portuguese, Spanish, French and German" width="860">
@@ -60,10 +66,27 @@ English, Português (Brasil), Español, Français and Deutsch. The app asks the 
 ## What it never does
 
 - It does not read or change the game's memory.
-- It does not touch the game's network traffic, and the app itself never connects to the internet.
+- It does not touch the game's network traffic.
+- It does not connect to the internet unless you create an account or sign in.
 - It does not bypass any protection, and private sessions are blocked when the game looks like a pirated copy.
 - It does not ship third-party mods.
 - It does not delete files that it did not install.
+
+## Accounts and your data
+
+Without an account, the app makes no connections at all. With one, it talks only to the project's database, hosted on [Supabase](https://supabase.com/) in São Paulo, Brazil.
+
+| What | Where it is | Who can see it |
+| --- | --- | --- |
+| Email | On the server | You and the project's owner |
+| Password | On the server, stored only as a hash. Never saved on your PC | Nobody |
+| Nickname | On the server | Your friends, people in the same session, people you exchange invites or requests with, and the project's owner |
+| Photo | On the server, cropped to 256 x 256 and without its hidden data, such as location | Anyone who has its address |
+| Sign-in token | On your PC, encrypted by Windows for your user | You |
+
+**Delete account**, in your profile, removes the email, the nickname and the photo from the server.
+
+The key inside the app is public by design. What protects the data are the database rules, which you can read in [`docs/supabase.sql`](docs/supabase.sql).
 
 ## Install
 
@@ -92,7 +115,7 @@ This project is made with [Claude Code](https://claude.com/claude-code), Anthrop
 | English, Spanish, French and German text | Translated by AI, not yet reviewed by native speakers |
 | This README, the changelog and the release notes | Written by AI |
 
-**The app has no AI inside**, and it does not send your data anywhere.
+**The app has no AI inside.** What it sends, and only if you have an account, is listed in [Accounts and your data](#accounts-and-your-data).
 
 AI-written code can have mistakes that look right. That is why the part that touches your files has its own test suite, and why the source is open for anyone to check. If you find a bug or an odd translation, please [open an issue](https://github.com/capimaso/deadeye-launcher/issues).
 
@@ -115,6 +138,7 @@ Run the tests, which use a fake game and harmless packages (Python required):
 ```bash
 bash tests/run.sh
 python tests/check_lang.py
+python tests/test_telas_conta.py   # Windows only, after the build
 ```
 
 <details>
@@ -122,10 +146,11 @@ python tests/check_lang.py
 
 | Path | What is there |
 | --- | --- |
-| `core/` | Portable C++17 core: reads packages safely, plans, installs, stores, restores and recovers |
+| `core/` | Portable C++17 core: reads packages safely, plans, installs, stores, restores and recovers. Also the account logic |
 | `src/` | The Windows app, in plain Win32 and GDI |
 | `src/lang.txt` | Every translation, one block per sentence |
-| `tests/` | Core tests and the translation checker |
+| `docs/supabase.sql` | The account database and its access rules |
+| `tests/` | Core tests, account screens against a fake server, and the translation checker |
 
 The source comments and the internal docs are in Portuguese.
 

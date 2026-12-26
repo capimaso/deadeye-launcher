@@ -80,12 +80,12 @@ static void drawPicker(HDC dc, float open) {
     for (int k = 2; k >= 0; --k) { int pw = promptWidth(dc, lab[k], key[k]); x -= pw; gPickFoot[k] = {x - P(6), ym - P(15), x + pw + P(6), ym + P(15)};
         if (gHoverBtn == 300 + k) fillAlpha(dc, gPickFoot[k], C_RED, 190); drawPrompt(dc, x, ym, lab[k], key[k], C_WHITE); x -= P(26); }
 }
-static void firstRun(); static void initLog();
+static void firstRun(); static void initLog(); static void openConta(bool first); static void contaLang(); static std::wstring contaMark();
 static void pickLang(int l) {
     gLang = (Lang)l; saveLang(); bool first = gPickFirst; gPick = gPickFirst = false; gHoverBtn = -1;
     gLog.clear(); gLastRc = -1; if (first) initLog();
     rebuildAll(); aOpen.go(0, 1, 0.3); kick();   // refaz a lista: os textos dela sao guardados prontos
-    if (first) firstRun();
+    contaLang(); if (first) openConta(true);   // a tela da conta chama o firstRun() quando fecha
 }
 static void pickEsc() { if (gPickFirst) PostMessageW(gWnd, WM_CLOSE, 0, 0); else { gPick = false; gHoverBtn = -1; kick(); } }
 static void pickMove(int d) { gPickSel = (gPickSel + d + LANG_N) % LANG_N; kick(); }
@@ -113,4 +113,6 @@ static bool pickInput(UINT msg, WPARAM wp, LPARAM lp) {
 }
 static void buildSettingsItems() {
     gItems.push_back(Item{T(L"GERAL"), T(L"Idioma"), L"", K_LANG, nullptr, {{T(L"TROCAR IDIOMA"), "#idioma"}}, false, nullptr});
+    bool in = !contaMark().empty();
+    gItems.push_back(Item{nullptr, T(L"Conta"), in ? T(L"Apelido, foto e senha da sua conta.") : T(L"Opcional. Os mods e a sessão privada funcionam sem conta, e sem ela o app não usa a internet."), K_CONTA, nullptr, {{in ? T(L"ABRIR PERFIL") : T(L"ENTRAR OU CRIAR CONTA"), "#conta"}}, false, nullptr});
 }

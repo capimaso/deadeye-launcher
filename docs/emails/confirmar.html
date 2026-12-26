@@ -1,0 +1,13 @@
+{{ $lang := printf "%v" .Data.lang }}{{ $title := "CONFIRM YOUR EMAIL" }}{{ $text := "Type this code in DeadEye Launcher to finish creating your account:" }}{{ $foot := "The code expires in 1 hour. If you did not ask for it, ignore this email and do not share the code with anyone." }}
+{{ if eq $lang "pt" }}{{ $title = "CONFIRME SEU E-MAIL" }}{{ $text = "Digite este código no DeadEye Launcher para terminar de criar sua conta:" }}{{ $foot = "O código vale por 1 hora. Se não foi você que pediu, ignore este e-mail e não passe o código para ninguém." }}
+{{ else if eq $lang "es" }}{{ $title = "CONFIRMA TU CORREO" }}{{ $text = "Escribe este código en DeadEye Launcher para terminar de crear tu cuenta:" }}{{ $foot = "El código caduca en 1 hora. Si no lo has pedido tú, ignora este correo y no compartas el código con nadie." }}
+{{ else if eq $lang "fr" }}{{ $title = "CONFIRMEZ VOTRE E-MAIL" }}{{ $text = "Saisissez ce code dans DeadEye Launcher pour terminer la création de votre compte :" }}{{ $foot = "Le code expire dans 1 heure. Si vous ne l'avez pas demandé, ignorez cet e-mail et ne donnez le code à personne." }}
+{{ else if eq $lang "de" }}{{ $title = "BESTÄTIGE DEINE E-MAIL" }}{{ $text = "Gib diesen Code im DeadEye Launcher ein, um dein Konto fertig anzulegen:" }}{{ $foot = "Der Code ist 1 Stunde gültig. Wenn du ihn nicht angefordert hast, ignoriere diese E-Mail und gib den Code nicht weiter." }}
+{{ end }}<div style="background:#0e0c0b;padding:32px 16px;font-family:Georgia,serif">
+  <div style="max-width:440px;margin:0 auto;padding:28px;background:#1a1613;border-top:4px solid #b21816;color:#ece6da">
+    <h1 style="margin:0 0 16px;font-family:Impact,'Arial Narrow',sans-serif;font-weight:normal;font-size:24px;letter-spacing:1px">{{ $title }}</h1>
+    <p style="margin:0 0 20px;font-size:16px;line-height:1.5">{{ $text }}</p>
+    <p style="margin:0 0 20px;padding:14px;background:#0e0c0b;color:#ceb06c;text-align:center;font-family:Consolas,monospace;font-size:32px;letter-spacing:5px">{{ .Token }}</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#b4ab9b">{{ $foot }}</p>
+  </div>
+</div>
