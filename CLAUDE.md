@@ -48,6 +48,8 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - `src/convites.inc` — convite para a sessão (convidar, aceitar, recusar, tirar) e
   notificação do Windows (`notice`, ícone perto do relógio só enquanto há aviso). O código só vai para o servidor no primeiro convite; aceitar grava o `startup.meta`.
   `syncRoom` mantém iguais o código do servidor e o do jogo (`sessao-convite.txt`: conta, sessão e resumo do último código). Código digitado à mão nunca é apagado nem enviado.
+- Bandeja (`convites.inc`): X, Alt+F4 e Esc no Início chamam `hideWindow`; `gInTray` = janela escondida, sem desenho nem relógio de animação. `showWindow` volta, `quitApp` (menu do ícone, Fechar) é a única saída.
+  Abrir o exe de novo manda `WM_OPEN_APP`. Avisos saem do mesmo ícone (`NT_TRAY`).
 - `src/nuvem.inc` — parte do Windows da conta: WinHTTP, sessão cifrada (DPAPI, `conta.dat`) e foto (WIC, `foto.jpg`).
   Sem conta, o app não abre conexão nenhuma: manter assim.
 - `tools/make_logo.py` — desenha o logo do zero (olho com X) e grava `src/olho.inc` (contorno, usado no título por `eyeBmp`) e `src/app.ico`.
@@ -59,7 +61,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   desinstalar" (cópia por hardlink ou cópia verificada), restaurar exato, "desinstalar para sempre",
   diário de operação e recuperação após queda, detecção de cópia pirata, JSON mínimo.
 - `core/conta.*` — conta no Supabase sem depender da rede (quem envia é a função `http`). Devolve "" ou um código curto de erro.
-- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (173, abre o exe em `--shot` com o servidor falso
+- `tests/` — `test_conta.cpp` (142 verificações, roda no `run.sh`) e `test_telas_conta.py` (181, abre o exe em `--shot` com o servidor falso
   `nuvem_falsa.py`; só no Windows, depois do build). `run.sh` compila e roda `test_core.cpp` (185 verificações no Windows: pasta do jogo, importação,
   instalação, guardar/restaurar offline, falhas injetadas, jogo aberto, sessão privada, pirataria, mudança da pasta de dados).
   `supabase_test.sql`: permissões do banco; colar no SQL Editor do Supabase (termina em erro de propósito, com o
@@ -80,7 +82,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
   `--base <pasta>` (faz o papel do `%LOCALAPPDATA%`, para testar a mudança da pasta de dados).
   Rodar no Wine com `LANG=C.UTF-8` (sem isso o Wine não enxerga pastas com acento).
 
-- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`; fora das telas da conta: `aba:nome`, `pulso` (lê o servidor), `aviso` (clica no último aviso), `windows` (mostra um aviso de verdade), `numero:n` (número nas abas), `rockstar:pasta` (launcher falso), `adm:1` (finge app como administrador), `protegida:1` (pasta do jogo protegida), `launcher:normal` ou `launcher:admin` (launcher já aberto), `registro:chave|valor` (lê o registro como o app), `modo:online`, `botao:nome` (mods, amigos, ajustes, painel, copiar), `linha` (botão da linha escolhida), `passou` (o jogo fechou faz tempo), `olha`, `perfil`, `seleciona:nome`, `acao:n`, `colar:texto`, `ctrl:C`, `tempo:ms`, `quadro:ms` (liga as animações, anda o relógio e grava `<foto>.qN.bmp`), `mede:n` (ms por quadro), `move:x,y` (mouse), `varre` (mouse pela janela toda: anota onde o movimento não acaba)) e
+- Telas da conta: `--conta "passo"` (várias vezes: `abrir`, `abrir:primeira`, `digita:texto`, `tecla:ENTER`, `clica:n`, `foto:arquivo`, `tela:n`; fora das telas da conta: `aba:nome`, `pulso` (lê o servidor), `aviso` (clica no último aviso), `windows` (mostra um aviso de verdade), `numero:n` (número nas abas), `rockstar:pasta` (launcher falso), `adm:1` (finge app como administrador), `protegida:1` (pasta do jogo protegida), `launcher:normal` ou `launcher:admin` (launcher já aberto), `registro:chave|valor` (lê o registro como o app), `modo:online`, `botao:nome` (mods, amigos, ajustes, painel, copiar), `linha` (botão da linha escolhida), `fecha` (X), `icone` (clique no ícone da bandeja), `abre2` (abrir o exe de novo), `sair`, `passou` (o jogo fechou faz tempo), `olha`, `perfil`, `seleciona:nome`, `acao:n`, `colar:texto`, `ctrl:C`, `tempo:ms`, `quadro:ms` (liga as animações, anda o relógio e grava `<foto>.qN.bmp`), `mede:n` (ms por quadro), `move:x,y` (mouse), `varre` (mouse pela janela toda: anota onde o movimento não acaba)) e
   `--nuvem http://127.0.0.1:porta` (servidor falso). Sem `--nuvem`, o `--shot` não usa a internet; `--nuvem real` fala com o servidor de verdade.
 - `--check-header` também anota `NAO CABE` para texto que estoura o espaço: conferir nos cinco idiomas.
 - `python tests/check_lang.py` confere as traduções (frase faltando, sobrando, `{}` diferente); `--lista` mostra as que faltam.
@@ -97,7 +99,7 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - `%LOCALAPPDATA%\DeadEyeLauncher\` — `config.txt` (pasta do jogo), `idioma.txt` (sem ele, o app pergunta o idioma), `Mods\` (Pasta de mods),
   `dados\<id da instalação>\` (estado, desligados, cópia de restauração, configurações),
   `mods-guardados.txt` (trava lida pelo INSTALAR.bat), `sessao-convidados.txt`,
-  `sessao-convite.txt` (sessão com convite em que este PC está), `modo.txt` (História ou Online), `animacoes.txt` (só existe com as animações desligadas), `online-mods.txt` (mods que o JOGAR guardou),
+  `sessao-convite.txt` (sessão com convite em que este PC está), `modo.txt` (História ou Online), `animacoes.txt` (só existe com as animações desligadas), `bandeja.txt` (já explicou que o X não fecha o app), `online-mods.txt` (mods que o JOGAR guardou),
   `conta.dat` (sessão cifrada; só existe com conta), `foto.jpg` e `sem-conta.txt` (escolheu continuar sem conta: não perguntar de novo).
   Antes era `RDR2ModManager`: ao abrir, `mm::appDataRoot` muda o nome dela se a nova não existir (ou estiver vazia);
   se não conseguir, continua usando a antiga e tenta de novo na próxima vez. O app também reserva o mutex do nome
@@ -121,4 +123,5 @@ O dono é o Tiago (pt-BR). Responda sempre em português do Brasil.
 - Versão 0.5.0: botão JOGAR, Special Elite em todo o app (escolha do Tiago) e correções de segurança. No PC do Tiago o JOGAR não abriu o jogo: o `RDR2.exe` aberto direto caiu.
 - Versão 0.5.1: JOGAR abre pelo launcher da Rockstar, como administrador quando há mods em pasta protegida. O Tiago testou com o jogo de verdade e mods, e abriu. Steam e Epic continuam sem teste.
 - Versão 0.6.0: visual novo (aprovado pelo Tiago), animações e Online que guarda e devolve os mods sozinho. O Online só foi testado com jogo falso.
+- Versão 0.6.1: o X guarda o app na bandeja (pedido do Tiago). O menu do ícone não foi testado com o app como administrador.
 - Próximos passos em `docs/ROADMAP.md`.

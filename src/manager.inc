@@ -150,7 +150,7 @@ static void openModal(ModalKind k, const std::wstring& title, const std::wstring
     for (auto& r : gMBR) r = RECT{};
     aModal.go(aModal.val(), 1, .22); kick();
 }
-static void showFail();
+static void showFail(); static void backNotice(bool ok);
 static void info(const std::wstring& title, const std::wstring& text) { openModal(M_INFO, title, text, {{T(L"ENTENDI"), L"ENTER", B_OK}}); }
 
 // ------------------------------------------------------------ permissao de escrita na pasta do jogo
@@ -338,7 +338,7 @@ static void showFail() {   // na tela MODS a linha em vermelho fica no painel; n
 static void coreDone(CoreJob* j) {
     gRunning = false; mm::loadState(gL, gS); syncLock(); if (gS.mode != "guardado") clearAway(); auto after = std::move(gAfterCore); gAfterCore = nullptr;
     gLastRc = j->res.ok ? 0 : 1; gLog.clear();
-    if (j->res.msg == "#JOGO_MUDOU") { delete j; gLog.clear(); gLastRc = -1;
+    if (j->res.msg == "#JOGO_MUDOU") { delete j; if (after) backNotice(false); gLog.clear(); gLastRc = -1;
         openModal(M_RESTORE_CHANGED, T(L"O JOGO MUDOU"), T(L"O jogo mudou desde que os mods foram guardados (provável atualização). O ScriptHook e os plugins .asi podem não funcionar na versão nova até saírem versões novas deles.\n\nRestaurar mesmo assim?"), {{T(L"CANCELAR"), L"ENTER", B_CANCEL}, {T(L"RESTAURAR MESMO ASSIM"), L"R", B_RESTORE_ANYWAY}});
         rebuildAll(); kick(); return; }
     gLog.push_back(logLine(j->res.ok, j->res.msg));

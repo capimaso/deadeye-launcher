@@ -2,6 +2,25 @@
 
 Each version here becomes the description of its [release](https://github.com/capimaso/deadeye-launcher/releases).
 
+## 0.6.1
+
+Closing the window no longer closes the app. DeadEye stays next to the clock, so your mods still come back after you play Online.
+
+### Next to the clock
+
+- The **X**, <kbd>Alt</kbd>+<kbd>F4</kbd> and <kbd>Esc</kbd> on **Home** now hide the window and leave an icon near the clock. The first time, Windows shows a message that explains where the app went.
+- Click the icon to open the window again, on the same screen. Opening the `.exe` again does the same.
+- To exit, right-click the icon and choose **Exit**. If an operation is still running, the app opens the window and asks you to wait.
+- If you exit while your mods are stored for Online, they come back the next time you open DeadEye.
+
+### While the window is hidden
+
+- Your mods come back one minute after the game closes, as before, and Windows shows a message when they do. If something goes wrong, the message tells you to open the app and see why.
+- Notifications for friend requests and session invites keep working.
+- A hidden window is not drawn, so it uses almost no CPU.
+
+This version was tested with a fake copy of the game. Storing and bringing back mods for Online has not been tried with the real game yet.
+
 ## 0.6.0
 
 A new design for the whole app, and Online without the manual steps: **Play** stores your mods before the game opens and brings them back after you close it.

@@ -117,7 +117,7 @@ struct Say { std::wstring a, b; COLORREF dot; bool bad; };
 static Say barSay() {
     Say s{L"", L"", 0, false}; const std::wstring first = T(L"O launcher da Rockstar abre primeiro"); int ms = modsNow();
     if (gRunning) { s.a = gRunLabel; s.b = gLog.size() > 1 ? gLog.back() : T(L"Não feche esta janela"); while (!s.b.empty() && s.b[0] == L' ') s.b.erase(0, 1); return s; }
-    if (gGameOpen) { s.a = T(L"O jogo está aberto"); s.b = gAway && gSavedMode() ? T(L"Deixe esta janela aberta: seus mods voltam quando o jogo fechar") : T(L"Feche o jogo para mudar os mods ou a sessão"); return s; }
+    if (gGameOpen) { s.a = T(L"O jogo está aberto"); s.b = gAway && gSavedMode() ? T(L"Pode fechar a janela: seus mods voltam quando o jogo fechar") : T(L"Feche o jogo para mudar os mods ou a sessão"); return s; }
     if (!gHaveGame) { s.a = T(L"Falta a pasta do jogo"); s.b = T(L"Clique em JOGAR para escolher"); return s; }
     if (gMode == MODE_ONLINE) {
         s.a = gPrivate ? T(L"Online em sessão privada") : T(L"Online em sessão pública"); if (gPirate.pirate) { s.b = T(L"Esta cópia parece pirata: o Online não funciona"); s.bad = true; return s; }

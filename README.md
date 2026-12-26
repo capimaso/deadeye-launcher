@@ -46,7 +46,7 @@ On **Home**, choose **Story** or **Online** and click **Play**.
 - **Story** opens the game with your mods.
 - **Online** stores your mods first, checks that none are left in the game folder, and then opens the game. If that fails, the game does not open and the app says why.
 
-One minute after you close the game, your mods come back by themselves. Keep DeadEye open or minimized for that. If you closed it, they come back the next time you open it, or before the game starts when you play **Story**.
+One minute after you close the game, your mods come back by themselves. You can close the window: DeadEye stays next to the clock. If you exit the app, they come back the next time you open it, or before the game starts when you play **Story**.
 
 > [!NOTE]
 > Always start Online with **Play**. If you open the game another way after your mods come back, it opens with them. This automatic part passed the tests with a fake copy of the game, but has not been tried with the real one yet.
@@ -144,7 +144,7 @@ The app shows if a friend has a private session set up, but never the code. They
 
 Windows shows a notification when someone sends you a friend request or a session invite. Click it, and the app opens on that request or invite.
 
-This works while the app is open or minimized, and takes up to about 30 seconds. With the app closed there are no notifications.
+This works while the app is open, even with only the icon next to the clock, and takes up to about 30 seconds. After you exit the app there are no notifications.
 
 ### Create an account, if you want one
 
@@ -182,7 +182,7 @@ You can use the mouse or only the keyboard.
 | <kbd>P</kbd> | Open your profile, or sign in |
 | <kbd>Delete</kbd> | Uninstall the selected mod |
 | <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>X</kbd>, <kbd>V</kbd> | Copy, cut and paste in text boxes. On **Home**, with **Online** selected, <kbd>Ctrl</kbd>+<kbd>C</kbd> copies the session code |
-| <kbd>Esc</kbd> | Go back, cancel or exit |
+| <kbd>Esc</kbd> | Go back or cancel. On **Home**, hide the window |
 
 ## What it never does
 
@@ -234,9 +234,16 @@ Get-FileHash .\DeadEye-Launcher.exe -Algorithm SHA256
 ## Questions
 
 <details>
+<summary><b>How do I close the app?</b></summary>
+
+The **X** only hides the window. To exit, right-click the DeadEye icon next to the clock and choose **Exit**. Windows may keep the icon behind the small arrow there.
+
+</details>
+
+<details>
 <summary><b>How do I update the app?</b></summary>
 
-Close it, download the new `DeadEye-Launcher.exe` and use it in place of the old one. Your mods and settings stay, because they are in another folder. The app does not check for new versions by itself.
+Right-click the icon next to the clock and choose **Exit**. Then download the new `DeadEye-Launcher.exe` and use it in place of the old one. Your mods and settings stay, because they are in another folder. The app does not check for new versions by itself.
 
 </details>
 

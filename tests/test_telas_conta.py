@@ -262,8 +262,17 @@ def mouse():   # em nenhum lugar da janela o mouse parado pode deixar um movimen
     c = Cloud(); jogo("mo", ("vfs.asi", "dinput8.dll")); s = run(c, "mo", ["aba:ajustes", "quadro:0", "quadro:1500", "move:200,430", "quadro:20"]); check(s[-1]["mexe"] == "1", "a linha debaixo do mouse clareia aos poucos")
     for t in (["aba:ajustes"], ["aba:mods"], ["modo:online", "botao:painel"]): s = run(c, "mo", t + ["quadro:0", "varre"]); check(s[-1]["abriu"] == "0 " and s[-1]["mexe"] == "0", f"{t[-1]}: movimento sem fim com o mouse em {s[-1]['abriu']}")
 
+def bandeja():   # o X guarda o app perto do relogio; so o "Fechar" de la encerra
+    c = Cloud(); p = "bd"; s = run(c, p, ["aba:mods", "fecha", "fecha", "icone", "fecha", "sair"])
+    check([x["bandeja"] for x in s] == ["0", "2", "2", "0", "2", "0"], f"X esconde, o ícone abre, Fechar encerra: {[x['bandeja'] for x in s]}"); check(all("fechou" not in x["abriu"] for x in s[:5]) and s[5]["abriu"] == "0 fechou", "o X nunca encerra o app")
+    check("continua aberto" in s[1]["aviso"] and s[3]["aba"] == s[0]["aba"], f"explica onde o app ficou e volta na mesma tela: {s[1]['aviso']}"); check(os.path.exists(os.path.join(TMP, p, "bandeja.txt")) and run(c, p, ["fecha"])[0]["aviso"] == "", "explica só na primeira vez")
+    s = run(c, p, ["aba:inicio", "tecla:ESC", "tempo:60", "abre2"]); check([x["bandeja"] for x in s[2:]] == ["2", "0"], "Esc no Início também guarda, e abrir o exe de novo traz a janela de volta")
+    def novo(pc): jogo(pc, ("vfs.asi", "dinput8.dll")); return lambda: os.path.exists(os.path.join(TMP, "Jogo-" + pc, "vfs.asi"))
+    tem = novo("bd2"); s = run(c, "bd2", ["modo:online", "jogar", "abrir", "fecha", "jogo:1"]); fora = not tem(); check(s[3]["bandeja"] == "2" and s[3]["tela"] == FECHADA and fora, "escondido com os mods guardados: nenhuma janela aberta segura a volta deles")
+    s = run(c, "bd2", ["fecha", "jogo:1", "jogo:0", "passou", "icone"]); check(tem() and "Seus mods voltaram" in s[3]["aviso"] and s[4]["bandeja"] == "0", f"com o app na bandeja os mods voltam, e ele avisa: {s[3]['aviso']}"); check(not c.log, "nada disso usa a internet")
+
 with ThreadPoolExecutor(6) as ex:   # cada grupo tem o seu servidor e as suas pastas
-    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, convites, rostos, jogar, online, cliques, animacoes, mouse, logo, estado)]:
+    for f in [ex.submit(g) for g in (criar, perfil, esqueci, queda, senha_nao_salva, apagar, janela, amigos, convites, rostos, jogar, online, cliques, animacoes, mouse, logo, estado, bandeja)]:
         try: f.result()
         except Exception as e: bad.append(repr(e)); print("  FALHOU:", type(e).__name__, e)
 print(f"telas da conta: {ok} ok, {len(bad)} falha(s)"); sys.exit(bool(bad))

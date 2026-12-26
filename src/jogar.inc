@@ -16,6 +16,7 @@ static void setAway(int v) { gAway = v; std::ofstream f(awayFile(), std::ios::bi
 static void clearAway() { gAway = 0; std::error_code ec; fs::remove(awayFile(), ec); }
 static void loadAway() { std::ifstream f(awayFile(), std::ios::binary); std::string s; f >> s; gAway = s == "aberto" ? 2 : s == "esperando" ? 1 : 0; if (gAway && gHaveGame && gS.mode != "guardado") clearAway(); }
 static const double BACK_WAIT = 60;   // o jogo pode fechar e abrir de novo sozinho (troca de video): so devolve os mods depois de 1 min fechado
+static void backNotice(bool ok);
 static void gameLook() {
     bool on = gShotMode ? gTestGame : gameRunning();
     if (on != gGameOpen) { gGameOpen = on; gPlayAt = -100; gClosedAt = on ? -100 : now(); if (gWnd) InvalidateRect(gWnd, nullptr, FALSE); }
@@ -24,7 +25,7 @@ static void gameLook() {
 static void backMods() {   // o jogo fechou: devolve os mods que o JOGAR do Online guardou
     if (gRunning || gModal || !gHaveGame || !gWnd || pickerOpen() || contaOpen()) return;   // tenta de novo na proxima olhada
     if (gS.mode != "guardado") { clearAway(); return; }
-    gBackTried = true; doRestore(false, [](bool ok) { if (ok) toast(T(L"SEUS MODS VOLTARAM"), T(L"Para jogar o Online, abra sempre pelo JOGAR"), false); });
+    gBackTried = true; doRestore(false, [](bool ok) { if (ok) toast(T(L"SEUS MODS VOLTARAM"), T(L"Para jogar o Online, abra sempre pelo JOGAR"), false); backNotice(ok); }); if (gModal && !gRunning && gAway) backNotice(false);   // pergunta antes de comecar (permissao)
 }
 static const wchar_t* playText() { return gGameOpen ? T(L"JOGO ABERTO") : T(L"JOGAR"); }
 static bool openByDesktop(const std::wstring& file, const std::wstring& args, const std::wstring& dir, bool admin) {   // a area de trabalho do Windows abre, como num clique no atalho: o programa nao herda a permissao do app; admin = com a pergunta do Windows

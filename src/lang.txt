@@ -2449,11 +2449,11 @@ es El juego está abierto
 fr Le jeu est ouvert
 de Das Spiel läuft
 
-= Deixe esta janela aberta: seus mods voltam quando o jogo fechar
-en Keep this window open: your mods come back when the game closes
-es Deja esta ventana abierta: tus mods vuelven al cerrar el juego
-fr Gardez cette fenêtre ouverte : vos mods reviennent à la fermeture du jeu
-de Lass dieses Fenster offen: Deine Mods kommen zurück, wenn das Spiel endet
+= Pode fechar a janela: seus mods voltam quando o jogo fechar
+en You can close this window: your mods come back when the game closes
+es Puedes cerrar la ventana: tus mods vuelven al cerrar el juego
+fr Vous pouvez fermer la fenêtre : vos mods reviennent à la fermeture du jeu
+de Du kannst das Fenster schließen: Deine Mods kommen zurück, wenn das Spiel endet
 
 = Feche o jogo para mudar os mods ou a sessão
 en Close the game to change mods or the session
@@ -2652,6 +2652,48 @@ en Open
 es Abrir
 fr Ouvrir
 de Öffnen
+
+= Fechar
+en Exit
+es Salir
+fr Quitter
+de Beenden
+
+= O DeadEye continua aberto
+en DeadEye is still running
+es DeadEye sigue abierto
+fr DeadEye est toujours ouvert
+de DeadEye läuft weiter
+
+= Para fechar, clique com o botão direito no ícone perto do relógio.
+en To exit, right-click the icon near the clock.
+es Para salir, haz clic derecho en el icono junto al reloj.
+fr Pour quitter, faites un clic droit sur l'icône près de l'horloge.
+de Zum Beenden klicke mit der rechten Maustaste auf das Symbol neben der Uhr.
+
+= Seus mods voltaram
+en Your mods are back
+es Tus mods han vuelto
+fr Vos mods sont de retour
+de Deine Mods sind zurück
+
+= Tudo pronto para jogar a História.
+en Everything is ready to play Story.
+es Todo listo para jugar a la Historia.
+fr Tout est prêt pour jouer à l'Histoire.
+de Alles bereit für die Story.
+
+= Seus mods não voltaram
+en Your mods did not come back
+es Tus mods no han vuelto
+fr Vos mods ne sont pas revenus
+de Deine Mods sind nicht zurückgekommen
+
+= Abra o DeadEye para ver o motivo.
+en Open DeadEye to see why.
+es Abre DeadEye para ver el motivo.
+fr Ouvrez DeadEye pour voir pourquoi.
+de Öffne DeadEye, um den Grund zu sehen.
 
 = Alterar
 en Change

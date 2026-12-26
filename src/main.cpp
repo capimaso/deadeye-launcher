@@ -541,10 +541,10 @@ static bool contaBusy();
 static bool anyAnim() {
     return smoothNow() || now() - gToastStart < 3.3 || gRunning || contaBusy();
 }
-static bool gMoved = false;
+static bool gMoved = false, gInTray = false;   // gInTray: janela escondida, so com o icone perto do relogio
 static void kick() {
     InvalidateRect(gWnd, nullptr, FALSE);
-    if (!gTimer && anyAnim()) { SetTimer(gWnd, 1, 15, nullptr); gTimer = true; }
+    if (!gTimer && !gInTray && anyAnim()) { SetTimer(gWnd, 1, 15, nullptr); gTimer = true; }
 }
 
 // ============================================================ execucao do INSTALAR.bat
@@ -556,6 +556,7 @@ static bool gameRunning() {
 }
 #define WM_APP_LINE (WM_APP + 1)
 #define WM_APP_DONE (WM_APP + 2)
+static const UINT WM_OPEN_APP = RegisterWindowMessageW(L"DeadEyeLauncher_Abrir"), WM_TASKBAR = RegisterWindowMessageW(L"TaskbarCreated");   // abriram o exe de novo; o Explorer reiniciou e os icones sumiram
 struct RunCtx { HANDLE proc, rd; };
 static void emitLines(std::string& acc, bool flush) {
     size_t pos;
@@ -747,7 +748,10 @@ static bool modalClip(WPARAM key) {   // Ctrl+C, Ctrl+X e Ctrl+V; true = tratado
 
 // ============================================================ janela
 static void fadeOut();
+static bool unseen() { return gInTray || IsIconic(gWnd); }   // minimizada ou so na bandeja: nada para desenhar
 static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
+    if (msg == WM_OPEN_APP) { showWindow(); return 0; }
+    if (msg == WM_TASKBAR) { if (gInTray && !trayIcon()) showWindow(); return 0; }
     if (gPick && pickInput(msg, wp, lp)) return 0;
     if (!gPick && contaOpen() && contaInput(msg, wp, lp)) return 0;
     switch (msg) {
@@ -766,9 +770,9 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_ERASEBKGND: return 1;
     case WM_MOUSELEAVE: gHoverRow = -1; gHoverBtn = -1; gHot = NO_BTN; kick(); return 0;
     case WM_TIMER: {
-        if (wp == TIMER_GAME) { static int skip = 0; if (!IsIconic(h) || (gAway && ++skip % 3 == 0)) gameLook(); return 0; }   // minimizada, so olha se ha mods esperando para voltar
+        if (wp == TIMER_GAME) { static int skip = 0; if (!unseen() || (gAway && ++skip % 3 == 0)) gameLook(); return 0; }   // fora da vista, so olha se ha mods esperando para voltar
         if (wp == TIMER_BEAT) { friendsBeat(); return 0; } if (wp == TIMER_FIND) { findNow(); return 0; }
-        if (!anyAnim()) { KillTimer(h, 1); gTimer = false; }
+        if (!anyAnim() || gInTray) { KillTimer(h, 1); gTimer = false; } if (gInTray) return 0;
         if (aOpen.val() >= 1.f && (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED)) SetWindowLongW(h, GWL_EXSTYLE, GetWindowLongW(h, GWL_EXSTYLE) & ~WS_EX_LAYERED);
         else if (GetWindowLongW(h, GWL_EXSTYLE) & WS_EX_LAYERED) SetLayeredWindowAttributes(h, 0, (BYTE)(255 * aOpen.val()), LWA_ALPHA);
         bool mv = smoothNow() || gRunning || contaBusy(); if ((mv && now() - gPainted > 0.012) || (!mv && gMoved)) InvalidateRect(h, nullptr, FALSE); gMoved = mv; return 0;   // aviso parado na tela nao precisa de quadro novo
@@ -859,10 +863,10 @@ static LRESULT CALLBACK wndProc(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     }
     case WM_ACTIVATEAPP: if (wp) { dropNotices(); gameLook(); } if (wp && !gRunning) { if (gHaveGame) mm::loadState(gL, gS); if (gScanEvt) SetEvent(gScanEvt); rebuildAll(); kick(); } return 0;
     case WM_CLOSE:
-        if (gRunning) { toast(T(L"AGUARDE"), T(L"Espere a operação terminar antes de fechar"), true); return 0; }
-        fadeOut(); DestroyWindow(h); return 0;
-    case WM_APP_NOTICE: noticeMsg(lp); return 0;
-    case WM_DESTROY: dropNotices(); PostQuitMessage(0); return 0;
+        hideWindow(); return 0;   // X, Esc no Inicio e Alt+F4: fechar de verdade e so pelo icone perto do relogio
+    case WM_SHOWWINDOW: if (wp && gInTray) noTrayIcon(); break;   // uma versao antiga do exe mostrou a janela
+    case WM_APP_NOTICE: noticeMsg(wp, lp); return 0;
+    case WM_DESTROY: dropNotices(); noTrayIcon(); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(h, msg, wp, lp);
 }
@@ -943,7 +947,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     gShotMode = gTestPlay = shot != nullptr; if (shot) gTab = tabByName(abaArg);
     gCloudOff = gShotMode && !testCloud;   // foto de teste nunca fala com o servidor de verdade
     int other = takeInstance();
-    if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { ShowWindow(o, SW_RESTORE); SetForegroundWindow(o); } return 0; }
+    if (!shot && other == 1) { HWND o = FindWindowW(WND_CLASS, nullptr); if (o) { DWORD id = 0; GetWindowThreadProcessId(o, &id); AllowSetForegroundWindow(id); PostMessageW(o, WM_OPEN_APP, 0, 0); } return 0; }
     if (!shot && other == 2) { MessageBoxW(nullptr, L"O app antigo, Mods do RDR2, está aberto. Feche-o e abra o DeadEye Launcher de novo." /* o app antigo so existe em portugues */, L"DeadEye Launcher", MB_OK | MB_ICONINFORMATION); return 0; }
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
@@ -981,6 +985,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     RECT wa; SystemParametersInfoW(SPI_GETWORKAREA, 0, &wa, 0);
     int x = wa.left + ((wa.right - wa.left) - W) / 2, y = wa.top + ((wa.bottom - wa.top) - H) / 2;
     gWnd = CreateWindowExW(shot ? 0 : WS_EX_LAYERED, wc.lpszClassName, L"DeadEye Launcher", WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, x, y, W, H, nullptr, nullptr, hi, nullptr);
+    for (UINT m : {WM_OPEN_APP, WM_TASKBAR, (UINT)WM_APP_NOTICE}) ChangeWindowMessageFilterEx(gWnd, m, MSGFLT_ALLOW, nullptr);   // com o app como administrador, o Windows barraria estas tres
     if (shot) {
         aOpen.go(1, 1, 0.001);
         for (auto& op : coreOps) { testCore(op); if (selName) selectByName(selName); }
@@ -1025,7 +1030,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, LPWSTR, int) {
     if (!askLang && !askConta) firstRun();
     MSG m;
     for (bool on = true; on;) {
-        if (!gTimer || !smoothNow() || IsIconic(gWnd)) { if (GetMessageW(&m, nullptr, 0, 0) <= 0) break; TranslateMessage(&m); DispatchMessageW(&m); continue; }
+        if (!gTimer || !smoothNow() || unseen()) { if (GetMessageW(&m, nullptr, 0, 0) <= 0) break; TranslateMessage(&m); DispatchMessageW(&m); continue; }
         while (on && PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE | PM_QS_INPUT | PM_QS_POSTMESSAGE | PM_QS_SENDMESSAGE)) { if (m.message == WM_QUIT) on = false; else { TranslateMessage(&m); DispatchMessageW(&m); } }
         if (!on) break; InvalidateRect(gWnd, nullptr, FALSE); UpdateWindow(gWnd); gMoved = true; if (FAILED(DwmFlush())) Sleep(8);   // um quadro por atualizacao do monitor
     }

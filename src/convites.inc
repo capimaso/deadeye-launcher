@@ -88,12 +88,15 @@ static void pushRoom() {   // no painel da sessao: codigo atrasado e quem esta n
 }
 
 // ------------------------------------------------------------ notificacao do Windows
-enum { NT_ASK = 1, NT_INVITE = 2 };
+enum { NT_ASK = 1, NT_INVITE = 2, NT_TRAY = 3 };   // NT_TRAY: icone de quando a janela esta escondida
 #define WM_APP_NOTICE (WM_APP + 8)
-static bool gTray[3], gNoticeOk = false; static std::string gNoticeAsk;   // icones perto do relogio enquanto ha aviso para ver; quem mandou o pedido mais novo
+static bool gTray[4], gNoticeOk = false; static int gTrayNews = 0;   // aviso que o icone da janela escondida ainda guarda
+static std::string gNoticeAsk;   // icones perto do relogio enquanto ha aviso para ver; quem mandou o pedido mais novo
 static void dropNotices() { for (int k = 1; k < 3; ++k) if (gTray[k]) { NOTIFYICONDATAW n{}; n.cbSize = sizeof n; n.hWnd = gWnd; n.uID = k; Shell_NotifyIconW(NIM_DELETE, &n); gTray[k] = false; } }
 static void notice(int kind, const std::wstring& title, const std::wstring& body) {
+    if (gInTray) gTrayNews = kind;
     if (gShotMode) { gTestNotice = std::to_wstring(kind) + L" " + title + L": " + body; return; }
+    if (gInTray) kind = NT_TRAY;   // com a janela escondida ja existe um icone: o aviso sai dele
     static HICON small1 = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED), big = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_SHARED);
     NOTIFYICONDATAW n{}; n.cbSize = sizeof n; n.hWnd = gWnd; n.uID = kind; n.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP; n.uCallbackMessage = WM_APP_NOTICE; n.hIcon = small1; wcsncpy(n.szTip, title.c_str(), ARRAYSIZE(n.szTip) - 1);
     if (!gTray[kind]) { gTray[kind] = Shell_NotifyIconW(NIM_ADD, &n) != FALSE; n.uVersion = NOTIFYICON_VERSION_4; Shell_NotifyIconW(NIM_SETVERSION, &n); }
@@ -107,12 +110,51 @@ static void newsCheck(bool invOk) {   // o que ja estava la quando o app abriu s
     if (!asks.empty()) { gNoticeAsk = who; notice(NT_ASK, T(L"Pedido de amizade"), asks.size() == 1 ? F(L"{} quer ser seu amigo.", {asks[0]}) : F(L"Você recebeu {} pedidos.", {std::to_wstring(asks.size())})); }
     if (!invs.empty()) notice(NT_INVITE, T(L"Convite para a sessão"), invs.size() == 1 ? F(L"{} chamou você para jogar.", {invs[0]}) : F(L"Você recebeu {} convites.", {std::to_wstring(invs.size())}));
 }
+// ------------------------------------------------------------ janela escondida: o X guarda o app perto do relogio
+static bool trayIcon() {   // false: o Windows nao aceitou o icone
+    if (gShotMode) return gTray[NT_TRAY] = true;
+    NOTIFYICONDATAW n{}; n.cbSize = sizeof n; n.hWnd = gWnd; n.uID = NT_TRAY; n.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP; n.uCallbackMessage = WM_APP_NOTICE; wcscpy(n.szTip, L"DeadEye Launcher");
+    n.hIcon = (HICON)LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_SHARED);
+    if (!Shell_NotifyIconW(NIM_ADD, &n) && !Shell_NotifyIconW(NIM_MODIFY, &n)) return gTray[NT_TRAY] = false;   // ja existe: o Windows refez a barra sem apagar o icone
+    n.uVersion = NOTIFYICON_VERSION_4; Shell_NotifyIconW(NIM_SETVERSION, &n); return gTray[NT_TRAY] = true;
+}
+static void noTrayIcon() { gInTray = false; gTrayNews = 0; if (!gTray[NT_TRAY]) return; gTray[NT_TRAY] = false; if (gShotMode) return; NOTIFYICONDATAW n{}; n.cbSize = sizeof n; n.hWnd = gWnd; n.uID = NT_TRAY; Shell_NotifyIconW(NIM_DELETE, &n); }
+static void fadeOut();
+static void hideWindow() {   // o app continua: devolve os mods, avisa de pedidos e convites
+    if (gInTray) return; int news = gTray[NT_INVITE] ? NT_INVITE : gTray[NT_ASK] ? NT_ASK : 0;
+    if (!trayIcon()) { ShowWindow(gWnd, SW_MINIMIZE); return; }   // sem icone nao daria para voltar
+    fadeOut(); gInTray = true; dropNotices(); gTrayNews = news; if (!gShotMode) ShowWindow(gWnd, SW_HIDE); SetWindowLongW(gWnd, GWL_EXSTYLE, GetWindowLongW(gWnd, GWL_EXSTYLE) & ~WS_EX_LAYERED);
+    if (gAway) { if (gModal) modalButton(B_CANCEL); if (contaOpen() && !contaBusy() && !gCtFirst) ctClose(); }   // uma janela aberta seguraria a volta dos mods
+    const fs::path said = gL.app / "bandeja.txt"; std::error_code ec; if (fs::exists(said, ec)) return;   // explica so na primeira vez
+    { std::ofstream f(said, std::ios::binary); f << "avisado\r\n"; } notice(NT_TRAY, T(L"O DeadEye continua aberto"), T(L"Para fechar, clique com o botão direito no ícone perto do relógio."));
+}
+static void showWindow() {
+    const bool was = gInTray; noTrayIcon(); if (gShotMode) return;
+    if (was && !gStill) { SetWindowLongW(gWnd, GWL_EXSTYLE, GetWindowLongW(gWnd, GWL_EXSTYLE) | WS_EX_LAYERED); SetLayeredWindowAttributes(gWnd, 0, 0, LWA_ALPHA); aOpen.go(0, 1, 0.2); }
+    if (was || IsIconic(gWnd)) ShowWindow(gWnd, SW_RESTORE); SetForegroundWindow(gWnd); kick();
+}
+static void quitApp() {
+    if (gRunning) { showWindow(); toast(T(L"AGUARDE"), T(L"Espere a operação terminar antes de fechar"), true); kick(); return; }
+    fadeOut(); if (gShotMode) { noTrayIcon(); gTestTarget = L"fechou"; } else DestroyWindow(gWnd);
+}
+static void trayMenu(int x, int y) {
+    HMENU m = CreatePopupMenu(); if (!m) return; AppendMenuW(m, MF_STRING, 1, T(L"Abrir")); AppendMenuW(m, MF_STRING, 2, T(L"Fechar")); SetMenuDefaultItem(m, 1, FALSE);
+    SetForegroundWindow(gWnd); int c = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON | (GetSystemMetrics(SM_MENUDROPALIGNMENT) ? TPM_RIGHTALIGN : TPM_LEFTALIGN), x, y, 0, gWnd, nullptr);
+    PostMessageW(gWnd, WM_NULL, 0, 0); DestroyMenu(m); if (c == 1) showWindow(); else if (c == 2) quitApp();   // a mensagem vazia faz o menu abrir direito na segunda vez
+}
+static void backNotice(bool ok) {   // os mods voltaram (ou nao) com a janela escondida
+    if (!gInTray) return; if (ok) notice(NT_TRAY, T(L"Seus mods voltaram"), T(L"Tudo pronto para jogar a História.")); else notice(NT_TRAY, T(L"Seus mods não voltaram"), T(L"Abra o DeadEye para ver o motivo."));
+}
 static void openNotice(int kind) {   // clicou no aviso: a janela vem para a frente, ja no pedido ou no convite
-    dropNotices(); if (!gShotMode) { if (IsIconic(gWnd)) ShowWindow(gWnd, SW_RESTORE); SetForegroundWindow(gWnd); }
+    dropNotices(); showWindow(); if (kind != NT_ASK && kind != NT_INVITE) return;
     if (pickerOpen()) return; if (gModal) modalButton(B_CANCEL); if (contaOpen() && !contaBusy() && !gCtFirst) ctClose(); if (contaOpen()) return;
     switchTab(TAB_AMIGOS); int to = -1; for (int i = NITEMS; i--;) { if (ITEMS[i].kind != K_PERSON || gShown[ITEMS[i].dyn].found || hiddenRow(i)) continue; const mm::Person& p = gShown[ITEMS[i].dyn].p; if (kind == NT_ASK ? p.relation == "received" && (to < 0 || p.id == gNoticeAsk) : p.relation == "invite") to = i; } if (to >= 0) select(to, false); kick();
 }
-static void noticeMsg(LPARAM lp) { int ev = LOWORD(lp), id = HIWORD(lp); if (ev == NIN_BALLOONUSERCLICK || ev == NIN_SELECT || ev == NIN_KEYSELECT) openNotice(id); else if (ev == NIN_BALLOONTIMEOUT && GetForegroundWindow() == gWnd) dropNotices(); }
+static void noticeMsg(WPARAM wp, LPARAM lp) {
+    int ev = LOWORD(lp), id = HIWORD(lp);
+    if (id == NT_TRAY) { if (!gInTray) return; if (ev == WM_CONTEXTMENU) trayMenu(GET_X_LPARAM(wp), GET_Y_LPARAM(wp)); else if (ev == NIN_BALLOONUSERCLICK || ev == NIN_SELECT || ev == NIN_KEYSELECT) openNotice(gTrayNews); return; }
+    if (ev == NIN_BALLOONUSERCLICK || ev == NIN_SELECT || ev == NIN_KEYSELECT) openNotice(id); else if (ev == NIN_BALLOONTIMEOUT && GetForegroundWindow() == gWnd) dropNotices();
+}
 static void noticeForReal() {   // teste: mostra o aviso no Windows de verdade, confere se ele aceitou e devolve o clique pela mensagem da janela
     notice(NT_INVITE, T(L"Convite para a sessão"), F(L"{} chamou você para jogar.", {L"John_Marston"})); bool shown = gTray[NT_INVITE]; Sleep(1500);
     SendMessageW(gWnd, WM_APP_NOTICE, 0, MAKELPARAM(NIN_BALLOONUSERCLICK, NT_INVITE)); gTestNotice = shown && gNoticeOk && !gTray[NT_INVITE] ? L"windows ok" : L"windows falhou";

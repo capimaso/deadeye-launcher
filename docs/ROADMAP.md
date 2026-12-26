@@ -45,7 +45,7 @@
   O README já explica o que vai para o servidor.
 - Amigos no app (feito em 26/12/2026, versão 0.3.0): abas AMIGOS e PEDIDOS, busca pelo começo do apelido, quem está online.
 - Convite para a sessão com um clique (feito em 26/12/2026, versão 0.4.0): aba CONVITES dentro de SESSÃO, quem está na sessão, tirar da sessão,
-  código novo gravado sozinho e notificação do Windows. Só avisa com o app aberto ou minimizado.
+  código novo gravado sozinho e notificação do Windows. Só avisa com o app aberto, mesmo que só na bandeja.
 - Falta testar amigos e convites com duas pessoas de verdade.
 - Mudança 1 do banco (`docs/supabase-mudanca-1.sql`) aplicada em 26/12/2026: desfazer a amizade tira da sessão e troca o código.
   Na etapa dos convites, o app precisa gravar no `startup.meta` o código novo que ler do banco.
@@ -74,4 +74,5 @@
 - Proposta A, "Dois caminhos", com as fotos do Modo Foto do Tiago: Início com HISTÓRIA e ONLINE, abas no alto, barra do JOGAR em todas as telas.
 - PEDIDOS e CONVITES entraram em AMIGOS; a sessão privada virou um painel do Início.
 - JOGAR no Online guarda os mods, confere e abre; 1 minuto depois de o jogo fechar, eles voltam.
+- Versão 0.6.1: o X esconde a janela e o app continua na bandeja; fechar de verdade é pelo ícone.
 - Falta testar com o jogo de verdade.
